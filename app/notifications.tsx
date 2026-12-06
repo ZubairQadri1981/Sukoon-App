@@ -277,10 +277,6 @@ export default function NotificationsScreen() {
             style={[
               styles.notifCard,
               { backgroundColor: theme.surfaceElevated, borderColor: theme.border },
-              !item.read && {
-                borderLeftColor: theme.primary,
-                borderLeftWidth: 3,
-              },
             ]}
           >
             {/* Icon */}

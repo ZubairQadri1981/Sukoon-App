@@ -261,13 +261,6 @@ function PrayerCard({
           disabled && { borderColor: `${theme.textTertiary}20` },
         ]}
       >
-        {/* Gradient accent bar */}
-        <LinearGradient
-          colors={prayer.gradient}
-          start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
-          style={[st.pAccentBar, done && { opacity: 1 }, missed && { opacity: 0.4 }, disabled && { opacity: 0.3 }]}
-        />
-
         {/* Icon badge */}
         <LinearGradient colors={prayer.gradient} style={st.pBadge}>
           <Ionicons name={prayer.icon as any} size={18} color="#fff" />
@@ -1081,8 +1074,7 @@ const st = StyleSheet.create({
   /* Prayer card */
   pList: { paddingHorizontal: 16, paddingTop: 6, gap: 8 },
   pCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, paddingVertical: 6, paddingLeft: 0, paddingRight: 10, overflow: 'hidden', ...Platform.select({ ios: { shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 10 }, android: { elevation: 2 } }) },
-  pAccentBar: { width: 4, alignSelf: 'stretch', borderTopLeftRadius: 16, borderBottomLeftRadius: 16, opacity: 0.7 },
-  pBadge: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginLeft: 10, marginRight: 12 },
+  pBadge: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginLeft: 14, marginRight: 12 },
   pCenter: { flex: 1, gap: 5 },
   pNameRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   pName: { fontSize: 16, fontWeight: '700' },

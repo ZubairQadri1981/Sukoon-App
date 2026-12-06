@@ -447,7 +447,6 @@ const VerseCard = React.memo(function VerseCard({
 
   return (
     <View style={[s.vCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
-      <View style={[s.vAccent, { backgroundColor: theme.border }]} />
       <View style={s.vInner}>
         <View style={s.vTopRow}>
           <LinearGradient 
@@ -1864,7 +1863,6 @@ const s = StyleSheet.create({
 
   /* Verse card */
   vCard: { flexDirection: 'row', marginHorizontal: 14, marginBottom: 10, borderRadius: 18, borderWidth: 1, overflow: 'hidden', ...Platform.select({ ios: { shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8 }, android: { elevation: 1 } }) },
-  vAccent: { width: 3 },
   vInner: { flex: 1, padding: 16 },
   vTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   vBadge: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

@@ -405,9 +405,6 @@ export default function EmotionResultScreen() {
               const saved = isVerseSaved(verse.surah, verse.ayah);
               return (
                 <View key={i} style={[s.verseCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
-                  {/* Accent bar */}
-                  <View style={[s.verseAccent, { backgroundColor: theme.primaryMuted + '40' }]} />
-
                   <View style={s.verseInner}>
                     {/* Header */}
                     <View style={s.verseTopRow}>
@@ -776,9 +773,6 @@ const s = StyleSheet.create({
       },
       android: { elevation: 2 },
     }),
-  },
-  verseAccent: {
-    width: 3,
   },
   verseInner: {
     flex: 1,
