@@ -93,6 +93,28 @@ eas build --platform android --profile preview --no-wait
 - `preview`: Production-optimized, smaller file size
 - `production`: Fully signed, ready for Play Store (requires additional config)
 
+### Release gate: before and after every EAS build (and every OTA)
+
+The cloud build only sees what `.easignore` lets through. Local checks read the
+working tree, so they cannot tell when a screen is missing from the upload.
+v1.4.0 shipped without `app/tools/` this way.
+
+```bash
+# Before: unit tests include the upload guard (easignore.test.ts) and the link guard (routes.test.ts)
+npm test && npx tsc --noEmit
+
+# Optional: see exactly what EAS will upload
+eas build:inspect --platform android --profile production --stage archive --output /dev/shm/sukoon-archive
+
+# After: prove the downloaded artifact contains every screen under app/
+npm run verify:bundle -- ./Sukoon-<version>.aab     # or .apk
+# Before an OTA: run it on the exported update
+npx expo export --platform android --output-dir dist && npm run verify:bundle -- dist
+```
+
+`.easignore` uses gitignore rules. A folder name **must start with `/`**
+(`/tools/`, not `tools/`); otherwise it also matches `app/tools/`, `lib/tools/`, and so on.
+
 ### 3. Download APK
 
 **Option A: Via Dashboard**
