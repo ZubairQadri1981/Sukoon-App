@@ -1,3 +1,38 @@
+# Sukoon v1.4.1 — Release Notes
+
+## Release Name
+**v1.4.1 — Prayer tools fix** (versionName 1.4.1, versionCode via EAS remote auto-increment, OTA runtime 1.1.0, unchanged)
+
+## 📋 Google Play Console — Release Notes
+
+### English (en-US)
+```
+Bug fix 🛠️
+
+• Salah Tracker, Prayer Times, Qibla and Tasbeeh open again. In v1.4.0 they showed a "Page could not be found" screen.
+• Tapping a prayer or Salah reminder opens the right screen again.
+
+JazakAllah khair for your patience.
+```
+
+### Urdu (ur)
+```
+خرابی کی درستگی 🛠️
+
+• نماز ٹریکر، اوقاتِ نماز، قبلہ اور تسبیح اب دوبارہ کھلتے ہیں۔ ورژن 1.4.0 میں یہ "صفحہ نہیں ملا" دکھا رہے تھے۔
+• نماز کی یاد دہانی پر ٹیپ کرنے سے اب دوبارہ درست اسکرین کھلتی ہے۔
+
+آپ کے صبر کا شکریہ، جزاک اللہ خیر۔
+```
+
+### Internal changelog
+- **Root cause:** `.easignore` ended with `tools/` (added 2026-08-27 for the repo-root scripts folder). Ignore rules without a leading `/` match at any depth, so EAS also deleted `app/tools/` from the upload. The store bundle had no Salah Tracker, Prayer Times, Qibla, Tasbeeh, Friends, Invites or Salah Settings route, and every way into them (More tab, Home quick actions, Salah top tabs, notification taps, invite accept) opened expo-router's "Unmatched Route — sukoon:///". Confirmed on the v1.4.0 store AAB (8 of 36 screens missing). The v1.3.0 builds (vc33/vc34, 2026-08-27/28) came after the same commit. Local `tsc` / `jest` / `expo export` read the working tree, not the upload, so none of them could see it.
+- **Fix:** every folder pattern in `.easignore` is now anchored to the repo root (`/tools/`, `/functions/`, `/tests/`, `/__tests__/`, `/dist/`, …). The upload still excludes everything it did before.
+- **Guards:** `__tests__/easignore.test.ts` runs eas-cli's own matcher against `.easignore` and fails if any app, asset, plugin or native file would be left out. `__tests__/routes.test.ts` checks every in-app link against the route files. `npm run verify:bundle -- <apk|aab|export-dir>` proves a built artifact contains every screen; run it on every build and before every OTA.
+- No screen or navigation code changed. The same JS was also published as an OTA to the `production` channel (runtime 1.1.0), so v1.4.0 installs pick up the fix on their next restart.
+
+---
+
 # Sukoon v1.4.0 — Release Notes
 
 ## Release Name
