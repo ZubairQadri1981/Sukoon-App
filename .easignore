@@ -1,5 +1,11 @@
 # ===== EAS Build Ignore =====
-# Exclude files not needed for cloud builds to speed up uploads
+# Exclude files not needed for cloud builds to speed up uploads.
+#
+# These are gitignore rules: a pattern WITHOUT a leading "/" matches at ANY
+# depth. Always anchor folder names to the repo root ("/tools/", not "tools/").
+# v1.4.0 shipped with "tools/", which also deleted app/tools/ from the upload,
+# so Salah Tracker, Prayer Times, Qibla and Tasbeeh opened "Unmatched Route".
+# __tests__/easignore.test.ts fails the build gate if this happens again.
 
 # Dependencies (EAS runs npm install on the server)
 node_modules/
@@ -11,6 +17,11 @@ node_modules/
 android/app/build/
 android/build/
 android/.gradle/
+# CMake/NDK intermediates from local builds (~250 MB of stale objects with this
+# machine's absolute paths). android/.gitignore lists .cxx/, but EAS stops
+# reading .gitignore files once .easignore exists.
+android/app/.cxx/
+android/.cxx/
 ios/build/
 ios/Pods/
 
@@ -58,28 +69,28 @@ build-release.sh
 *.tsbuildinfo
 
 # Test coverage
-coverage/
+/coverage/
 
 # Web build output — `expo export` writes here. Never needed for a native build,
 # and it was ~33 MB of the upload tarball (a stale web bundle plus a duplicated
 # 11 MB font), which is what tipped the upload over into a 408 timeout.
-web-build/
-dist/
+/web-build/
+/dist/
 
 # Firebase backend and tests. These live inside the app directory so they are
 # version-controlled next to the client they secure, but they are never part of
 # the app bundle — Metro blocklists them and tsconfig excludes them, so there is
 # no reason to ship them to the build server either.
-functions/
-tests/
-__tests__/
+/functions/
+/tests/
+/__tests__/
 firestore.rules
 firestore.indexes.json
 firebase.json
 .firebaserc
-emulator-data/
+/emulator-data/
 firestore-debug.log
 firebase-debug.log
 
 # Repo tooling
-tools/
+/tools/
