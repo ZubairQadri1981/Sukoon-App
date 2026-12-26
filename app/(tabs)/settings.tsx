@@ -28,6 +28,8 @@ import Constants from 'expo-constants';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { BRAND } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
 import { useFontSize } from '@/contexts/FontSizeContext';
@@ -193,12 +195,7 @@ export default function SettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
-        >
+        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
           {/* Decorative circles */}
           <View style={styles.headerPattern}>
             {[...Array(5)].map((_, i) => (
@@ -227,7 +224,7 @@ export default function SettingsScreen() {
             <Text style={styles.headerTitle}>Settings</Text>
             <Text style={styles.headerSub}>Customize your Sukoon experience</Text>
           </Animated.View>
-        </LinearGradient>
+        </Hero>
 
         <View style={styles.body}>
 
@@ -436,7 +433,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -459,7 +456,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -481,7 +478,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
             </View>
@@ -513,7 +510,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -535,7 +532,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -602,7 +599,7 @@ export default function SettingsScreen() {
                 <Text style={styles.closingEnglish}>
                   "And whoever relies upon Allah,{'\n'}then He is sufficient for him."
                 </Text>
-                <Text style={styles.closingRef}>Surah At-Talaq · 65:3</Text>
+                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }]}>Surah At-Talaq · 65:3</Text>
               </LinearGradient>
             </View>
           </Animated.View>
@@ -697,9 +694,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 24,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
@@ -957,7 +951,6 @@ const styles = StyleSheet.create({
   },
   closingRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },

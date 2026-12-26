@@ -25,7 +25,7 @@ import { t, useLocale } from '@/lib/i18n';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { DhikrTotalsMap, TasbeehStorage } from '@/lib/tasbeehStorage';
 import { applyTap, DEFAULT_DHIKR_ID, DHIKR_PRESETS, dhikrNameKey, findDhikr } from '@/lib/dhikr';
-import ToolHero, { HeroIconButton } from '@/components/ToolHero';
+import Hero, { HeroIconButton } from '@/components/Hero';
 import CounterRing from '@/components/tasbeeh/CounterRing';
 
 const RING_SIZE = Math.min(Dimensions.get('window').width - 96, 264);
@@ -187,7 +187,8 @@ export default function TasbeehScreen() {
     <View style={[s.root, { backgroundColor: theme.surface }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {/* ═══ HEADER ═══ */}
-        <ToolHero
+        <Hero
+          variant="bar"
           title={t('tasbeeh.title')}
           onBack={goBack}
           right={
@@ -203,7 +204,7 @@ export default function TasbeehScreen() {
             <Text style={s.arabic}>{preset.arabic}</Text>
             <Text style={s.name}>{name}</Text>
           </View>
-        </ToolHero>
+        </Hero>
 
         {/* ═══ COUNTER ═══ */}
         <View style={s.counter}>

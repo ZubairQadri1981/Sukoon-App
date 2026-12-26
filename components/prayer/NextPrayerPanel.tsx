@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '@/contexts/ThemeContext';
 import { t, useLocale } from '@/lib/i18n';
 import { PrayerTimesService } from '@/lib/prayerTimes';
 import { NextPrayerInfo } from '@/lib/prayerEngine';
@@ -26,6 +27,7 @@ const FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.
  */
 export default function NextPrayerPanel({ next, tz }: { next: NextPrayerInfo; tz?: string }) {
   useLocale();
+  const { theme } = useTheme();
   const nextMs = next.time.getTime();
   const name = t(prayerNameKey(next.key, next.time));
   const timeText = PrayerTimesService.formatInstant(nextMs, tz);
@@ -35,17 +37,17 @@ export default function NextPrayerPanel({ next, tz }: { next: NextPrayerInfo; tz
     <View style={s.panel} accessible accessibilityLabel={`${t('prayer.nextPrayer')}: ${name}, ${timeText}`}>
       <View style={s.stat}>
         <Text style={s.value} {...FIT}>{name}</Text>
-        <Text style={s.label} numberOfLines={1}>{nameLabel}</Text>
+        <Text style={[s.label, { color: theme.textOnDarkMuted }]} numberOfLines={1}>{nameLabel}</Text>
       </View>
       <View style={s.divider} />
       <View style={s.stat}>
         <Text style={s.value} {...FIT}>{timeText}</Text>
-        <Text style={s.label} numberOfLines={1}>{t('prayer.begins')}</Text>
+        <Text style={[s.label, { color: theme.textOnDarkMuted }]} numberOfLines={1}>{t('prayer.begins')}</Text>
       </View>
       <View style={s.divider} />
       <View style={s.stat}>
         <LiveCountdown target={nextMs} style={s.value} {...FIT} />
-        <Text style={s.label} numberOfLines={1}>{t('prayer.timeLeft')}</Text>
+        <Text style={[s.label, { color: theme.textOnDarkMuted }]} numberOfLines={1}>{t('prayer.timeLeft')}</Text>
       </View>
     </View>
   );
@@ -75,6 +77,6 @@ const s = StyleSheet.create({
   skeleton: { height: 82 },
   stat: { flex: 1, alignItems: 'center', gap: 6, paddingHorizontal: 4 },
   value: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
-  label: { fontSize: 10, fontWeight: '600', letterSpacing: 0.2, color: 'rgba(255,255,255,0.6)' },
+  label: { fontSize: 10, fontWeight: '600', letterSpacing: 0.2 },
   divider: { alignSelf: 'center', width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.1)' },
 });

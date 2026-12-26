@@ -14,7 +14,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   FlatList,
   Dimensions,
 } from 'react-native';
@@ -24,6 +23,7 @@ import { useSafeBack } from '@/lib/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { QuranService, SurahMeta } from '@/lib/quranService';
 import {
@@ -200,27 +200,20 @@ export default function MushafScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.surface }]}>
       {/* ═══════════════ HEADER ═══════════════ */}
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 12 }]}
-      >
+      <Hero style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => goBack()} style={styles.iconBtn} activeOpacity={0.7} accessibilityLabel="Back">
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} label="Back" />
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
             <Text style={styles.headerSub} numberOfLines={1}>
               {juzLabel ? `Para ${juzLabel} · ` : ''}{layout.totalPages} pages · Arabic
             </Text>
           </View>
-          <View style={styles.iconBtn}>
+          <View style={styles.iconTile}>
             <Ionicons name="book-outline" size={18} color="#fff" />
           </View>
         </View>
-      </LinearGradient>
+      </Hero>
 
       {/* ═══════════════ PAGES (one full page per screen) ═══════════════ */}
       <View
@@ -277,9 +270,10 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
 
   /* Header */
-  header: { paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  header: { paddingHorizontal: 16, paddingBottom: 16 },
   headerBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  // Decorative end tile (not a button): same 36 pt tile as the back button.
+  iconTile: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 19, fontWeight: '700', color: '#fff', letterSpacing: -0.3 },
   headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
 

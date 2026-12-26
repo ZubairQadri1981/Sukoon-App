@@ -21,6 +21,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { BRAND, RADIUS } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
 
@@ -120,12 +122,7 @@ export default function OthersScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
-        >
+        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
 
 
           <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
@@ -137,7 +134,7 @@ export default function OthersScreen() {
             <Text style={styles.headerTitle}>More Tools</Text>
             <Text style={styles.headerSub}>Enhance your spiritual journey</Text>
           </Animated.View>
-        </LinearGradient>
+        </Hero>
 
         {/* ═══════════════ TOOLS LIST ═══════════════ */}
         <View style={styles.body}>
@@ -167,7 +164,7 @@ export default function OthersScreen() {
                 </View>
 
                 <View style={[styles.cardArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={16} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
             </Animated.View>
@@ -225,9 +222,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },

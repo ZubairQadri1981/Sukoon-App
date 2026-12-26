@@ -31,6 +31,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroIconButton } from '@/components/Hero';
 import { NotificationService } from '@/lib/notificationService';
 import {
   NotificationStorage,
@@ -355,17 +356,10 @@ export default function NotificationsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.surface }]}>
       {/* ═══ HEADER ═══ */}
-      <LinearGradient
-        colors={theme.headerGradient as [string, string, string]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 8 }]}
-      >
+      <Hero style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.headerBar}>
           {/* Back */}
-          <TouchableOpacity style={styles.headerBtn} onPress={() => goBack()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={22} color="#fff" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} />
 
           {/* Title + unread count */}
           <View style={styles.headerCenter}>
@@ -380,25 +374,16 @@ export default function NotificationsScreen() {
           {/* Actions */}
           <View style={styles.headerActions}>
             {unreadCount > 0 && (
-              <TouchableOpacity
-                style={styles.headerBtn}
-                onPress={handleMarkAllRead}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="checkmark-done-outline" size={20} color="#fff" />
-              </TouchableOpacity>
+              <HeroIconButton icon="checkmark-done-outline" onPress={handleMarkAllRead} />
             )}
-            <TouchableOpacity
-              style={[styles.headerBtn, notifications.length === 0 && { opacity: 0.4 }]}
+            <HeroIconButton
+              icon="trash-outline"
               onPress={handleClearAll}
-              activeOpacity={0.7}
               disabled={notifications.length === 0}
-            >
-              <Ionicons name="trash-outline" size={20} color="#fff" />
-            </TouchableOpacity>
+            />
           </View>
         </View>
-      </LinearGradient>
+      </Hero>
 
       {/* ═══ LIST ═══ */}
       <FlatList
@@ -428,21 +413,11 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
     paddingBottom: 16,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
   },
   headerBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  headerBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerCenter: {
     flexDirection: 'row',

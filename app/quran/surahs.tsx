@@ -31,6 +31,8 @@ import { useSafeBack } from '@/lib/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroIconButton } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { QuranService, SurahMeta, searchSurahs } from '@/lib/quranService';
 import { ReadingProgress } from '@/lib/readingProgress';
 import { RADIUS } from '@/constants/theme';
@@ -251,7 +253,7 @@ export default function SurahListScreen() {
 
           {/* Arrow */}
           <View style={[styles.surahArrow, { backgroundColor: theme.surfaceMuted }]}>
-            <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+            <DirChevron dir="forward" size={14} color={theme.textTertiary} />
           </View>
         </TouchableOpacity>
       );
@@ -262,12 +264,7 @@ export default function SurahListScreen() {
   const listHeader = useMemo(() => (
     <>
       {/* ═══════════════ HEADER ═══════════════ */}
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 16 }]}
-      >
+      <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
         {/* Decorative circles */}
         <View style={styles.headerPattern}>
           {[...Array(5)].map((_, i) => (
@@ -291,33 +288,15 @@ export default function SurahListScreen() {
           {/* Top row */}
           <View style={styles.headerTopRow}>
             <View style={styles.headerTitleWrap}>
-              <TouchableOpacity
-                onPress={() => goBack()}
-                style={styles.backBtn}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Back"
-              >
-                <Ionicons name="chevron-back" size={20} color="#fff" />
-              </TouchableOpacity>
+              <HeroBackButton onPress={() => goBack()} label="Back" style={styles.backBtn} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.headerTitle}>Holy Quran</Text>
-                <Text style={styles.headerSub}>
+                <Text style={[styles.headerSub, { color: theme.textOnDarkMuted }]}>
                   Read and reflect upon the words of Allah
                 </Text>
               </View>
             </View>
-            <TouchableOpacity
-              onPress={toggleTheme}
-              style={styles.themeBtn}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-                size={18}
-                color="rgba(255,255,255,0.85)"
-              />
-            </TouchableOpacity>
+            <HeroIconButton icon={mode === 'dark' ? 'sunny-outline' : 'moon-outline'} onPress={toggleTheme} />
           </View>
 
           {/* Resume section */}
@@ -339,10 +318,10 @@ export default function SurahListScreen() {
                     <View style={styles.resumeIconWrap}>
                       <Ionicons name="eye-outline" size={16} color="#fff" />
                     </View>
-                    <Text style={styles.resumeTimeText}>{formatTimestamp(lastSeen?.timestamp) || 'Not set'}</Text>
+                    <Text style={[styles.resumeTimeText, { color: theme.textOnDarkMuted }]}>{formatTimestamp(lastSeen?.timestamp) || 'Not set'}</Text>
                   </View>
                   <Text style={styles.resumeTileTitle}>{lastSeenSurah?.englishName || 'Not set'}</Text>
-                  <Text style={styles.resumeTileSub}>{lastSeenSurah ? `Ayah ${lastSeen?.ayah}` : 'Tap to begin'}</Text>
+                  <Text style={[styles.resumeTileSub, { color: theme.textOnDarkMuted }]}>{lastSeenSurah ? `Ayah ${lastSeen?.ayah}` : 'Tap to begin'}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -355,10 +334,10 @@ export default function SurahListScreen() {
                     <View style={[styles.resumeIconWrap, styles.resumeIconAudio]}>
                       <Ionicons name="headset-outline" size={16} color="#fff" />
                     </View>
-                    <Text style={styles.resumeTimeText}>{formatTimestamp(lastAudio?.timestamp) || 'Not set'}</Text>
+                    <Text style={[styles.resumeTimeText, { color: theme.textOnDarkMuted }]}>{formatTimestamp(lastAudio?.timestamp) || 'Not set'}</Text>
                   </View>
                   <Text style={styles.resumeTileTitle}>{lastAudioSurah?.englishName || 'Not set'}</Text>
-                  <Text style={styles.resumeTileSub}>{lastAudioSurah ? `Ayah ${lastAudio?.ayah}` : 'Tap to listen'}</Text>
+                  <Text style={[styles.resumeTileSub, { color: theme.textOnDarkMuted }]}>{lastAudioSurah ? `Ayah ${lastAudio?.ayah}` : 'Tap to listen'}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -386,7 +365,7 @@ export default function SurahListScreen() {
             )}
           </View>
         </Animated.View>
-      </LinearGradient>
+      </Hero>
 
       {/* ═══════════════ SURAH COUNTER ═══════════════ */}
       <View style={styles.listHeader}>
@@ -497,9 +476,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPattern: {
     ...StyleSheet.absoluteFillObject,
@@ -523,13 +499,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
+    marginEnd: 10,
   },
   headerTitle: {
     fontSize: 26,
@@ -540,17 +510,8 @@ const styles = StyleSheet.create({
   },
   headerSub: {
     fontSize: 13,
-    color: 'rgba(255,255,255,0.65)',
     fontWeight: '400',
     letterSpacing: 0.2,
-  },
-  themeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 
   /* ─── Resume Section ─── */
@@ -602,7 +563,6 @@ const styles = StyleSheet.create({
   },
   resumeTimeText: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.6)',
     fontWeight: '600',
   },
   resumeTileTitle: {
@@ -613,7 +573,6 @@ const styles = StyleSheet.create({
   },
   resumeTileSub: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.65)',
   },
 
   /* ─── Search ─── */

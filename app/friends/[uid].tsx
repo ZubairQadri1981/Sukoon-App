@@ -14,14 +14,16 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Image, Alert, ActivityIndicator, Platform,
+  Image, Alert, ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
+import ToolStateCard from '@/components/ToolStateCard';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { t, useLocale } from '@/lib/i18n';
 import { PublicUserProfile } from '@/lib/userProfileService';
 import { FriendsService, FriendDetail } from '@/lib/friendsService';
@@ -142,10 +144,14 @@ export default function FriendDetailScreen() {
   if (error || !detail) {
     return (
       <View style={[st.root, { backgroundColor: theme.surface, padding: 24, justifyContent: 'center' }]}>
-        <Text style={[st.errTxt, { color: theme.text }]}>{error ?? t('common.error')}</Text>
-        <TouchableOpacity onPress={() => goBack()} style={[st.primaryBtn, { backgroundColor: theme.primary }]}>
-          <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t('common.cancel')}</Text>
-        </TouchableOpacity>
+        <ScreenStatusBar overHero={false} />
+        <ToolStateCard
+          icon="alert-circle-outline"
+          title={t('common.error')}
+          body={error ?? t('common.error')}
+          primaryLabel={t('common.cancel')}
+          onPrimary={() => goBack()}
+        />
       </View>
     );
   }
@@ -159,15 +165,9 @@ export default function FriendDetailScreen() {
       style={[st.root, { backgroundColor: theme.surface }]}
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
     >
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={[st.header, { paddingTop: insets.top + 6 }]}
-      >
+      <Hero style={[st.header, { paddingTop: insets.top + 6 }]}>
         <View style={st.headerTop}>
-          <TouchableOpacity onPress={() => goBack()} style={st.headerBtn} accessibilityLabel={t('common.cancel')}>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} label={t('common.cancel')} />
           <Text style={st.headerTitle} numberOfLines={1}>{detail.partner.displayName}</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -185,7 +185,7 @@ export default function FriendDetailScreen() {
           <Text style={st.streakBig}>{detail.currentStreak}</Text>
           <Text style={st.streakBigLabel}>🔥 {t('friends.streakDays', { count: detail.currentStreak })}</Text>
         </View>
-      </LinearGradient>
+      </Hero>
 
       <View style={[st.statsRow, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
         <View style={st.stat}>
@@ -272,15 +272,9 @@ export default function FriendDetailScreen() {
 
 const st = StyleSheet.create({
   root: { flex: 1 },
-  errTxt: { fontSize: 16, textAlign: 'center', marginBottom: 16 },
 
   header: { paddingHorizontal: 20, paddingBottom: 22 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
   headerTitle: { fontSize: 17, fontWeight: '700', color: '#fff', flex: 1, textAlign: 'center', marginHorizontal: 8 },
   heroRow: { alignItems: 'center', marginTop: 16, gap: 8 },
   avatar: { width: 96, height: 96, borderRadius: 48 },
@@ -326,11 +320,4 @@ const st = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth, minHeight: 48,
   },
   actionBtnText: { fontSize: 13, fontWeight: '700' },
-
-  primaryBtn: {
-    paddingVertical: 14, paddingHorizontal: 24, borderRadius: 12,
-    alignItems: 'center', minHeight: 48,
-    ...Platform.select({ ios: {}, android: { elevation: 2 } }),
-  },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
 });

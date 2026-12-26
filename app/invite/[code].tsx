@@ -23,6 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { t, useLocale } from '@/lib/i18n';
 import { InviteService, InviteError, InviteFailure } from '@/lib/inviteService';
 import { UserProfileService, PublicUserProfile } from '@/lib/userProfileService';
@@ -133,6 +134,7 @@ export default function AcceptInviteScreen() {
 
   return (
     <View style={[st.root, { backgroundColor: theme.surface, paddingTop: insets.top }]}>
+      <ScreenStatusBar overHero={false} />
       <View style={st.closeRow}>
         <TouchableOpacity
           onPress={onDecline}

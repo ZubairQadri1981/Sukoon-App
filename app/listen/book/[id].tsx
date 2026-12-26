@@ -14,11 +14,12 @@ import {
   Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { RADIUS, SPACING } from '@/constants/theme';
 import { t, useLocale } from '@/lib/i18n';
 import { Book, Chapter, isDownloadable } from '@/lib/audiobooks/types';
@@ -144,6 +145,7 @@ export default function BookDetailScreen() {
   if (!book) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ScreenStatusBar overHero={false} />
         {chapters === null ? (
           <ActivityIndicator size="large" color={theme.primary} />
         ) : (
@@ -155,18 +157,8 @@ export default function BookDetailScreen() {
 
   const header = (
     <View>
-      <LinearGradient
-        colors={theme.headerGradient as unknown as [string, string, ...string[]]}
-        style={[styles.hero, { paddingTop: insets.top + 8 }]}
-      >
-        <TouchableOpacity
-          onPress={() => goBack()}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-        >
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
-        </TouchableOpacity>
+      <Hero style={[styles.hero, { paddingTop: insets.top + 8 }]}>
+        <HeroBackButton onPress={() => goBack()} label={t('common.back')} style={styles.backBtn} />
         <View style={styles.heroContent}>
           <BookCover book={book} size={132} height={176} borderRadius={RADIUS.lg} />
           <Text style={styles.title}>{book.title}</Text>
@@ -189,7 +181,7 @@ export default function BookDetailScreen() {
             )}
           </View>
         </View>
-      </LinearGradient>
+      </Hero>
 
       {/* Action row */}
       <View style={styles.actions}>
@@ -358,15 +350,11 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   hero: {
     paddingBottom: SPACING['2xl'],
-    borderBottomLeftRadius: RADIUS['2xl'],
-    borderBottomRightRadius: RADIUS['2xl'],
   },
+  // 16 pt in from the edge, like the Listen home and category headers.
   backBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 4,
+    marginStart: SPACING.lg,
+    marginBottom: SPACING.sm,
   },
   heroContent: {
     alignItems: 'center',

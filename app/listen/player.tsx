@@ -22,6 +22,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { BRAND, RADIUS, SPACING } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
 import { t, useLocale } from '@/lib/i18n';
@@ -65,6 +66,7 @@ export default function FullPlayerScreen() {
     // Player opened with nothing loaded (e.g. after stop) — return to Listen.
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ScreenStatusBar overHero={false} />
         <TouchableOpacity onPress={() => goBack()} accessibilityRole="button">
           <Text style={{ color: theme.primaryMuted, fontWeight: '600' }}>{t('common.back')}</Text>
         </TouchableOpacity>

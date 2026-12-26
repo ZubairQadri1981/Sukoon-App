@@ -19,10 +19,10 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
 import { t, useLocale } from '@/lib/i18n';
 import { FriendsService, FriendListEntry } from '@/lib/friendsService';
 import { PrayerTimesService } from '@/lib/prayerTimes';
@@ -127,20 +127,9 @@ export default function SalahFriendsScreen() {
   return (
     <View style={[st.root, { backgroundColor: theme.surface }]}>
       {/* Header */}
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={[st.header, { paddingTop: insets.top + 6 }]}
-      >
+      <Hero style={[st.header, { paddingTop: insets.top + 6 }]}>
         <View style={st.headerTop}>
-          <TouchableOpacity
-            onPress={() => goBack()}
-            style={st.headerBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.cancel')}
-          >
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} label={t('common.cancel')} />
           <Text style={st.headerTitle}>{t('friends.tab')}</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -151,7 +140,7 @@ export default function SalahFriendsScreen() {
           </View>
           <Text style={st.headerSub}>{t('friends.headerTodayProgress', { count: todaySelfCount })}</Text>
         </View>
-      </LinearGradient>
+      </Hero>
 
       <SalahTopTabs />
 
@@ -222,11 +211,6 @@ const st = StyleSheet.create({
   root: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 18 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  headerBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
   headerStats: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   headerRing: {

@@ -25,6 +25,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppTheme } from '@/constants/theme';
+import Hero, { HeroBackButton, HeroIconButton, HeroOrnament } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { DataSyncService } from '@/lib/dataSyncService';
 import ShareStreakSheet from '@/components/friends/ShareStreakSheet';
 import { PrayerTimesService, PrayerTimesData } from '@/lib/prayerTimes';
@@ -177,18 +180,6 @@ function unwrapSalahData(raw: any): any {
     return raw.data;
   }
   return raw;
-}
-
-/* ═══ Ornament ═══ */
-function Ornament() {
-  const { theme } = useTheme();
-  return (
-    <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.onHeroWarm}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-    </View>
-  );
 }
 
 /* ═══ Completion Ring (pure RN, no SVG) ═══ */
@@ -414,6 +405,7 @@ export default function SalahTrackerScreen() {
     <SalahErrorBoundary
       fallback={
         <View style={[st.root, { backgroundColor: theme.surface, justifyContent: 'center', alignItems: 'center', padding: 32 }]}>
+          <ScreenStatusBar overHero={false} />
           <Ionicons name="warning-outline" size={48} color={theme.textTertiary} />
           <Text style={{ color: theme.text, fontSize: 18, fontWeight: '700', marginTop: 16 }}>Something went wrong</Text>
           <Text style={{ color: theme.textSecondary, fontSize: 14, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
@@ -790,6 +782,7 @@ function SalahTrackerInner() {
   if (!ready) {
     return (
       <View style={[st.root, { backgroundColor: theme.surface, justifyContent: 'center', alignItems: 'center' }]}>
+        <ScreenStatusBar overHero={false} />
         <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 3, borderColor: theme.primary, borderTopColor: 'transparent' }} />
       </View>
     );
@@ -799,43 +792,33 @@ function SalahTrackerInner() {
     <View style={[st.root, { backgroundColor: theme.surface }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
         {/* ═══ HEADER ═══ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={[st.hdr, { paddingTop: insets.top + 6 }]}
-        >
-
-
+        <Hero style={[st.hdr, { paddingTop: insets.top + 6 }]}>
           <View style={st.hdrTop}>
-            <TouchableOpacity style={st.hdrBtn} onPress={() => goBack()} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
-            </TouchableOpacity>
+            <HeroBackButton onPress={() => goBack()} />
             <Text style={st.hdrTitle}>Salah Tracker</Text>
-            <TouchableOpacity style={st.hdrBtn} onPress={() => router.push('/tools/salah-settings')} activeOpacity={0.7}>
-              <Ionicons name="settings-outline" size={18} color="rgba(255,255,255,0.85)" />
-            </TouchableOpacity>
+            <HeroIconButton icon="settings-outline" onPress={() => router.push('/tools/salah-settings')} />
           </View>
 
-          <Ornament />
+          <HeroOrnament />
 
           {/* Stats */}
           <View style={st.statsRow}>
             <View style={st.statBox}>
               <CompletionRing count={completed} />
-              <Text style={st.statLabel}>Today</Text>
+              <Text style={[st.statLabel, { color: theme.textOnDarkMuted }]}>Today</Text>
             </View>
             <View style={st.statDivider} />
             <View style={st.statBox}>
               <Text style={st.statBigNum}>{streak}</Text>
-              <Text style={st.statLabel}>Prayer Streak 🔥</Text>
+              <Text style={[st.statLabel, { color: theme.textOnDarkMuted }]}>Prayer Streak 🔥</Text>
             </View>
             <View style={st.statDivider} />
             <View style={st.statBox}>
               <Text style={st.statBigNum}>{monthPrayed}</Text>
-              <Text style={st.statLabel}>This Month</Text>
+              <Text style={[st.statLabel, { color: theme.textOnDarkMuted }]}>This Month</Text>
             </View>
           </View>
-        </LinearGradient>
+        </Hero>
 
         {/* ═══ SALAH BUDDY TABS ═══ */}
         {/* Top segmented control routes to Friends / Invites screens. The existing
@@ -847,7 +830,7 @@ function SalahTrackerInner() {
           {/* Month navigation - REMOVED weekly toggle button */}
           <View style={st.calNav}>
             <TouchableOpacity onPress={() => changeMonth(-1)} style={st.calNavBtn} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={18} color={theme.textSecondary} />
+              <DirChevron dir="back" size={18} color={theme.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={goToday} activeOpacity={0.7}>
               <Text style={[st.calMonthText, { color: theme.text }]}>
@@ -856,7 +839,7 @@ function SalahTrackerInner() {
             </TouchableOpacity>
             <View style={st.calNavRight}>
               <TouchableOpacity onPress={() => changeMonth(1)} style={st.calNavBtn} activeOpacity={0.7}>
-                <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+                <DirChevron dir="forward" size={18} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1018,21 +1001,15 @@ function SalahTrackerInner() {
 const st = StyleSheet.create({
   root: { flex: 1 },
 
-  /* Ornament */
-  ornRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginVertical: 4 },
-  ornLine: { width: 28, height: 1 },
-  ornDm: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-
   /* Header */
   hdr: { paddingHorizontal: 20, paddingBottom: 22, overflow: 'hidden' },
   hdrTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  hdrBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   hdrTitle: { fontSize: 18, fontWeight: '700', color: '#fff', letterSpacing: -0.3 },
 
   statsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 18, paddingVertical: 16, paddingHorizontal: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginTop: 6 },
   statBox: { alignItems: 'center', gap: 6, flex: 1 },
   statBigNum: { fontSize: 24, fontWeight: '800', color: '#fff' },
-  statLabel: { fontSize: 10, fontWeight: '600', color: 'rgba(255,255,255,0.6)', letterSpacing: 0.2 },
+  statLabel: { fontSize: 10, fontWeight: '600', letterSpacing: 0.2 },
   statDivider: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.1)' },
 
   /* Completion Ring */
@@ -1041,7 +1018,7 @@ const st = StyleSheet.create({
   ringText: { fontWeight: '800' },
 
   /* Calendar */
-  calCard: { marginHorizontal: 16, marginTop: -10, borderRadius: 20, borderWidth: 1, padding: 16, ...Platform.select({ ios: { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 16 }, android: { elevation: 3 } }) },
+  calCard: { marginHorizontal: 16, marginTop: 0, borderRadius: 20, borderWidth: 1, padding: 16, ...Platform.select({ ios: { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 16 }, android: { elevation: 3 } }) },
   calNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   calNavBtn: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   calMonthText: { fontSize: 16, fontWeight: '700' },

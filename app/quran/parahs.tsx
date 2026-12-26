@@ -21,6 +21,8 @@ import { useSafeBack } from '@/lib/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { QuranService, SurahMeta } from '@/lib/quranService';
 import { JUZ_LIST, Juz } from '@/lib/juzData';
 import { getLayout } from '@/lib/mushafService';
@@ -80,37 +82,32 @@ export default function ParahListScreen() {
         </View>
         <View style={styles.cardRight}>
           <Text style={[styles.pageLabel, { color: theme.textTertiary }]}>p.{item.page}</Text>
-          <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
+          <DirChevron dir="forward" size={16} color={theme.textTertiary} />
         </View>
       </TouchableOpacity>
     );
   };
 
   const header = (
-    <LinearGradient
-      colors={theme.headerGradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.header, { paddingTop: insets.top + 14 }]}
-    >
+    <Hero style={[styles.header, { paddingTop: insets.top + 14 }]}>
       <View style={styles.headerPattern}>
         {[...Array(5)].map((_, i) => (
           <View key={i} style={[styles.patternCircle, { width: 100 + i * 50, height: 100 + i * 50, top: -10 + i * 8, right: -30 + i * 12, opacity: 0.03 + i * 0.008 }]} />
         ))}
       </View>
       <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-        <TouchableOpacity onPress={() => goBack()} style={styles.backBtn} activeOpacity={0.7} accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={20} color="#fff" />
-        </TouchableOpacity>
-        <View style={styles.headerIconRow}>
+        <HeroBackButton onPress={() => goBack()} label="Back" style={styles.backBtn} />
+        <View style={styles.headerTitleRow}>
           <View style={styles.headerIconWrap}>
             <Ionicons name="layers-outline" size={18} color="#fff" />
           </View>
+          <View style={styles.headerTitleCol}>
+            <Text style={styles.headerTitle}>Parahs</Text>
+            <Text style={styles.headerSub}>{linesPerPage} Lines Quran · 30 Juz</Text>
+          </View>
         </View>
-        <Text style={styles.headerTitle}>Parahs</Text>
-        <Text style={styles.headerSub}>{linesPerPage} Lines Quran · 30 Juz</Text>
       </Animated.View>
-    </LinearGradient>
+    </Hero>
   );
 
   return (
@@ -130,11 +127,13 @@ export default function ParahListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 
-  header: { paddingHorizontal: 22, paddingBottom: 24, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' },
+  header: { paddingHorizontal: 22, paddingBottom: 24 },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
-  backBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  headerIconRow: { marginBottom: 14 },
+  backBtn: { marginBottom: 14 },
+  // The icon tile sits in the title row, beside the title, not stacked under the back button.
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headerTitleCol: { flex: 1 },
   headerIconWrap: { width: 40, height: 40, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 28, fontWeight: '700', color: '#fff', letterSpacing: -0.5, marginBottom: 6 },
   headerSub: { fontSize: 13, color: 'rgba(255,255,255,0.7)', letterSpacing: 0.2 },

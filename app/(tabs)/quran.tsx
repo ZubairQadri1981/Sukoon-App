@@ -24,9 +24,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroIconButton } from '@/components/Hero';
 import { t, useLocale } from '@/lib/i18n';
 
 interface LibraryCard {
@@ -111,12 +111,7 @@ export default function LibraryScreen() {
   );
 
   const listHeader = (
-    <LinearGradient
-      colors={theme.headerGradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.header, { paddingTop: insets.top + 16 }]}
-    >
+    <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
       <View style={styles.headerPattern}>
         {[...Array(5)].map((_, i) => (
           <View key={i} style={[styles.patternCircle, { width: 100 + i * 50, height: 100 + i * 50, top: -10 + i * 8, right: -30 + i * 12, opacity: 0.03 + i * 0.008 }]} />
@@ -124,21 +119,19 @@ export default function LibraryScreen() {
       </View>
       <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
         <View style={styles.headerTopRow}>
-          <View>
+          <View style={styles.headerTextCol}>
             <View style={styles.headerIconRow}>
               <View style={styles.headerIconWrap}>
                 <Ionicons name="library-outline" size={18} color="#fff" />
               </View>
             </View>
             <Text style={styles.headerTitle}>Library</Text>
-            <Text style={styles.headerSub}>{t('library.sub')}</Text>
+            <Text style={[styles.headerSub, { color: theme.textOnDarkMuted }]}>{t('library.sub')}</Text>
           </View>
-          <TouchableOpacity onPress={toggleTheme} style={styles.themeBtn} activeOpacity={0.7}>
-            <Ionicons name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'} size={18} color="rgba(255,255,255,0.85)" />
-          </TouchableOpacity>
+          <HeroIconButton icon={mode === 'dark' ? 'sunny-outline' : 'moon-outline'} onPress={toggleTheme} />
         </View>
       </Animated.View>
-    </LinearGradient>
+    </Hero>
   );
 
   // Listen (audiobooks) lives here now that it is no longer a bottom tab —
@@ -178,14 +171,12 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
     marginBottom: 16,
   },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
   headerTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  headerTextCol: { flexShrink: 1, marginEnd: 12 },
   headerIconRow: { marginBottom: 14 },
   headerIconWrap: {
     width: 40, height: 40, borderRadius: 14,
@@ -193,12 +184,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   headerTitle: { fontSize: 28, fontWeight: '700', color: '#fff', letterSpacing: -0.5, marginBottom: 6 },
-  headerSub: { fontSize: 13, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.2 },
-  themeBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  headerSub: { fontSize: 13, letterSpacing: 0.2 },
 
   /* ─── Collection cards (match Ahadees books) ─── */
   rowWrapper: { paddingHorizontal: 12, justifyContent: 'space-between' },

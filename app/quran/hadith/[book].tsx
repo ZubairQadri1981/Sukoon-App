@@ -24,6 +24,8 @@ import { useSafeBack } from '@/lib/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { HadithService, HadithSection } from '@/lib/hadithService';
 
 export default function HadithChaptersScreen() {
@@ -105,7 +107,7 @@ export default function HadithChaptersScreen() {
         )}
       </View>
       <View style={[styles.arrow, { backgroundColor: theme.surfaceMuted }]}>
-        <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+        <DirChevron dir="forward" size={14} color={theme.textTertiary} />
       </View>
     </TouchableOpacity>
   ), [theme, openSection]);
@@ -113,12 +115,7 @@ export default function HadithChaptersScreen() {
   const listHeader = (
     <>
       {/* ═══════════════ HEADER — matches Settings / More Tools ═══════════════ */}
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 16 }]}
-      >
+      <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View style={styles.headerPattern}>
           {[...Array(5)].map((_, i) => (
             <View
@@ -132,24 +129,24 @@ export default function HadithChaptersScreen() {
         </View>
         <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
           {/* Back button row */}
-          <TouchableOpacity onPress={() => goBack()} style={styles.backBtn} activeOpacity={0.7} accessibilityLabel="Back">
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} label="Back" style={styles.backBtn} />
 
-          {/* Icon badge */}
-          <View style={styles.headerIconRow}>
+          {/* Icon badge, beside the title */}
+          <View style={styles.headerTitleRow}>
             <View style={styles.headerIconWrap}>
               <Ionicons name="library-outline" size={18} color="#fff" />
             </View>
-          </View>
 
-          {/* Title & subtitle */}
-          <Text style={styles.headerTitle} numberOfLines={1}>{bookName}</Text>
-          <Text style={styles.headerSub}>
-            {sections.length > 0 ? `${sections.length} Chapters` : 'Hadith Collection'}
-          </Text>
+            {/* Title & subtitle */}
+            <View style={styles.headerTitleCol}>
+              <Text style={styles.headerTitle} numberOfLines={1}>{bookName}</Text>
+              <Text style={styles.headerSub}>
+                {sections.length > 0 ? `${sections.length} Chapters` : 'Hadith Collection'}
+              </Text>
+            </View>
+          </View>
         </Animated.View>
-      </LinearGradient>
+      </Hero>
 
       {/* ═══════════════ SEARCH BAR — below header, controlled width ═══════════════ */}
       <View style={styles.searchWrap}>
@@ -221,19 +218,14 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
 
-  backBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 14,
-  },
-  headerIconRow: { marginBottom: 14 },
+  backBtn: { marginBottom: 14 },
+  // The icon tile sits in the title row, beside the title, not stacked under the back button.
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headerTitleCol: { flex: 1 },
   headerIconWrap: {
     width: 40, height: 40, borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.12)',

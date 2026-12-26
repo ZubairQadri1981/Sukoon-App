@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { useSavedHadiths } from '@/contexts/SavedHadithsContext';
@@ -111,12 +112,7 @@ export default function SavedScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
-        >
+        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
           {/* Decorative circles */}
           <View style={styles.headerPattern}>
             {[...Array(5)].map((_, i) => (
@@ -155,7 +151,7 @@ export default function SavedScreen() {
               </View>
             </View>
           </Animated.View>
-        </LinearGradient>
+        </Hero>
 
         {/* ═══════════════ TAB TOGGLE ═══════════════ */}
         <View style={styles.tabRow}>
@@ -315,7 +311,7 @@ export default function SavedScreen() {
                   <Text style={styles.bottomEnglish}>
                     "So remember Me; I will remember you."
                   </Text>
-                  <Text style={styles.bottomRef}>Surah Al-Baqarah · 2:152</Text>
+                  <Text style={[styles.bottomRef, { color: theme.textOnDarkMuted }]}>Surah Al-Baqarah · 2:152</Text>
                 </LinearGradient>
               </View>
             </>
@@ -448,9 +444,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 24,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPattern: {
     ...StyleSheet.absoluteFillObject,
@@ -751,7 +744,6 @@ const styles = StyleSheet.create({
   },
   bottomRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },

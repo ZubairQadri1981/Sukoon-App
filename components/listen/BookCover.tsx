@@ -40,20 +40,15 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
   }
 
   // Typographic cover: cream-framed gradient, serif-feel title block —
-  // reads as a designed book cover, not an empty state.
-  const isRecitation = book.narrationType === 'recitation';
-  // Recitation covers sit on a primary-family fill (light sage in dark mode), so
-  // their ink is textOnPrimary; the headerGradient covers are forest in both modes.
-  const ink = isRecitation ? theme.textOnPrimary : theme.onHeroWarm;
+  // reads as a designed book cover, not an empty state. Every fallback cover is the
+  // forest hero gradient (a gradient built from `primary` is a fill, never a hero),
+  // so cream ink reads on it in both modes; narration type is told by the badge.
+  const ink = theme.onHeroWarm;
   const frameInset = Math.max(4, size * 0.045);
 
   return (
     <LinearGradient
-      colors={
-        isRecitation
-          ? ([theme.primary, theme.primaryLight] as [string, string])
-          : (theme.headerGradient as unknown as [string, string, ...string[]])
-      }
+      colors={theme.headerGradient as unknown as [string, string, ...string[]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.fallback, { width: size, height: h, borderRadius: radius }]}
@@ -76,8 +71,7 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
         numberOfLines={3}
         style={[
           styles.fallbackTitle,
-          { fontSize: Math.max(11, size * 0.095) },
-          isRecitation && { color: theme.textOnPrimary },
+          { fontSize: Math.max(11, size * 0.095), color: theme.textOnDark },
         ]}
       >
         {book.title}
@@ -114,7 +108,6 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   fallbackTitle: {
-    color: '#FFFFFF',
     fontWeight: '700',
     textAlign: 'center',
     letterSpacing: 0.2,

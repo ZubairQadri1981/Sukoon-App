@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import DirChevron from '@/components/DirChevron';
 import { useTheme } from '@/contexts/ThemeContext';
 
 interface SurahHeaderProps {
@@ -21,7 +21,7 @@ export default function SurahHeader({ englishName, arabicName, onBack }: SurahHe
     <View style={{ alignItems: 'center', paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20 }}>
       {onBack && (
         <TouchableOpacity style={{ position: 'absolute', left: 16, top: 16, padding: 8 }} onPress={onBack}>
-          <Ionicons name="chevron-back" size={24} color={theme.primary} />
+          <DirChevron dir="back" size={24} color={theme.primary} />
         </TouchableOpacity>
       )}
       <View style={{ alignItems: 'center' }}>

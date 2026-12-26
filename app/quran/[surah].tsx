@@ -27,6 +27,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroOrnament } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import QuranService, { Ayah, SurahData } from '@/lib/quranService';
 import audioPlayer, { PlayerState, RepeatMode } from '@/lib/audioPlayer';
@@ -104,24 +107,6 @@ function pageGlobalOffset(pages: Ayah[][], pageIdx: number): number {
   return off;
 }
 
-/* ─── Ornament ─── */
-const Ornament = React.memo(function Ornament({ variant = 'diamond', onHero = false }: { variant?: 'diamond' | 'dot'; onHero?: boolean }) {
-  const { theme } = useTheme();
-  // Cream on the forest hero / bismillah banner, terracotta ink on page surfaces.
-  const ink = onHero ? theme.onHeroWarm : theme.accentWarm;
-  return (
-    <View style={s.ornRow}>
-      <View style={[s.ornLine, { backgroundColor: `${ink}4D` }]} />
-      {variant === 'diamond' ? (
-        <View style={[s.ornDiamond, { backgroundColor: `${ink}80` }]} />
-      ) : (
-        <View style={[s.ornDot, { backgroundColor: `${ink}66` }]} />
-      )}
-      <View style={[s.ornLine, { backgroundColor: `${ink}4D` }]} />
-    </View>
-  );
-});
-
 /* ═══════════════════════════════════════════════
    HEADER
    ═══════════════════════════════════════════════ */
@@ -135,40 +120,33 @@ const SurahHeader = React.memo(function SurahHeader({
   const { theme } = useTheme();
 
   return (
-    <LinearGradient
-      colors={theme.headerGradient}
-      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={[s.header, { paddingTop: insets.top + 6 }]}
-    >
-
+    <Hero style={[s.header, { paddingTop: insets.top + 6 }]}>
       <View style={s.headerBar}>
-        <TouchableOpacity style={s.headerBtn} onPress={onBack} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color="#fff" />
-        </TouchableOpacity>
+        <HeroBackButton onPress={onBack} />
       </View>
       <View style={s.headerCenter}>
-        <Ornament variant="diamond" onHero />
+        <HeroOrnament style={s.orn} />
         <Text style={s.headerArabic}>{arabicName}</Text>
         <Text style={s.headerEnglish}>{englishName}</Text>
         {(ayahCount || revelationType) && (
           <View style={s.headerMeta}>
             {revelationType && (
               <View style={s.metaPill}>
-                <Ionicons name={revelationType === 'Meccan' ? 'sunny-outline' : 'moon-outline'} size={11} color="rgba(255,255,255,0.6)" />
+                <Ionicons name={revelationType === 'Meccan' ? 'sunny-outline' : 'moon-outline'} size={11} color={theme.textOnDarkMuted} />
                 <Text style={s.metaPillText}>{revelationType}</Text>
               </View>
             )}
             {ayahCount && (
               <View style={s.metaPill}>
-                <Ionicons name="layers-outline" size={11} color="rgba(255,255,255,0.6)" />
+                <Ionicons name="layers-outline" size={11} color={theme.textOnDarkMuted} />
                 <Text style={s.metaPillText}>{ayahCount} Verses</Text>
               </View>
             )}
           </View>
         )}
-        <Ornament variant="dot" onHero />
+        <HeroOrnament variant="dot" style={s.orn} />
       </View>
-    </LinearGradient>
+    </Hero>
   );
 });
 
@@ -254,15 +232,15 @@ const SurahIntro = React.memo(function SurahIntro({ isPageMode, bismillahText }:
       <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bisGrad}>
         <View style={[s.bisCr, s.bisCrTL]} /><View style={[s.bisCr, s.bisCrTR]} />
         <View style={[s.bisCr, s.bisCrBL]} /><View style={[s.bisCr, s.bisCrBR]} />
-        <Ornament variant="diamond" onHero />
+        <HeroOrnament style={s.orn} />
         <Text style={[s.bisBismillahText, { fontSize: sizes.arabicLarge + 2 }]}>
           {displayText}
         </Text>
         <View style={[s.bisDiv, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-        <Text style={[s.bisTrans, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>
+        <Text style={[s.bisTrans, { color: theme.textOnDarkMuted, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>
           In the name of Allah, the Most Gracious, the Most Merciful
         </Text>
-        <Ornament variant="dot" onHero />
+        <HeroOrnament variant="dot" style={s.orn} />
       </LinearGradient>
     </View>
   );
@@ -1361,7 +1339,7 @@ export default function SurahScreen() {
       <View style={[s.loadWrap, { backgroundColor: theme.surface }]}>
         {/* Skeleton loading with animated placeholders */}
         <View style={s.skeletonHeader}>
-          <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.skeletonHeaderBg} />
+          <Hero style={s.skeletonHeaderBg} />
         </View>
         <View style={[s.skeletonSegment, { backgroundColor: theme.surfaceMuted }]} />
         <View style={s.skeletonContent}>
@@ -1385,13 +1363,12 @@ export default function SurahScreen() {
     return (
       <View style={[s.container, { backgroundColor: theme.surface }]}>
         <View style={[s.loadWrap, { paddingBottom: 0 }]}>
-          <TouchableOpacity 
-            onPress={() => goBack()} 
-            style={[s.headerBtn, { marginTop: insets.top + 6, marginHorizontal: 20 }]} 
-            activeOpacity={0.7}
-          >
-            <Ionicons name="chevron-back" size={24} color={theme.text} />
-          </TouchableOpacity>
+          <ScreenStatusBar overHero={false} />
+          <HeroBackButton
+            onPress={() => goBack()}
+            overHero={false}
+            style={{ marginTop: insets.top + 6, marginHorizontal: 20 }}
+          />
           <View style={s.errorContent}>
             <LinearGradient colors={[theme.primaryLight + '40', theme.primary + '20']} style={s.errorIcon}>
               <Ionicons name="alert-circle-outline" size={48} color={theme.primary} />
@@ -1445,7 +1422,7 @@ export default function SurahScreen() {
             </Text>
           </View>
           {tafseerLoading && <ActivityIndicator size="small" color={theme.primaryMuted} style={{ marginRight: 4 }} />}
-          <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+          <DirChevron dir="forward" size={14} color={theme.textTertiary} />
         </TouchableOpacity>
       )}
 
@@ -1497,7 +1474,7 @@ export default function SurahScreen() {
                 </View>
               ))}
               <View style={s.endWrap}>
-                <Ornament variant="diamond" />
+                <HeroOrnament onSurface style={s.orn} />
                 <Text style={[s.endVerse, { color: theme.primaryMuted }]}>صَدَقَ اللّٰهُ الْعَظِيْمُ</Text>
                 <Text style={[s.endTrans, { color: theme.textTertiary }]}>Allah the Almighty has spoken the truth</Text>
               </View>
@@ -1524,7 +1501,7 @@ export default function SurahScreen() {
                 </View>
               ))}
               <View style={s.endWrap}>
-                <Ornament variant="diamond" />
+                <HeroOrnament onSurface style={s.orn} />
                 <Text style={[s.endLabel, { color: theme.textTertiary }]}>End of {meta?.englishName}</Text>
                 <View style={[s.endDiv, { backgroundColor: theme.border }]} />
                 <Text style={[s.endVerse, { color: theme.primaryMuted }]}>صَدَقَ اللّٰهُ الْعَظِيْمُ</Text>
@@ -1781,15 +1758,12 @@ const s = StyleSheet.create({
   skeletonCard: { borderRadius: 16, padding: 20, marginBottom: 12, borderWidth: 1 },
   skeletonLine: { height: 16, borderRadius: 8 },
 
-  ornRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 6 },
-  ornLine: { width: 28, height: 1 },
-  ornDiamond: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-  ornDot: { width: 4, height: 4, borderRadius: 2 },
+  // Spacing the reader's ornaments have always had (HeroOrnament's default is 4).
+  orn: { marginVertical: 6 },
 
   header: { paddingHorizontal: 20, paddingBottom: 14, overflow: 'hidden' },
 
   headerBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  headerBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   headerCenter: { alignItems: 'center' },
   headerArabic: { fontSize: 30, color: '#fff', marginBottom: 4, fontWeight: '500', fontFamily: 'AlQalamQuran', textAlign: 'right', writingDirection: 'rtl' },
   headerEnglish: { fontSize: 17, fontWeight: '600', color: 'rgba(255,255,255,0.9)', letterSpacing: -0.2, marginBottom: 10 },
@@ -1814,7 +1788,7 @@ const s = StyleSheet.create({
   bisCrBR: { bottom: 12, right: 12, borderBottomWidth: 1.5, borderRightWidth: 1.5, borderBottomRightRadius: 6 },
   bisArabic: { fontSize: 28, color: 'rgba(255,255,255,0.95)', marginVertical: 12, fontWeight: '500', fontFamily: 'AlQalamQuran', textAlign: 'right', writingDirection: 'rtl' },
   bisDiv: { width: 32, height: 1.5, marginVertical: 8 },
-  bisTrans: { fontSize: 13, color: 'rgba(255,255,255,0.65)', textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
+  bisTrans: { fontSize: 13, textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
 
   bisPageWrap: { alignItems: 'center', paddingVertical: 14, paddingHorizontal: 24 },
   bisPageOrnRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

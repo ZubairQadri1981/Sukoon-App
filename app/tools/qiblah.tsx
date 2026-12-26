@@ -44,7 +44,7 @@ import {
   normalizeAngleDiff,
   turnGuidance,
 } from '@/lib/qiblahService';
-import ToolHero, { HeroIconButton } from '@/components/ToolHero';
+import Hero, { HeroIconButton } from '@/components/Hero';
 import ToolStateCard from '@/components/ToolStateCard';
 import CompassDial from '@/components/qibla/CompassDial';
 
@@ -390,7 +390,7 @@ export default function QiblahScreen() {
   if (!place && (loading || !error)) {
     return (
       <View style={[s.root, { backgroundColor: theme.surface }]}>
-        <ToolHero title={t('qibla.title')} onBack={goBack} />
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} />
         <View style={s.center}>
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[s.loadingText, { color: theme.textSecondary }]}>{t('qibla.loading')}</Text>
@@ -403,7 +403,7 @@ export default function QiblahScreen() {
     const denied = error === 'permission_denied';
     return (
       <View style={[s.root, { backgroundColor: theme.surface }]}>
-        <ToolHero title={t('qibla.title')} onBack={goBack} />
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} />
         <View style={s.body}>
           <ToolStateCard
             icon={denied ? 'location-outline' : error === 'gps_unavailable' ? 'navigate-circle-outline' : 'alert-circle-outline'}
@@ -425,7 +425,7 @@ export default function QiblahScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}
       >
-        <ToolHero title={t('qibla.title')} onBack={goBack} right={headerAction}>
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} right={headerAction}>
           <View style={s.status}>
             <View style={s.statusRow} accessibilityLiveRegion={aligned ? 'polite' : 'none'}>
               {aligned && <Ionicons name="checkmark-circle" size={24} color={theme.onHeroWarm} />}
@@ -435,7 +435,7 @@ export default function QiblahScreen() {
             </View>
             <Text style={s.statusSub}>{info}</Text>
           </View>
-        </ToolHero>
+        </Hero>
 
         <View style={s.dialWrap}>
           <CompassDial

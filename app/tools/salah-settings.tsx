@@ -28,6 +28,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { NotificationService, NotificationPreferences, PrayerName, ScheduleHealth } from '@/lib/notificationService';
 import { t, useLocale } from '@/lib/i18n';
 import { PrayerTimesService } from '@/lib/prayerTimes';
@@ -86,17 +88,6 @@ const to24 = (hr12: number, pm: boolean): number => {
    SHARED COMPONENTS
    ═══════════════════════════════════════════════ */
 
-function Ornament() {
-  const { theme } = useTheme();
-  return (
-    <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.onHeroWarm}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-    </View>
-  );
-}
-
 /** `localized`: the title is a translated string — Urdu needs no letter-spacing (it breaks the joins). */
 function Section({ title, children, localized }: { title: string; children: React.ReactNode; localized?: boolean }) {
   const { theme } = useTheme();
@@ -128,7 +119,7 @@ function Row({
           <Text style={[st.rowLabel, { color: theme.text }]}>{label}</Text>
           {sub ? <Text style={[st.rowSub, { color: theme.textTertiary }]}>{sub}</Text> : null}
         </View>
-        {right || (onPress && <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />)}
+        {right || (onPress && <DirChevron dir="forward" size={16} color={theme.textTertiary} />)}
       </TouchableOpacity>
       {!last && <View style={[st.rowDiv, { backgroundColor: theme.border }]} />}
     </>
@@ -775,21 +766,7 @@ export default function SalahTrackerSettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
 
         {/* ═══ HEADER ═══ */}
-        <LinearGradient colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={[st.hdr, { paddingTop: insets.top + 6 }]}>
-
-          <View style={st.hdrRow}>
-            <TouchableOpacity style={st.hdrBack} onPress={() => goBack()} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
-            </TouchableOpacity>
-            <View style={{ alignItems: 'center' }}>
-              <Text style={st.hdrTitle}>Tracker Settings</Text>
-              <Ornament />
-            </View>
-            <View style={{ width: 36 }} />
-          </View>
-        </LinearGradient>
+        <Hero variant="bar" ornament title="Tracker Settings" onBack={() => goBack()} />
 
         {!loading && prefs && (
           <>
@@ -1174,18 +1151,6 @@ const st = StyleSheet.create({
   relAction: { fontSize: 14, fontWeight: '700' },
   relTip: { fontSize: 12, lineHeight: 18, marginTop: 10, marginHorizontal: 2 },
   root: { flex: 1 },
-
-  /* Ornament — identical to tracker */
-  ornRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 },
-  ornLine: { width: 28, height: 1 },
-  ornDm: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-
-  /* Header — matches tracker hdr */
-  hdr: { paddingHorizontal: 20, paddingBottom: 20, overflow: 'hidden' },
-
-  hdrRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  hdrBack: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
-  hdrTitle: { fontSize: 18, fontWeight: '700', color: '#fff', letterSpacing: -0.3 },
 
   /* Section — matches calCard pattern */
   section: {

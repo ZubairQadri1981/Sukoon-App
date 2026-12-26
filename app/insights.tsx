@@ -22,6 +22,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroOrnament } from '@/components/Hero';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { ReadingProgress, LastPosition } from '@/lib/readingProgress';
 import { ListenStats } from '@/lib/audiobooks/stats';
@@ -46,18 +47,6 @@ const QUOTES = [
   { arabic: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', english: '"Allah does not burden a soul beyond that it can bear."', ref: 'Al-Baqarah (2:286)' },
   { arabic: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', english: '"Verily, in the remembrance of Allah do hearts find rest."', ref: 'Ar-Ra\'d (13:28)' },
 ];
-
-/* ─── Ornament ─── */
-function Ornament() {
-  const { theme } = useTheme();
-  return (
-    <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.onHeroWarm}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
-    </View>
-  );
-}
 
 /* ─── Time Formatter ─── */
 function formatTimestamp(ts: number): string {
@@ -160,10 +149,10 @@ function QuoteCard() {
       end={{ x: 1, y: 1 }}
       style={[st.quoteCard, { shadowColor: theme.shadowColor }]}
     >
-      <Ionicons name="chatbox-ellipses-outline" size={24} color="rgba(255,255,255,0.3)" style={{ marginBottom: 8 }} />
+      <Ionicons name="chatbox-ellipses-outline" size={24} color={theme.textOnDarkMuted} style={{ marginBottom: 8 }} />
       <Text style={st.quoteArabic}>{quote.arabic}</Text>
       <Text style={st.quoteEnglish}>{quote.english}</Text>
-      <Text style={st.quoteRef}>— {quote.ref}</Text>
+      <Text style={[st.quoteRef, { color: theme.textOnDarkMuted }]}>— {quote.ref}</Text>
     </LinearGradient>
   );
 }
@@ -211,24 +200,16 @@ export default function InsightsScreen() {
     <View style={[st.root, { backgroundColor: theme.surface }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
         {/* ═══ HEADER ═══ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={[st.hdr, { paddingTop: insets.top + 6 }]}
-        >
-
-
+        <Hero style={[st.hdr, { paddingTop: insets.top + 6 }]}>
           <View style={st.hdrTop}>
-            <TouchableOpacity style={st.hdrBtn} onPress={() => goBack()} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
-            </TouchableOpacity>
+            <HeroBackButton onPress={() => goBack()} />
             <Text style={st.hdrTitle}>Insights</Text>
             <View style={{ width: 36 }} />
           </View>
 
-          <Ornament />
+          <HeroOrnament />
           <Text style={st.hdrSub}>Your Spiritual Journey</Text>
-        </LinearGradient>
+        </Hero>
 
         {!hasAnyData ? (
           /* ═══ EMPTY STATE ═══ */
@@ -393,15 +374,10 @@ export default function InsightsScreen() {
 const st = StyleSheet.create({
   root: { flex: 1 },
 
-  ornRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginVertical: 4 },
-  ornLine: { width: 28, height: 1 },
-  ornDm: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-
   /* Header */
   hdr: { paddingHorizontal: 20, paddingBottom: 22, overflow: 'hidden' },
 
   hdrTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  hdrBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   hdrTitle: { fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.3 },
   hdrSub: { fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: '500', textAlign: 'center', marginTop: 4 },
 
@@ -468,5 +444,5 @@ const st = StyleSheet.create({
   quoteCard: { marginHorizontal: 16, marginTop: 20, marginBottom: 20, borderRadius: 18, padding: 20, ...Platform.select({ ios: { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12 }, android: { elevation: 4 } }) },
   quoteArabic: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 12, textAlign: 'right', writingDirection: 'rtl', lineHeight: 32, fontFamily: 'AlQalamQuran' },
   quoteEnglish: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 12, textAlign: 'center', lineHeight: 20 },
-  quoteRef: { fontSize: 11, color: 'rgba(255,255,255,0.6)', textAlign: 'center', fontWeight: '600' },
+  quoteRef: { fontSize: 11, textAlign: 'center', fontWeight: '600' },
 });

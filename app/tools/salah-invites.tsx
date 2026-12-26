@@ -19,11 +19,11 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
 import { t, useLocale } from '@/lib/i18n';
 import { InviteService } from '@/lib/inviteService';
 import { UserProfileService } from '@/lib/userProfileService';
@@ -135,24 +135,14 @@ export default function SalahInvitesScreen() {
 
   return (
     <View style={[st.root, { backgroundColor: theme.surface }]}>
-      <LinearGradient
-        colors={theme.headerGradient}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={[st.header, { paddingTop: insets.top + 6 }]}
-      >
-        <View style={st.headerTop}>
-          <TouchableOpacity
-            onPress={() => goBack()}
-            style={st.headerBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.cancel')}
-          >
-            <Ionicons name="chevron-back" size={20} color="#fff" />
-          </TouchableOpacity>
-          <Text style={st.headerTitle}>{t('friends.invitesTab')}</Text>
-          <View style={{ width: 36 }} />
-        </View>
-      </LinearGradient>
+      <Hero
+        variant="bar"
+        compact
+        title={t('friends.invitesTab')}
+        onBack={() => goBack()}
+        backLabel={t('common.cancel')}
+        style={st.header}
+      />
 
       <SalahTopTabs />
 
@@ -216,14 +206,7 @@ export default function SalahInvitesScreen() {
 
 const st = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 20, paddingBottom: 18 },
-  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
+  header: { paddingBottom: 18 },
 
   card: {
     margin: 16, padding: 18, borderRadius: 18,

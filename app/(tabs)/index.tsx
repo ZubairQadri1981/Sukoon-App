@@ -24,6 +24,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroIconButton } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import QuranVoiceModal from '@/components/QuranVoiceModal';
@@ -358,32 +360,25 @@ export default function HomeScreen() {
       >
         {/* ═══════════════ HERO HEADER ═══════════════ */}
         <Animated.View style={{ opacity: heroFade, transform: [{ translateY: heroSlide }] }}>
-          <LinearGradient
-            colors={theme.headerGradient as [string, string, string]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.heroGradient, { paddingTop: insets.top + 16 }]}
-          >
+          <Hero style={[styles.heroGradient, { paddingTop: insets.top + 16 }]}>
 
 
             {/* Top bar */}
             <View style={styles.heroTopBar}>
               <View>
-                <Text style={styles.heroDate}>
+                <Text style={[styles.heroDate, { color: theme.textOnDarkMuted }]}>
                   {formatHijri(new Date())}
                 </Text>
               </View>
               <View style={styles.heroTopRight}>
-                <TouchableOpacity style={styles.heroIconBtn} activeOpacity={0.7} onPress={() => router.push('/notifications' as any)}>
-                  <Ionicons name="notifications-outline" size={20} color="rgba(255,255,255,0.85)" />
-                </TouchableOpacity>
+                <HeroIconButton icon="notifications-outline" onPress={() => router.push('/notifications' as any)} />
               </View>
             </View>
 
             {/* Greeting */}
             <View style={styles.heroGreeting}>
               <Text style={styles.heroGreetingText}>{getGreeting()}</Text>
-              <Text style={styles.heroSubtitle}>Find peace through Quranic guidance</Text>
+              <Text style={[styles.heroSubtitle, { color: theme.textOnDarkMuted }]}>Find peace through Quranic guidance</Text>
             </View>
 
             {/* ── Guidance Input ── */}
@@ -502,7 +497,7 @@ export default function HomeScreen() {
                 </LinearGradient>
               </TouchableOpacity>
             </View>
-          </LinearGradient>
+          </Hero>
         </Animated.View>
 
         <View style={styles.body}>
@@ -591,7 +586,7 @@ export default function HomeScreen() {
                     <Text style={[styles.resumeSub, { color: theme.textSecondary }]}>{lastSeen.surahName ? `${lastSeen.surahName}` : `Surah ${lastSeen.surah}`} · Ayah {lastSeen.ayah}</Text>
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+                <DirChevron dir="forward" size={18} color={theme.textTertiary} />
               </TouchableOpacity>
             </Animated.View>
           )}
@@ -760,7 +755,7 @@ export default function HomeScreen() {
                 <Text style={styles.closingEnglish}>
                   "Verily, in the remembrance of Allah{'\n'}do hearts find rest."
                 </Text>
-                <Text style={styles.closingRef}>Surah Ar-Ra'd · 13:28</Text>
+                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }]}>Surah Ar-Ra'd · 13:28</Text>
               </LinearGradient>
             </View>
           </Animated.View>
@@ -807,9 +802,6 @@ const styles = StyleSheet.create({
   heroGradient: {
     paddingHorizontal: 22,
     paddingBottom: 30,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
   },
 
   heroTopBar: {
@@ -820,21 +812,12 @@ const styles = StyleSheet.create({
   },
   heroDate: {
     fontSize: 13,
-    color: 'rgba(255,255,255,0.6)',
     fontWeight: '500',
     letterSpacing: 0.3,
   },
   heroTopRight: {
     flexDirection: 'row',
     gap: 6,
-  },
-  heroIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   heroGreeting: {
     marginBottom: 24,
@@ -848,7 +831,6 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     fontSize: 14.5,
-    color: 'rgba(255,255,255,0.65)',
     fontWeight: '400',
     letterSpacing: 0.3,
   },
@@ -1300,7 +1282,6 @@ const styles = StyleSheet.create({
   },
   closingRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },
