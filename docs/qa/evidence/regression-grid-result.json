@@ -1,0 +1,129 @@
+{
+ "out": {
+  "declared": 7,
+  "cities": 221,
+  "dates": 12,
+  "cells": 15912
+ },
+ "stats": {
+  "a": {
+   "northLE48": {
+    "cells": 11520,
+    "diff": 0,
+    "days": 1920
+   },
+   "northGT48": {
+    "cells": 1944,
+    "diff": 0,
+    "days": 324
+   },
+   "southLE48": {
+    "cells": 1944,
+    "diff": 0,
+    "days": 324
+   },
+   "southGT48": {
+    "cells": 504,
+    "diff": 117,
+    "days": 84,
+    "onlyFajrIsha": 60
+   }
+  },
+  "b": {
+   "LE48": {
+    "days": 2244,
+    "diffDays": 144,
+    "declaredDays": 84,
+    "undeclaredDays": 60
+   },
+   "GT48N": {
+    "days": 324,
+    "diffDays": 0
+   },
+   "GT48S": {
+    "days": 84,
+    "diffDays": 60
+   }
+  }
+ },
+ "diffCounts": {
+  "a_LE48": 0,
+  "a_GT48N": 0,
+  "a_GT48S": 60,
+  "b_declared": 84,
+  "b_undeclared": 60,
+  "b_GT48N": 0,
+  "b_GT48S": 60
+ },
+ "undeclared": [
+  {
+   "city": "Banda Aceh",
+   "cc": "ID",
+   "lat": 5.5483,
+   "lng": 95.3238,
+   "date": "Tue Dec 21 2027",
+   "keys": [
+    "fajr",
+    "sunrise",
+    "asr"
+   ],
+   "oldMethod": "Karachi/hanafi",
+   "newMethod": "Singapore/standard"
+  },
+  {
+   "city": "Hebron",
+   "cc": "PS",
+   "lat": 31.5326,
+   "lng": 35.0998,
+   "date": "Tue Dec 21 2027",
+   "keys": [
+    "fajr",
+    "dhuhr",
+    "isha"
+   ],
+   "oldMethod": "UmmAlQura/standard",
+   "newMethod": "Egyptian/standard"
+  },
+  {
+   "city": "Erbil",
+   "cc": "IQ",
+   "lat": 36.1901,
+   "lng": 44.0092,
+   "date": "Tue Dec 21 2027",
+   "keys": [
+    "fajr",
+    "isha"
+   ],
+   "oldMethod": "MuslimWorldLeague/standard",
+   "newMethod": "Egyptian/standard"
+  },
+  {
+   "city": "Kirkuk",
+   "cc": "IQ",
+   "lat": 35.4681,
+   "lng": 44.3922,
+   "date": "Tue Dec 21 2027",
+   "keys": [
+    "fajr",
+    "isha"
+   ],
+   "oldMethod": "MuslimWorldLeague/standard",
+   "newMethod": "Egyptian/standard"
+  },
+  {
+   "city": "Mekelle",
+   "cc": "ET",
+   "lat": 13.4967,
+   "lng": 39.4753,
+   "date": "Tue Dec 21 2027",
+   "keys": [
+    "fajr",
+    "dhuhr",
+    "isha"
+   ],
+   "oldMethod": "UmmAlQura/standard",
+   "newMethod": "Egyptian/standard"
+  }
+ ],
+ "declared": 7
+}
