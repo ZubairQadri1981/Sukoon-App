@@ -11,10 +11,12 @@
  *   • there is no timezone/DST ambiguity (an instant is an instant),
  *   • it works identically for every country.
  *
- * There is deliberately NO user-facing calculation setting. The calculation
+ * There is deliberately NO calculation setting for ordinary users. The calculation
  * method and Asr school are derived from WHERE the user is, using the authority
- * that people in that region actually follow (see REGIONS). The user just sees
- * the correct times for their location.
+ * that people in that region actually follow (lib/prayerProfiles.ts, falling back
+ * to the REGIONS boxes in lib/prayerRegions.ts). The one exception is the
+ * high-latitude rule (HighLatRule), which only has an effect above ±48° — where
+ * twilight can last all night and scholars genuinely differ.
  */
 
 import {
@@ -26,6 +28,15 @@ import {
   PrayerTimes,
 } from 'adhan';
 import { gregorianToHijri } from './hijri';
+import { civilDateIn } from './prayerZone';
+import { profileFor } from './prayerProfiles';
+import { AsrSchool, LatLng, MethodKey, regionFor } from './prayerRegions';
+import type { RegionInfo } from './prayerRegions';
+
+// The region table moved to lib/prayerRegions.ts (so the profile table can fall back
+// to it without an import cycle). Re-exported: every existing import keeps working.
+export { regionFor };
+export type { AsrSchool, LatLng, MethodKey, RegionInfo };
 
 // ══════════════════════════════════════════════
 // TYPES
@@ -39,132 +50,68 @@ export const PRAYER_ORDER: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'ma
 /** The five obligatory prayers (sunrise is a marker, not a salah). */
 export const SALAH_KEYS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-export type MethodKey = Exclude<keyof typeof CalculationMethod, 'Other'>;
-export type AsrSchool = 'standard' | 'hanafi';
+/**
+ * How Fajr/Isha are bounded where twilight is unreliable (|lat| > 48°).
+ *   auto              — one-seventh of the night (the standard recommendation)
+ *   middle_of_night   — Fajr/Isha never beyond the middle of the night
+ *   seventh_of_night  — Fajr/Isha at one-seventh of the night
+ *   twilight_angle    — night portion = angle / 60 (in the type + engine, not offered in the UI)
+ *   nearest_latitude  — Aqrab al-Bilad: on days with no local twilight signs, ALL six
+ *                       times come from the place 45° from the equator at the same
+ *                       longitude; otherwise identical to auto
+ * Lives here (pure) so the engine never imports storage; lib/prayerPrefs.ts re-exports it.
+ */
+export const HIGH_LAT_RULES = [
+  'auto',
+  'middle_of_night',
+  'seventh_of_night',
+  'twilight_angle',
+  'nearest_latitude',
+] as const;
+export type HighLatRule = (typeof HIGH_LAT_RULES)[number];
 
-export interface LatLng {
-  lat: number;
-  lng: number;
+export function isHighLatRule(x: unknown): x is HighLatRule {
+  return typeof x === 'string' && (HIGH_LAT_RULES as readonly string[]).includes(x);
 }
 
-/** What the calculation uses for a location. Always derived — never user-configured. */
+/** What the calculation uses for a location. Always derived. */
 export interface ResolvedSettings {
   method: MethodKey;
   asr: AsrSchool;
+  /**
+   * The user's high-latitude choice. Absent (never 'auto') unless a non-default rule is
+   * in force; `computeDay` ignores it at |lat| <= 48 either way.
+   */
+  highLat?: HighLatRule;
 }
 
 export type DayTimes = Record<PrayerKey, Date>;
 
-// ══════════════════════════════════════════════
-// REGION → AUTHORITY (offline, deterministic)
-// ══════════════════════════════════════════════
+/** Above this (absolute) latitude twilight can fail and the high-latitude rule applies. */
+export const HIGH_LAT_THRESHOLD = 48;
 
-type Region = {
-  name: string;
-  method: MethodKey;
-  /** Asr school the region's published timetables use. */
-  asr: AsrSchool;
-  /** Either a lat/lng box or a polygon of [lat, lng] vertices. */
-  box?: { latMin: number; latMax: number; lngMin: number; lngMax: number };
-  poly?: [number, number][];
-};
-
-/** Ray-casting point-in-polygon. Vertices are [lat, lng]. */
-function inPolygon(lat: number, lng: number, poly: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [yi, xi] = poly[i];
-    const [yj, xj] = poly[j];
-    const crosses = yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
-    if (crosses) inside = !inside;
-  }
-  return inside;
+/** True for a valid coordinate beyond ±48° latitude. False for invalid coordinates. */
+export function isHighLatitude(coords: unknown): boolean {
+  return isValidCoords(coords) && Math.abs(coords.lat) > HIGH_LAT_THRESHOLD;
 }
 
 /**
- * Ordered most-specific → least-specific; the FIRST match wins, so a carve-out
- * must sit above the broader region it is cut from. Anything not matched
- * (Europe, Russia, East Asia, the Americas south of Mexico, southern Africa,
- * Oceania…) gets the Muslim World League with the standard Asr — the widely
- * accepted global default.
+ * What to calculate with at this location.
  *
- * This is a deliberately coarse table of regional authorities, not a country-
- * border database; its accuracy is pinned by the city matrix in
- * __tests__/prayerEngine.test.ts and the reference times in
- * __tests__/prayerGolden.test.ts.
+ * `country` (ISO-3166 alpha-2, when known) selects a country profile; without it the
+ * REGIONS boxes decide, exactly as before. `prefs.highLatRule` only takes effect
+ * above ±48° — below that the result is identical to `resolveSettings(coords)`.
  */
-const REGIONS: Region[] = [
-  // ── Gulf states that publish their own timetable ──
-  { name: 'Kuwait', method: 'Kuwait', asr: 'standard', box: { latMin: 28.5, latMax: 30.2, lngMin: 46.5, lngMax: 48.6 } },
-  { name: 'Qatar', method: 'Qatar', asr: 'standard', box: { latMin: 24.4, latMax: 26.3, lngMin: 50.6, lngMax: 51.8 } },
-  { name: 'UAE', method: 'Dubai', asr: 'standard', box: { latMin: 22.6, latMax: 26.3, lngMin: 51.8, lngMax: 56.5 } },
-  {
-    name: 'Iran',
-    method: 'Tehran',
-    asr: 'standard',
-    poly: [
-      [39.4, 44.0], [38.4, 48.9], [37.3, 50.3], [36.9, 54.0], [37.4, 57.0], [37.4, 60.4],
-      [35.0, 61.2], [31.0, 61.7], [25.3, 61.6], [25.2, 57.0], [27.0, 56.3], [26.5, 54.0],
-      [27.0, 51.5], [28.9, 50.8], [30.0, 48.9], [30.4, 48.2], [32.0, 47.7], [34.0, 45.8],
-      [35.8, 45.2], [37.0, 44.8], [38.3, 44.3],
-    ],
-  },
-  // Diyanet's official timetables use the single-shadow Asr even though most Turks are
-  // Hanafi — a Hanafi default here would put Asr ~40 min later than every Turkish timetable.
-  { name: 'Turkey', method: 'Turkey', asr: 'standard', box: { latMin: 36.3, latMax: 42.2, lngMin: 26.0, lngMax: 44.8 } },
-
-  // ── Egypt, the Levant and the Arabian Peninsula ──
-  { name: 'Egypt', method: 'Egyptian', asr: 'standard', box: { latMin: 22.0, latMax: 31.7, lngMin: 24.7, lngMax: 34.9 } },
-  { name: 'Levant', method: 'Egyptian', asr: 'standard', box: { latMin: 31.7, latMax: 36.3, lngMin: 34.2, lngMax: 42.4 } },
-  { name: 'Arabian Peninsula', method: 'UmmAlQura', asr: 'standard', box: { latMin: 12.5, latMax: 29.5, lngMin: 38.5, lngMax: 59.9 } },
-  { name: 'North-west Arabia', method: 'UmmAlQura', asr: 'standard', box: { latMin: 27.5, latMax: 32.0, lngMin: 34.8, lngMax: 48.6 } },
-
-  // ── Maghreb: Fajr 18–19° / Isha 17–18°, closest to the Muslim World League. It also
-  //    keeps southern Spain, Portugal and Sardinia out of the Egyptian rule below. ──
-  { name: 'Maghreb', method: 'MuslimWorldLeague', asr: 'standard', box: { latMin: 27.0, latMax: 38.0, lngMin: -17.5, lngMax: 11.5 } },
-
-  // ── South Asia. The Shafi'i-majority pockets are carved out FIRST so they keep the
-  //    standard Asr; everywhere else in the region Hanafi is the norm. ──
-  { name: 'Sri Lanka', method: 'Karachi', asr: 'standard', box: { latMin: 5.8, latMax: 9.9, lngMin: 79.5, lngMax: 82.0 } },
-  { name: 'Kerala & Malabar coast', method: 'Karachi', asr: 'standard', box: { latMin: 8.1, latMax: 12.8, lngMin: 74.8, lngMax: 77.4 } },
-  // Northern edge stops at 37.3° so Dushanbe/Termez-side Central Asia is not pulled in.
-  { name: 'South Asia', method: 'Karachi', asr: 'hanafi', box: { latMin: 5.5, latMax: 37.3, lngMin: 60.8, lngMax: 97.5 } },
-
-  { name: 'Central Asia', method: 'MuslimWorldLeague', asr: 'hanafi', box: { latMin: 35.0, latMax: 55.5, lngMin: 50.0, lngMax: 88.0 } },
-  { name: 'South-East Asia', method: 'Singapore', asr: 'standard', box: { latMin: -11.0, latMax: 7.5, lngMin: 95.0, lngMax: 141.0 } },
-  // Libya, Sudan, the Horn, East & West Africa. Stops at 34°N so Sicily, Crete, Malta and
-  // Cyprus are not swallowed.
-  { name: 'North & East Africa', method: 'Egyptian', asr: 'standard', box: { latMin: -12.0, latMax: 34.0, lngMin: -18.0, lngMax: 52.0 } },
-  { name: 'North America', method: 'NorthAmerica', asr: 'standard', box: { latMin: 14.0, latMax: 72.0, lngMin: -170.0, lngMax: -52.0 } },
-];
-
-export interface RegionInfo {
-  name: string;
-  method: MethodKey;
-  asr: AsrSchool;
-}
-
-const WORLDWIDE: RegionInfo = { name: 'Worldwide', method: 'MuslimWorldLeague', asr: 'standard' };
-
-/** The regional authority + Asr school for a coordinate. Offline and deterministic. */
-export function regionFor(coords: LatLng): RegionInfo {
-  const { lat, lng } = coords;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return WORLDWIDE;
-  for (const r of REGIONS) {
-    const hit = r.box
-      ? lat >= r.box.latMin && lat <= r.box.latMax && lng >= r.box.lngMin && lng <= r.box.lngMax
-      : r.poly
-        ? inPolygon(lat, lng, r.poly)
-        : false;
-    if (hit) return { name: r.name, method: r.method, asr: r.asr };
-  }
-  return WORLDWIDE;
-}
-
-/** What to calculate with at this location. */
-export function resolveSettings(coords: LatLng): ResolvedSettings {
-  const { method, asr } = regionFor(coords);
-  return { method, asr };
+export function resolveSettings(
+  coords: LatLng,
+  prefs?: { highLatRule?: HighLatRule },
+  country?: string | null,
+): ResolvedSettings {
+  const { method, asr } = profileFor(coords, country);
+  const out: ResolvedSettings = { method, asr };
+  const rule = prefs?.highLatRule;
+  if (isHighLatRule(rule) && rule !== 'auto' && isHighLatitude(coords)) out.highLat = rule;
+  return out;
 }
 
 // ══════════════════════════════════════════════
@@ -189,15 +136,38 @@ function dayStart(d: Date): Date {
   return x;
 }
 
-/**
- * Compute one calendar day's six times as absolute instants.
- * `date` selects the day; only its local year/month/day matter.
- */
-export function computeDay(coords: LatLng, date: Date, settings: ResolvedSettings): DayTimes {
+/** The place `nearest_latitude` borrows its day from: same longitude, 45° in the same hemisphere. */
+export const NEAREST_LATITUDE_REF = 45;
+
+/** A fast longer than this (Maghrib − Fajr) is what the picker's neutral hint talks about. */
+export const LONG_FAST_MINUTES = 19 * 60;
+
+type AdhanHighLatRule = (typeof HighLatitudeRule)[keyof Omit<typeof HighLatitudeRule, 'recommended'>];
+
+/** Map our rule onto adhan's. `auto` (and anything unknown) is one-seventh above ±48°. */
+function adhanRuleFor(rule: HighLatRule | undefined, c: Coordinates): AdhanHighLatRule {
+  switch (rule) {
+    case 'middle_of_night':
+      return HighLatitudeRule.MiddleOfTheNight;
+    case 'seventh_of_night':
+      return HighLatitudeRule.SeventhOfTheNight;
+    case 'twilight_angle':
+      return HighLatitudeRule.TwilightAngle;
+    default:
+      // adhan's own recommended() tests `latitude > 48` WITHOUT Math.abs, so south of 48°S
+      // (Ushuaia, Punta Arenas) it would pick middle-of-the-night while the north gets
+      // one-seventh. 'auto' is deliberately hemisphere-symmetric; at |lat| <= 48 and in the
+      // north it is exactly adhan's recommended().
+      return Math.abs(c.latitude) > HIGH_LAT_THRESHOLD ? HighLatitudeRule.SeventhOfTheNight : HighLatitudeRule.recommended(c);
+  }
+}
+
+/** One adhan evaluation at `coords` with the given high-latitude rule (no nearest-latitude logic). */
+function computeWith(coords: LatLng, date: Date, settings: ResolvedSettings, rule: HighLatRule | undefined): DayTimes {
   const c = new Coordinates(coords.lat, coords.lng);
   const params = CalculationMethod[settings.method]();
   params.madhab = settings.asr === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
-  params.highLatitudeRule = HighLatitudeRule.recommended(c);
+  params.highLatitudeRule = adhanRuleFor(rule, c);
   // Inside the polar circles the sun may not rise/set for weeks, which would
   // otherwise yield Invalid Dates (and "NaN:NaN" on screen). Borrow the nearest
   // day that has valid times instead — the standard fallback.
@@ -219,6 +189,116 @@ export function computeDay(coords: LatLng, date: Date, settings: ResolvedSetting
     maghrib: t.maghrib,
     isha: t.isha,
   };
+}
+
+/**
+ * Sanity guard: every time finite and strictly fajr < sunrise < dhuhr < asr < maghrib < isha.
+ * (adhan can break this at the polar margins — e.g. an Asr at or after Maghrib while the sun
+ * barely clears the horizon — which is why a rule's result is checked before it is used.)
+ */
+export function isDayOrdered(t: DayTimes): boolean {
+  let prev = -Infinity;
+  for (const k of PRAYER_ORDER) {
+    const ms = t[k] instanceof Date ? t[k].getTime() : NaN;
+    if (!Number.isFinite(ms) || ms <= prev) return false;
+    prev = ms;
+  }
+  return true;
+}
+
+// ── Twilight detection (for nearest_latitude) ──
+
+/**
+ * Sun's declination in degrees at 00:00 UT of the civil date y/m/d (month 0-based).
+ * Low-precision almanac series, good to ~0.01°. 00:00 UT is deliberately the instant
+ * adhan itself uses (SolarTime → SolarCoordinates(julianDay at hour 0)), so this
+ * reproduces adhan's own notion of "twilight does not exist today".
+ */
+function solarDeclinationDeg(y: number, m0: number, d: number): number {
+  const n = Date.UTC(y, m0, d) / 86_400_000 + 2440587.5 - 2451545.0; // days since J2000.0
+  const rad = Math.PI / 180;
+  const meanLon = 280.46 + 0.9856474 * n;
+  const anomaly = (357.528 + 0.9856003 * n) * rad;
+  const lon = (meanLon + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * rad;
+  const obliquity = (23.439 - 0.0000004 * n) * rad;
+  return Math.asin(Math.sin(obliquity) * Math.sin(lon)) / rad;
+}
+
+/** How far below the geometric horizon the sun's centre is at sunrise/sunset (refraction + semi-diameter) — adhan's 50'. */
+const HORIZON_DEPRESSION = 50 / 60;
+
+/**
+ * For one civil day at `lat`: how far below the horizon the sun gets at its lowest
+ * (under ~0.83° means it never sets), and whether it ever rises.
+ */
+function sunProfile(lat: number, y: number, m0: number, d: number): { minDepression: number; rises: boolean } {
+  const dec = solarDeclinationDeg(y, m0, d);
+  const hemisphere = lat < 0 ? -1 : 1;
+  return {
+    minDepression: 90 - Math.abs(lat) - hemisphere * dec,
+    rises: 90 - Math.abs(lat - dec) >= -HORIZON_DEPRESSION,
+  };
+}
+
+/**
+ * True when this civil day has no usable local twilight: the sun never gets as far
+ * below the horizon as the method's Fajr/Isha angle (the larger of the two — an
+ * Isha-by-interval method such as Umm al-Qura has only its Fajr angle), OR it does not
+ * rise/set today or tomorrow (the cases adhan resolves by borrowing another day).
+ *
+ * Mirrors adhan: its angle-based Fajr/Isha become NaN exactly when the sun's lowest
+ * depression is under the angle, evaluated with the declination at 00:00 UT of the day.
+ * Verified against adhan's own NaN behaviour in __tests__/highLatitude.test.ts.
+ * `date`: only its local y/m/d matter (as in computeDay).
+ */
+export function isTwilightAbsent(coords: LatLng, date: Date, settings: Pick<ResolvedSettings, 'method'>): boolean {
+  if (!isValidCoords(coords) || !(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+  const params = CalculationMethod[settings.method]();
+  const angle = Math.max(params.fajrAngle, params.ishaInterval > 0 ? 0 : params.ishaAngle);
+
+  const y = date.getFullYear();
+  const m0 = date.getMonth();
+  const d = date.getDate();
+  const today = sunProfile(coords.lat, y, m0, d);
+  if (today.minDepression < angle || !today.rises) return true;
+  // adhan also borrows another day when TOMORROW's sunrise is missing.
+  const tomorrow = sunProfile(coords.lat, y, m0, d + 1);
+  return tomorrow.minDepression < HORIZON_DEPRESSION || !tomorrow.rises;
+}
+
+/**
+ * Compute one calendar day's six times as absolute instants.
+ * `date` selects the day; only its local year/month/day matter.
+ *
+ * Above ±48° `settings.highLat` picks the high-latitude rule (see HighLatRule); at or
+ * below it the field is ignored and the result is the plain adhan calculation. A rule
+ * result that is not finite and strictly ordered is replaced by the `auto` result
+ * (for nearest_latitude: by the 45° place first, then `auto`).
+ */
+export function computeDay(coords: LatLng, date: Date, settings: ResolvedSettings): DayTimes {
+  const rule = settings.highLat;
+  if (!rule || rule === 'auto' || !isHighLatitude(coords)) {
+    return computeWith(coords, date, settings, 'auto');
+  }
+
+  if (rule === 'nearest_latitude') {
+    // Same as auto — unless today has no local twilight signs / no sunrise-sunset, or the
+    // local day is unusable (adhan can return an Asr at/after Maghrib while the sun barely
+    // clears the horizon). Then the nearest place with a normal day supplies all six times.
+    const local = isTwilightAbsent(coords, date, settings) ? null : computeWith(coords, date, settings, 'auto');
+    if (local && isDayOrdered(local)) return local;
+    const ref: LatLng = { lat: Math.sign(coords.lat) * NEAREST_LATITUDE_REF, lng: coords.lng };
+    const viaRef = computeWith(ref, date, settings, 'auto');
+    return isDayOrdered(viaRef) ? viaRef : (local ?? computeWith(coords, date, settings, 'auto'));
+  }
+
+  const candidate = computeWith(coords, date, settings, rule);
+  return isDayOrdered(candidate) ? candidate : computeWith(coords, date, settings, 'auto');
+}
+
+/** Length of the fast in minutes: Fajr to Maghrib (NaN if either is invalid). */
+export function fastLengthMinutes(times: Pick<DayTimes, 'fajr' | 'maghrib'>): number {
+  return (times.maghrib.getTime() - times.fajr.getTime()) / 60_000;
 }
 
 /** `YYYY-MM-DD` for a local date. */
@@ -264,18 +344,23 @@ export interface NextPrayerInfo {
  * Next *salah* after `now` (sunrise is skipped — it is not a prayer).
  * After Isha it rolls over to tomorrow's Fajr, computed properly rather than
  * re-using today's already-past time.
+ *
+ * `tz` (IANA zone of the LOCATION): which civil day it is at `now` is decided in that
+ * zone. Omitted → the device zone, as before.
  */
 export function nextPrayerAfter(
   coords: LatLng,
   settings: ResolvedSettings,
   now: Date = new Date(),
+  tz?: string | null,
 ): NextPrayerInfo {
-  const today = computeDay(coords, now, settings);
+  const day = tz ? civilDateIn(tz, now) : now;
+  const today = computeDay(coords, day, settings);
   for (const key of SALAH_KEYS) {
     if (today[key].getTime() > now.getTime()) return { key, time: today[key], isTomorrow: false };
   }
 
-  const tomorrow = new Date(now);
+  const tomorrow = new Date(day);
   tomorrow.setDate(tomorrow.getDate() + 1);
   return { key: 'fajr', time: computeDay(coords, tomorrow, settings).fajr, isTomorrow: true };
 }
