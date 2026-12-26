@@ -14,11 +14,11 @@
  *  ✓ Auto-advance hour→minute on button tap, confirm→dismiss
  */
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, Switch, StyleSheet,
   Platform, Alert, LayoutAnimation, UIManager, Linking, Animated,
-  PanResponder, Dimensions,
+  PanResponder, Dimensions, AccessibilityInfo,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -31,6 +31,16 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { NotificationService, NotificationPreferences, PrayerName, ScheduleHealth } from '@/lib/notificationService';
 import { t, useLocale } from '@/lib/i18n';
 import { PrayerTimesService } from '@/lib/prayerTimes';
+import { PrayerPrefsStore } from '@/lib/prayerPrefs';
+import { isHighLatitude, LatLng } from '@/lib/prayerEngine';
+import {
+  fastMinutesBetween,
+  highLatRuleKey,
+  longFastHint,
+  OFFERED_HIGH_LAT_RULES,
+  OfferedHighLatRule,
+  toOfferedRule,
+} from '@/lib/highLatOptions';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -42,6 +52,13 @@ const ANIM = {
   create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
+
+/** The saved location when it is above ±48° — the only place the high-latitude picker exists. */
+interface HighLatPlace {
+  coords: LatLng;
+  country: string | null;
+  tz: string | null;
+}
 
 /* ─── Clock geometry (compact for inline card display) ─── */
 const WIN_W = Dimensions.get('window').width;
@@ -80,11 +97,14 @@ function Ornament() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** `localized`: the title is a translated string — Urdu needs no letter-spacing (it breaks the joins). */
+function Section({ title, children, localized }: { title: string; children: React.ReactNode; localized?: boolean }) {
   const { theme } = useTheme();
+  const locale = useLocale();
+  const urTitle = !!localized && locale === 'ur';
   return (
     <View style={[st.section, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
-      <Text style={[st.secTitle, { color: theme.textTertiary }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[st.secTitle, { color: theme.textTertiary }, urTitle && st.secTitleUr]}>{title}</Text>
       {children}
     </View>
   );
@@ -480,12 +500,38 @@ export default function SalahTrackerSettingsScreen() {
   const [fajrTime, setFajrTime] = useState<string | null>(null);
   const [isCustom, setIsCustom] = useState(false);
   const [clockOpen, setClockOpen] = useState(false);
-  useLocale();
+  const ur = useLocale() === 'ur';
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const scrollRef = useRef<ScrollView>(null);
   const reliabilityY = useRef<number | null>(null);
+  const highLatY = useRef<number | null>(null);
   const didFocusScroll = useRef(false);
   const [health, setHealth] = useState<ScheduleHealth | null>(null);
+
+  // High-latitude picker: the saved place (only kept when |lat| > 48), the saved rule and a
+  // "today" token that moves on every screen focus so the previews roll over at midnight.
+  const [hiLat, setHiLat] = useState<HighLatPlace | null>(null);
+  const [highLatRule, setHighLatRuleState] = useState<OfferedHighLatRule>(() => toOfferedRule(PrayerPrefsStore.get().highLatRule));
+  const highLatRuleRef = useRef(highLatRule);
+  const [dayTick, setDayTick] = useState(() => Date.now());
+  const setHighLatRule = useCallback((r: OfferedHighLatRule) => {
+    highLatRuleRef.current = r;
+    setHighLatRuleState(r);
+  }, []);
+
+  /** Re-read the saved place + rule. A rule not offered (legacy `twilight_angle`) reads as Auto. */
+  const loadHighLat = useCallback(async () => {
+    try {
+      const [loc, stored] = await Promise.all([PrayerTimesService.getSavedLocation(), PrayerPrefsStore.load()]);
+      setHiLat(
+        loc && isHighLatitude(loc)
+          ? { coords: { lat: loc.lat, lng: loc.lng }, country: loc.country ?? null, tz: loc.tz ?? null }
+          : null,
+      );
+      setHighLatRule(toOfferedRule(stored.highLatRule));
+      setDayTick(Date.now());
+    } catch {}
+  }, [setHighLatRule]);
 
   const refreshHealth = useCallback(async () => {
     try { setHealth(await NotificationService.getScheduleHealth()); } catch {}
@@ -493,6 +539,8 @@ export default function SalahTrackerSettingsScreen() {
 
   // Re-check delivery health whenever this screen is shown.
   useFocusEffect(useCallback(() => { refreshHealth(); }, [refreshHealth]));
+  // Previews and the saved place are refreshed whenever the screen is shown again.
+  useFocusEffect(useCallback(() => { loadHighLat(); }, [loadHighLat]));
 
   /* ── Load ── */
   useEffect(() => {
@@ -504,12 +552,15 @@ export default function SalahTrackerSettingsScreen() {
         setIsCustom(flag === 'true');
         const cache = await PrayerTimesService.getCachedPrayerTimes();
         if (cache?.data?.Fajr) setFajrTime(cache.data.Fajr);
+        // Read with the rest of the screen so the picker appears together with it (no later shift).
+        await loadHighLat();
       } catch (e) {
         console.warn('Settings load error:', e);
       } finally {
         setLoading(false);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* ── Helpers ── */
@@ -630,6 +681,55 @@ export default function SalahTrackerSettingsScreen() {
     );
   };
 
+  /* ── High-latitude times ── */
+  // One preview per offered rule: today's Fajr and the fast length (Fajr → Maghrib) under THAT rule at the
+  // saved place, computed with the rule as a prefs OVERRIDE — the stored rule is never touched by a preview.
+  const previews = useMemo(() => {
+    if (!hiLat) return null;
+    const now = new Date(dayTick);
+    const out = {} as Record<OfferedHighLatRule, { fajrMs: number; fastMin: number | null }>;
+    for (const r of OFFERED_HIGH_LAT_RULES) {
+      try {
+        const d = PrayerTimesService.computeFor(hiLat.coords, now, {
+          prefs: { highLatRule: r },
+          country: hiLat.country,
+          tz: hiLat.tz,
+        });
+        out[r] = { fajrMs: d.ts.fajr, fastMin: fastMinutesBetween(d.ts.fajr, d.ts.maghrib) };
+      } catch {
+        out[r] = { fajrMs: NaN, fastMin: null };
+      }
+    }
+    return out;
+  }, [hiLat, dayTick]);
+
+  // Neutral hint: only when the CURRENT rule's fast is over 19 h and Nearest latitude is shorter.
+  const hint = previews ? longFastHint(previews[highLatRule].fastMin, previews.nearest_latitude.fastMin) : null;
+
+  const selectHighLatRule = useCallback(async (next: OfferedHighLatRule) => {
+    const prev = highLatRuleRef.current;
+    if (next === prev) return; // re-tap on the selected row: nothing
+    Haptics.selectionAsync().catch(() => {});
+    LayoutAnimation.configureNext(ANIM); // the hint may appear / disappear
+    setHighLatRule(next); // optimistic
+    try {
+      await PrayerPrefsStore.save({ highLatRule: next });
+    } catch {
+      // Revert only if the user has not already picked something newer.
+      if (highLatRuleRef.current === next) {
+        LayoutAnimation.configureNext(ANIM);
+        setHighLatRule(prev);
+      }
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+      return;
+    }
+    // The saved rule changes every fire time: re-lay the azan window.
+    NotificationService.syncSchedule().catch(() => {});
+    AccessibilityInfo.announceForAccessibility(
+      t('prayer.highLat.a11yChanged', { name: t(highLatRuleKey(next, 'name')) }),
+    );
+  }, [setHighLatRule]);
+
   /* ── Reliability ── */
   const sendTestAzan = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -645,13 +745,17 @@ export default function SalahTrackerSettingsScreen() {
     }
   }, []);
 
-  // Deep link from the Prayer screen ("Make sure alerts arrive") → scroll here.
-  useEffect(() => {
-    if (focus === 'reliability' && !loading && !didFocusScroll.current && reliabilityY.current != null) {
-      didFocusScroll.current = true;
-      setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, (reliabilityY.current ?? 0) - 12), animated: true }), 120);
-    }
-  }, [focus, loading, prefs]);
+  // Deep links from the Prayer screen → scroll to a section, once. `focus=reliability`
+  // ("Make sure alerts arrive") and `focus=highlat` (the authority pill). Tried from both
+  // the effect and the section's onLayout, because whichever comes second has the y.
+  const scrollToFocus = useCallback(() => {
+    if (didFocusScroll.current || loading) return;
+    const y = focus === 'reliability' ? reliabilityY.current : focus === 'highlat' ? highLatY.current : null;
+    if (y == null) return;
+    didFocusScroll.current = true;
+    setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true }), 120);
+  }, [focus, loading]);
+  useEffect(() => { scrollToFocus(); }, [scrollToFocus, prefs, hiLat]);
 
   const fmtThrough = (ms: number | null) =>
     ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -725,8 +829,96 @@ export default function SalahTrackerSettingsScreen() {
               )}
             </Section>
 
+            {/* ═══ HIGH-LATITUDE TIMES ═══
+                Only for a saved location above ±48°; independent of the alerts switch (it changes the
+                times shown, not just the alerts). Absent otherwise — no placeholder. */}
+            {hiLat && previews && (
+              <View
+                testID="highlat-section"
+                onLayout={(e) => { highLatY.current = e.nativeEvent.layout.y; scrollToFocus(); }}
+              >
+                <Section title={t('prayer.highLat.title').toUpperCase()} localized>
+                  <Text style={[st.hlWhy, { color: theme.textSecondary }, ur && st.hlWhyUr]}>{t('prayer.highLat.why')}</Text>
+                  <Text
+                    importantForAccessibility="no"
+                    maxFontSizeMultiplier={1.3}
+                    style={[st.hlTimeCol, { color: theme.textSecondary }, ur && st.hlTimeColUr]}
+                  >
+                    {t('prayer.highLat.timeCol')}
+                  </Text>
+                  <View accessibilityRole="radiogroup" accessibilityLabel={t('prayer.highLat.title')}>
+                    {OFFERED_HIGH_LAT_RULES.map((r, i) => {
+                      const on = r === highLatRule;
+                      const name = t(highLatRuleKey(r, 'name'));
+                      const desc = t(highLatRuleKey(r, 'desc'));
+                      const fajrMs = previews[r].fajrMs;
+                      const hasTime = Number.isFinite(fajrMs);
+                      const time = hasTime ? PrayerTimesService.formatInstant(fajrMs, hiLat?.tz) : '—';
+                      return (
+                        <React.Fragment key={r}>
+                          <TouchableOpacity
+                            testID={`highlat-opt-${r}`}
+                            onPress={() => selectHighLatRule(r)}
+                            activeOpacity={0.7}
+                            style={st.hlRow}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: on, checked: on }}
+                            accessibilityLabel={
+                              hasTime
+                                ? t('prayer.highLat.a11yRow', { name, desc, time })
+                                : t('prayer.highLat.a11yRowNoTime', { name, desc })
+                            }
+                          >
+                            <View style={st.hlTop}>
+                              <View
+                                importantForAccessibility="no-hide-descendants"
+                                style={[
+                                  st.hlRadio,
+                                  { borderColor: on ? theme.primary : theme.textSecondary },
+                                  on && { backgroundColor: theme.primary },
+                                ]}
+                              >
+                                {on && <Ionicons name="checkmark-sharp" size={12} color="#fff" />}
+                              </View>
+                              <Text style={[st.hlName, { color: theme.text, fontWeight: on ? '700' : '600' }, ur && st.hlNameUr]}>
+                                {name}
+                              </Text>
+                              <Text
+                                maxFontSizeMultiplier={1.3}
+                                style={[st.hlTime, { color: hasTime ? theme.text : theme.textSecondary }]}
+                              >
+                                {time}
+                              </Text>
+                            </View>
+                            <Text style={[st.hlDesc, { color: theme.textSecondary }, ur && st.hlDescUr]}>{desc}</Text>
+                          </TouchableOpacity>
+                          {i < OFFERED_HIGH_LAT_RULES.length - 1 && <View style={[st.hlDiv, { backgroundColor: theme.border }]} />}
+                        </React.Fragment>
+                      );
+                    })}
+                  </View>
+
+                  {hint && (
+                    <View
+                      testID="highlat-hint"
+                      accessible
+                      accessibilityRole="text"
+                      accessibilityLabel={t('prayer.highLat.hint', { hours: hint.hours, nearest: hint.nearest })}
+                      accessibilityLiveRegion="polite"
+                      style={[st.hlHint, { backgroundColor: `${theme.primary}12` }]}
+                    >
+                      <Ionicons name="information-circle-outline" size={16} color={theme.primary} style={st.hlHintIcon} />
+                      <Text style={[st.hlHintTxt, { color: theme.textSecondary }, ur && st.hlHintTxtUr]}>
+                        {t('prayer.highLat.hint', { hours: hint.hours, nearest: hint.nearest })}
+                      </Text>
+                    </View>
+                  )}
+                </Section>
+              </View>
+            )}
+
             {/* ═══ RELIABILITY ═══ */}
-            <View onLayout={(e) => { reliabilityY.current = e.nativeEvent.layout.y; }}>
+            <View onLayout={(e) => { reliabilityY.current = e.nativeEvent.layout.y; scrollToFocus(); }}>
               <Section title={t('reliability.title').toUpperCase()}>
                 <Text style={[st.relIntro, { color: theme.textSecondary }]}>{t('reliability.subtitle')}</Text>
 
@@ -1004,6 +1196,26 @@ const st = StyleSheet.create({
     }),
   },
   secTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 12 },
+  secTitleUr: { letterSpacing: 0, lineHeight: 20 },
+
+  /* High-latitude picker — logical (start/end) props only, textSecondary for explanatory text */
+  hlWhy: { fontSize: 13, lineHeight: 19, marginBottom: 10, marginHorizontal: 2 },
+  hlWhyUr: { lineHeight: 24, letterSpacing: 0 },
+  hlTimeCol: { alignSelf: 'flex-end', fontSize: 10, fontWeight: '600', marginBottom: 2 },
+  hlTimeColUr: { lineHeight: 18, letterSpacing: 0 },
+  hlRow: { minHeight: 56, paddingVertical: 10, justifyContent: 'center' },
+  hlTop: { flexDirection: 'row', alignItems: 'center', columnGap: 12 },
+  hlRadio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  hlName: { flex: 1, fontSize: 15, lineHeight: 20 },
+  hlNameUr: { lineHeight: 28, letterSpacing: 0 },
+  hlTime: { flexShrink: 0, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  hlDesc: { marginStart: 34, marginTop: 2, fontSize: 12, lineHeight: 17 },
+  hlDescUr: { lineHeight: 22, letterSpacing: 0 },
+  hlDiv: { height: StyleSheet.hairlineWidth, marginStart: 34 },
+  hlHint: { flexDirection: 'row', alignItems: 'flex-start', columnGap: 8, marginTop: 12, padding: 12, borderRadius: 10 },
+  hlHintIcon: { marginTop: 1 },
+  hlHintTxt: { flex: 1, fontSize: 12, lineHeight: 17 },
+  hlHintTxtUr: { lineHeight: 22, letterSpacing: 0 },
 
   /* Row — matches sheetOpt proportions */
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },

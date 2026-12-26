@@ -6,6 +6,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { DHIKR_PRESETS, dhikrNameKey } from '../lib/dhikr';
+import { ACTIVE_AUTHORITY_KEYS, AUTHORITY_KEYS } from '../lib/prayerProfiles';
+import { HIGH_LAT_RULES } from '../lib/prayerEngine';
+import { authorityKeyOf, highLatRuleKey, OFFERED_HIGH_LAT_RULES } from '../lib/highLatOptions';
 
 const root = path.join(__dirname, '..');
 const en: Record<string, string> = require('../lib/locales/en.json');
@@ -70,5 +73,76 @@ describe('every string the code asks for exists', () => {
       expect(en[`prayer.name.${k}`]).toBeTruthy();
       expect(ur[`prayer.name.${k}`]).toBeTruthy();
     }
+  });
+});
+
+/**
+ * The authority and high-latitude strings are looked up with keys BUILT at run time
+ * (`prayer.authority.${key}`, `prayer.highLat.opt.${rule}.name`), which the literal-`t('…')`
+ * scan above cannot see — so a new authority or rule with no string would show users a raw
+ * key. These tests walk the engine's own lists instead.
+ */
+describe('dynamic prayer strings (authority names, high-latitude rules)', () => {
+  const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
+  const both = (key: string) => [
+    { lang: 'en', value: en[key] },
+    { lang: 'ur', value: ur[key] },
+  ];
+
+  it.each(ACTIVE_AUTHORITY_KEYS.flatMap((k) => [authorityKeyOf(k), authorityKeyOf(k, true)]))(
+    'authority string %s exists in en and ur',
+    (key) => {
+      for (const { lang, value } of both(key)) {
+        expect({ key, lang, ok: typeof value === 'string' && value.trim().length > 0 }).toEqual({ key, lang, ok: true });
+      }
+      expect(ARABIC_SCRIPT.test(ur[key])).toBe(true); // the Urdu text is Urdu, not pasted English
+    },
+  );
+
+  it('moonsighting is reserved: no authority string until a profile first uses it', () => {
+    expect(AUTHORITY_KEYS).toContain('moonsighting');
+    expect(ACTIVE_AUTHORITY_KEYS).not.toContain('moonsighting');
+    expect('prayer.authority.moonsighting' in en).toBe(false);
+  });
+
+  it.each(OFFERED_HIGH_LAT_RULES.flatMap((r) => (['name', 'short', 'desc'] as const).map((f) => highLatRuleKey(r, f))))(
+    'high-latitude rule string %s exists in en and ur',
+    (key) => {
+      for (const { lang, value } of both(key)) {
+        expect({ key, lang, ok: typeof value === 'string' && value.trim().length > 0 }).toEqual({ key, lang, ok: true });
+      }
+      expect(ARABIC_SCRIPT.test(ur[key])).toBe(true);
+    },
+  );
+
+  it('the picker offers every engine rule except twilight_angle', () => {
+    const missing = HIGH_LAT_RULES.filter((r) => r !== 'twilight_angle' && !(OFFERED_HIGH_LAT_RULES as readonly string[]).includes(r));
+    expect(missing).toEqual([]);
+    expect(OFFERED_HIGH_LAT_RULES as readonly string[]).not.toContain('twilight_angle');
+  });
+
+  // The components pass exactly these params; a string that lost one would show a literal "{name}".
+  const PARAMS: Record<string, string[]> = {
+    'prayer.authority.line': ['name'],
+    'prayer.authority.lineRule': ['name', 'rule'],
+    'prayer.authority.a11y': ['name'],
+    'prayer.authority.a11yRule': ['name', 'rule'],
+    'prayer.authority.hint': [],
+    'prayer.highLat.title': [],
+    'prayer.highLat.why': [],
+    'prayer.highLat.timeCol': [],
+    'prayer.highLat.hint': ['hours', 'nearest'],
+    'prayer.highLat.a11yRow': ['desc', 'name', 'time'],
+    'prayer.highLat.a11yRowNoTime': ['desc', 'name'],
+    'prayer.highLat.a11yChanged': ['name'],
+    'prayer.ramadan.sehriEnds': [],
+    'prayer.ramadan.iftar': [],
+    'prayer.ramadan.a11ySehri': ['name', 'time'],
+    'prayer.ramadan.a11yIftar': ['name', 'time'],
+  };
+
+  it.each(Object.entries(PARAMS))('%s takes exactly the placeholders the UI passes', (key, expected) => {
+    expect(placeholders(en[key])).toEqual(expected);
+    expect(placeholders(ur[key])).toEqual(expected);
   });
 });

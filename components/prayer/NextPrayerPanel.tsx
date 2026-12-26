@@ -20,11 +20,15 @@ import LiveCountdown from './LiveCountdown';
 
 const FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
-export default function NextPrayerPanel({ next }: { next: NextPrayerInfo }) {
+/**
+ * `tz` is the IANA zone of the saved location (usePrayerTimes().tz). The clock reads in THAT zone, the same
+ * as the rows below it; omitted (older saves) it falls back to the device zone, which for a GPS fix is the same.
+ */
+export default function NextPrayerPanel({ next, tz }: { next: NextPrayerInfo; tz?: string }) {
   useLocale();
   const nextMs = next.time.getTime();
   const name = t(prayerNameKey(next.key, next.time));
-  const timeText = PrayerTimesService.formatInstant(nextMs);
+  const timeText = PrayerTimesService.formatInstant(nextMs, tz);
   const nameLabel = next.isTomorrow ? t('prayer.tomorrow') : t('prayer.nextPrayer');
 
   return (

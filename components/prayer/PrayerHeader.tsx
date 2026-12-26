@@ -13,8 +13,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
-import { MIN_TOUCH } from '@/constants/theme';
-import { t } from '@/lib/i18n';
+import { MIN_TOUCH, RADIUS } from '@/constants/theme';
+import { t, useLocale } from '@/lib/i18n';
 
 const BTN = 36;
 const SLOP = (MIN_TOUCH - BTN) / 2;
@@ -29,6 +29,82 @@ export function Ornament() {
       <View style={[s.ornDiamond, { backgroundColor: `${theme.gold}80` }]} />
       <View style={[s.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
     </View>
+  );
+}
+
+/**
+ * Which authority the times follow, under the date line.
+ *   • plain tertiary text (no `onPress`) — the normal case;
+ *   • a tappable pill with a chevron (`onPress`) — above ±48°, where the high-latitude
+ *     rule can be changed. `rule.label` is appended to the visible text only when
+ *     `rule.inText` (a non-Auto rule is saved); `rule.fullLabel` always reaches the
+ *     screen-reader label. Never both a pill and a plain line.
+ * Colours are the header's own white-alpha literals (same as the date line above it).
+ */
+export function AuthorityLine({
+  name,
+  fullName,
+  rule,
+  onPress,
+}: {
+  /** On-screen authority name. */
+  name: string;
+  /** Full authority name — accessibility label only. */
+  fullName: string;
+  rule?: { label: string; fullLabel: string; inText: boolean };
+  onPress?: () => void;
+}) {
+  const ur = useLocale() === 'ur';
+
+  if (!onPress) {
+    return (
+      <Text
+        testID="authority-line"
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={t('prayer.authority.a11y', { name: fullName })}
+        style={[s.authLine, ur && s.authUr]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        ellipsizeMode="tail"
+        maxFontSizeMultiplier={1.3}
+      >
+        {t('prayer.authority.line', { name })}
+      </Text>
+    );
+  }
+
+  const text = rule?.inText
+    ? t('prayer.authority.lineRule', { name, rule: rule.label })
+    : t('prayer.authority.line', { name });
+  return (
+    <TouchableOpacity
+      testID="authority-pill"
+      onPress={onPress}
+      activeOpacity={0.7}
+      style={s.pillHit}
+      accessibilityRole="button"
+      accessibilityLabel={
+        rule
+          ? t('prayer.authority.a11yRule', { name: fullName, rule: rule.fullLabel })
+          : t('prayer.authority.a11y', { name: fullName })
+      }
+      accessibilityHint={t('prayer.authority.hint')}
+    >
+      <View style={s.pillBody}>
+        <Text style={[s.pillText, ur && s.authUr]} numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.3}>
+          {text}
+        </Text>
+        <Ionicons
+          name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+          size={13}
+          color="rgba(255,255,255,0.85)"
+          style={s.pillChevron}
+          importantForAccessibility="no-hide-descendants"
+        />
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -114,6 +190,24 @@ const s = StyleSheet.create({
   },
   btnSpacer: { width: BTN },
   title: { flex: 1, marginHorizontal: 12, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.3 },
+
+  // Authority line (plain) — same white-alpha as the date line above it.
+  authLine: {
+    alignSelf: 'center', maxWidth: '92%', marginTop: 4,
+    textAlign: 'center', fontSize: 11, fontWeight: '500', letterSpacing: 0, color: 'rgba(255,255,255,0.62)',
+  },
+  authUr: { lineHeight: 20 },
+  // Authority pill: a real 44 pt hit box around a ~28 pt visual (no hitSlop trick). No negative
+  // margins: they pulled the box over its neighbours and overlapped their hit areas by ~8 pt (QA-10),
+  // so the header simply takes the extra ~12 pt of height (pill only, above 48°; the plain line is untouched).
+  pillHit: { minHeight: MIN_TOUCH, alignSelf: 'center', maxWidth: '92%', justifyContent: 'center' },
+  pillBody: {
+    flexDirection: 'row', alignItems: 'center', columnGap: 4,
+    paddingVertical: 5, paddingStart: 12, paddingEnd: 8,
+    borderRadius: RADIUS.lg, backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  pillText: { flexShrink: 1, fontSize: 11, fontWeight: '600', letterSpacing: 0, color: 'rgba(255,255,255,0.85)' },
+  pillChevron: { flexShrink: 0 },
 
   ornRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginVertical: 4 },
   ornLine: { width: 28, height: 1 },
