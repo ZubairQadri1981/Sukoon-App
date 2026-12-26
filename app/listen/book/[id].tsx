@@ -172,7 +172,7 @@ export default function BookDetailScreen() {
           <Text style={styles.title}>{book.title}</Text>
           <Text style={styles.author}>{book.author}</Text>
           <View style={styles.metaRow}>
-            <NarrationBadge type={book.narrationType} />
+            <NarrationBadge type={book.narrationType} onHero />
             {totalDurationSec > 0 && (
               <View style={styles.metaPill}>
                 <Ionicons name="time-outline" size={11} color="rgba(255,255,255,0.85)" />
@@ -230,7 +230,7 @@ export default function BookDetailScreen() {
           <Ionicons
             name={inLibrary ? 'bookmark' : 'bookmark-outline'}
             size={20}
-            color={inLibrary ? theme.gold : theme.textSecondary}
+            color={inLibrary ? theme.accentWarm : theme.textSecondary}
           />
         </TouchableOpacity>
         {canDownload && !isPending && (
@@ -280,7 +280,7 @@ export default function BookDetailScreen() {
 
       {isPending && (
         <View style={[styles.pendingBox, { backgroundColor: theme.surfaceMuted }]}>
-          <Ionicons name="sparkles-outline" size={16} color={theme.gold} />
+          <Ionicons name="sparkles-outline" size={16} color={theme.accentWarm} />
           <Text style={{ color: theme.textSecondary, fontSize: 13, flex: 1 }}>
             {t('listen.pendingExplainer')}
           </Text>

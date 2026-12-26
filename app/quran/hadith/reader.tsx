@@ -271,7 +271,7 @@ export default function HadithReaderScreen() {
                 activeOpacity={0.85}
                 style={[styles.segmentBtn, translation === 'urdu' && { backgroundColor: theme.primary }]}
               >
-                <Text style={[styles.segmentText, { color: translation === 'urdu' ? '#fff' : theme.textSecondary }]}>Urdu</Text>
+                <Text style={[styles.segmentText, { color: translation === 'urdu' ? theme.textOnPrimary : theme.textSecondary }]}>Urdu</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -279,7 +279,7 @@ export default function HadithReaderScreen() {
               activeOpacity={0.85}
               style={[styles.segmentBtn, translation === 'english' && { backgroundColor: theme.primary }]}
             >
-              <Text style={[styles.segmentText, { color: translation === 'english' ? '#fff' : theme.textSecondary }]}>English</Text>
+              <Text style={[styles.segmentText, { color: translation === 'english' ? theme.textOnPrimary : theme.textSecondary }]}>English</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -301,7 +301,7 @@ export default function HadithReaderScreen() {
       <Text style={[styles.emptyTitle, { color: theme.text }]}>Couldn't load ahadees</Text>
       <Text style={[styles.centerText, { color: theme.textSecondary }]}>Check your connection and try again.</Text>
       <TouchableOpacity onPress={load} style={[styles.retryBtn, { backgroundColor: theme.primary }]} activeOpacity={0.85}>
-        <Text style={styles.retryText}>Retry</Text>
+        <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>Retry</Text>
       </TouchableOpacity>
     </View>
   ) : (

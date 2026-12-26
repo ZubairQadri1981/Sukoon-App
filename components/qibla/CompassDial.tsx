@@ -1,7 +1,7 @@
 /**
  * CompassDial — the centrepiece of the Qibla screen.
  *
- * A calm, uncluttered dial: tick ring + N/E/S/W, a gold Kaaba marker sitting at
+ * A calm, uncluttered dial: tick ring + N/E/S/W, a warm Kaaba marker sitting at
  * the Qibla bearing, a fixed pointer at the top (where the phone is facing) and
  * the live heading in the hub.
  *
@@ -11,7 +11,7 @@
  *    unbounded, so the dial always takes the short way round the 359°→1° seam.
  *  • The Kaaba badge counter-rotates so the icon always stays upright.
  *  • When the phone points at the Qibla, the marker meets the pointer and the
- *    ring turns gold.
+ *    ring turns terracotta.
  */
 
 import React from 'react';
@@ -20,13 +20,12 @@ import Svg, { Line, Text as SvgText } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTheme } from '@/contexts/ThemeContext';
-import { SHADOWS } from '@/constants/theme';
+import { BRAND, SHADOWS } from '@/constants/theme';
 
 const POINTER_H = 16;
 const MARKER = 42;
 /** Gap between the dial's edge and the tick ring. */
 const FACE_INSET = 7;
-const GOLD = '#D4AF37';
 
 const DialFace = React.memo(function DialFace({
   size,
@@ -136,7 +135,7 @@ export default function CompassDial({
   const markerTop = c - markerCentre - MARKER / 2;
   const needleTop = c - (markerCentre - MARKER / 2);
   const needleHeight = Math.max(8, markerCentre - MARKER / 2 - hub / 2 - 4);
-  const accent = aligned ? GOLD : theme.primary;
+  const accent = aligned ? theme.accentWarm : theme.primary;
 
   return (
     <View
@@ -155,7 +154,7 @@ export default function CompassDial({
               height: size,
               borderRadius: size / 2,
               backgroundColor: theme.surfaceElevated,
-              borderColor: aligned ? GOLD : theme.border,
+              borderColor: aligned ? theme.accentWarm : theme.border,
               borderWidth: aligned ? 3 : StyleSheet.hairlineWidth,
             },
             SHADOWS.lg,
@@ -172,7 +171,7 @@ export default function CompassDial({
             style={[StyleSheet.absoluteFill, { transform: [{ rotate: `${qiblaBearing}deg` }] }]}
             pointerEvents="none"
           >
-            <View style={[s.needle, { height: needleHeight, top: needleTop, left: c - 1.5 }]} />
+            <View style={[s.needle, { height: needleHeight, top: needleTop, left: c - 1.5, backgroundColor: theme.accentWarm }]} />
           </View>
 
           <DialFace
@@ -194,8 +193,8 @@ export default function CompassDial({
                 { top: markerTop, left: c - MARKER / 2, transform: [{ rotate: badgeRotate }, { scale: aligned ? 1.12 : 1 }] },
               ]}
             >
-              <LinearGradient colors={['#E3C45A', '#B8941E']} style={s.markerFill}>
-                <FontAwesome6 name="kaaba" size={19} color="#3D2E00" />
+              <LinearGradient colors={[BRAND.cream, BRAND.terracotta]} style={s.markerFill}>
+                <FontAwesome6 name="kaaba" size={19} color={BRAND.forest} />
               </LinearGradient>
             </Animated.View>
           </View>
@@ -236,7 +235,7 @@ export default function CompassDial({
 
 const s = StyleSheet.create({
   bezel: { position: 'absolute' },
-  needle: { position: 'absolute', width: 3, borderRadius: 2, backgroundColor: GOLD, opacity: 0.85 },
+  needle: { position: 'absolute', width: 3, borderRadius: 2, opacity: 0.85 },
   marker: { position: 'absolute', width: MARKER, height: MARKER },
   markerFill: {
     width: MARKER,

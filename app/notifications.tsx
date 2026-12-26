@@ -87,14 +87,14 @@ export const NotificationHistory = {
 // HELPERS
 // ══════════════════════════════════════════════
 
-function getNotifIcon(type: NotificationType, data?: Record<string, any>): { name: string; color: string } {
+function getNotifIcon(type: NotificationType, data: Record<string, any> | undefined, trackerColor: string): { name: string; color: string } {
   switch (type) {
     case 'azan':
       return { name: 'volume-high-outline', color: '#6366F1' };
     case 'reminder': {
       const subType = data?.type;
       if (subType === 'prayer-reminder') return { name: 'time-outline', color: '#F59E0B' };
-      if (subType === 'tracker-reminder') return { name: 'checkbox-outline', color: '#40916C' };
+      if (subType === 'tracker-reminder') return { name: 'checkbox-outline', color: trackerColor };
       if (subType === 'quran-reminder') return { name: 'book-outline', color: '#8B5CF6' };
       return { name: 'notifications-outline', color: '#F59E0B' };
     }
@@ -258,7 +258,7 @@ export default function NotificationsScreen() {
 
   // ── Render each notification item ──
   const renderItem = ({ item }: { item: StoredNotification }) => {
-    const icon = getNotifIcon(item.type, item.data);
+    const icon = getNotifIcon(item.type, item.data, theme.primaryMuted);
     const badge = getTypeBadge(item.type);
 
     return (
@@ -341,7 +341,7 @@ export default function NotificationsScreen() {
       </Text>
       {!notifEnabled && (
         <TouchableOpacity onPress={handleEnableNotifications} activeOpacity={0.8} style={styles.enableBtn}>
-          <LinearGradient colors={['#143D2B', '#2D6A4F']} style={styles.enableBtnInner}>
+          <LinearGradient colors={theme.accentGradient} style={styles.enableBtnInner}>
             <Ionicons name="notifications-outline" size={18} color="#fff" />
             <Text style={styles.enableBtnText}>Enable Notifications</Text>
           </LinearGradient>

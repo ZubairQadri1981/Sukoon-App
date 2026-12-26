@@ -54,7 +54,7 @@ export default function LanguageToggle({ activeTab, onTabChange }: LanguageToggl
             >
               <Text style={[
                 { fontSize: 14, fontWeight: '600', color: theme.primary },
-                isActive && { color: '#FFFFFF' }
+                isActive && { color: theme.textOnPrimary }
               ]}>
                 {tab.label}
               </Text>

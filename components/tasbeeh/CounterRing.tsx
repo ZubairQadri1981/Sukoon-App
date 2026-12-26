@@ -4,7 +4,7 @@
  * A gradient disc with a real SVG progress arc (the old "ring" faked it with four
  * border colours and a rotate, so it jumped in quarters), the count in the
  * middle and "of 33" beneath. Pressing it springs down and back; completing a
- * round gives the whole disc a brief gold pulse. All motion runs on the native
+ * round gives the whole disc a brief warm pulse. All motion runs on the native
  * driver, so rapid tapping never stutters.
  */
 
@@ -17,7 +17,6 @@ import { SHADOWS } from '@/constants/theme';
 import { roundProgress } from '@/lib/dhikr';
 
 const STROKE = 9;
-const GOLD = '#F6E27A';
 
 export default function CounterRing({
   size,
@@ -45,7 +44,7 @@ export default function CounterRing({
   const pulse = useRef(new Animated.Value(0)).current;
   const seen = useRef(completions);
 
-  // Gold pulse each time a round completes.
+  // Brief pulse each time a round completes.
   useEffect(() => {
     if (completions === seen.current) return;
     seen.current = completions;
@@ -92,7 +91,7 @@ export default function CounterRing({
                 cx={c}
                 cy={c}
                 r={r}
-                stroke={GOLD}
+                stroke={theme.onHeroWarm}
                 strokeWidth={STROKE}
                 strokeLinecap="round"
                 fill="none"

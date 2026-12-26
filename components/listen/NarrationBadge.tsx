@@ -11,13 +11,15 @@ import { RADIUS } from '@/constants/theme';
 import { t } from '@/lib/i18n';
 import { NarrationType } from '@/lib/audiobooks/types';
 
-export default function NarrationBadge({ type, compact }: { type: NarrationType; compact?: boolean }) {
+/** `onHero`: the badge sits on a forest gradient (the Listen hero carousel), where the
+ *  theme's primary/accent inks would vanish in light mode — use hero-safe inks. */
+export default function NarrationBadge({ type, compact, onHero }: { type: NarrationType; compact?: boolean; onHero?: boolean }) {
   const { theme } = useTheme();
 
   const config = {
-    human: { icon: 'person' as const, label: t('listen.badge.human'), color: theme.primary },
-    ai: { icon: 'hardware-chip-outline' as const, label: t('listen.badge.ai'), color: theme.gold },
-    recitation: { icon: 'musical-note' as const, label: t('listen.badge.recitation'), color: theme.accent },
+    human: { icon: 'person' as const, label: t('listen.badge.human'), color: onHero ? theme.textOnDark : theme.primary },
+    ai: { icon: 'hardware-chip-outline' as const, label: t('listen.badge.ai'), color: onHero ? theme.onHeroWarm : theme.accentWarm },
+    recitation: { icon: 'musical-note' as const, label: t('listen.badge.recitation'), color: onHero ? theme.textOnDark : theme.accent },
   }[type];
 
   return (

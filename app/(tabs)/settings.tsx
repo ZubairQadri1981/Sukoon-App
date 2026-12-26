@@ -28,6 +28,8 @@ import Constants from 'expo-constants';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import { BRAND } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { QuranService } from '@/lib/quranService';
 import { DataSyncService } from '@/lib/dataSyncService';
@@ -297,7 +299,7 @@ export default function SettingsScreen() {
                 >
                   بِسۡمِ اللّٰهِ الرَّحۡمٰنِ الرَّحِيۡمِ
                 </Text>
-                <View style={styles.previewDivider} />
+                <View style={[styles.previewDivider, { backgroundColor: `${theme.accentWarm}4D` }]} />
                 <Text
                   style={[
                     styles.previewEnglish,
@@ -524,8 +526,8 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
               >
                 <View style={styles.rowLeft}>
-                  <View style={[styles.iconWrap, { backgroundColor: theme.gold + '14' }]}>
-                    <Ionicons name="star-outline" size={18} color={theme.gold} />
+                  <View style={[styles.iconWrap, { backgroundColor: theme.accentWarm + '14' }]}>
+                    <Ionicons name="star-outline" size={18} color={theme.accentWarm} />
                   </View>
                   <View style={styles.rowTextWrap}>
                     <Text style={[styles.rowTitle, { color: theme.text }]}>Rate the App</Text>
@@ -591,7 +593,7 @@ export default function SettingsScreen() {
                 style={styles.closingGradient}
               >
                 <View style={styles.closingDecoTop}>
-                  <Text style={styles.closingDecoChar}>﷽</Text>
+                  <Text style={[styles.closingDecoChar, { color: theme.onHeroWarm }]}>﷽</Text>
                 </View>
                 <Text style={styles.closingArabic}>
                   وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ
@@ -671,8 +673,8 @@ export default function SettingsScreen() {
                   activeOpacity={0.8}
                 >
                   {savingName
-                    ? <ActivityIndicator color="#fff" />
-                    : <Text style={[styles.modalButtonText, { color: '#fff' }]}>Save</Text>}
+                    ? <ActivityIndicator color={theme.textOnPrimary} />
+                    : <Text style={[styles.modalButtonText, { color: nameDraft.trim() ? theme.textOnPrimary : theme.textTertiary }]}>Save</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -834,7 +836,6 @@ const styles = StyleSheet.create({
   previewDivider: {
     width: 24,
     height: 1.5,
-    backgroundColor: 'rgba(212,163,115,0.3)',
     marginVertical: 8,
   },
   previewEnglish: {
@@ -897,7 +898,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: '#1F3621', // the logo's own background
+    backgroundColor: BRAND.forest, // the logo's own background
   },
   creditsLogoMark: {
     width: 46,
@@ -929,7 +930,6 @@ const styles = StyleSheet.create({
   },
   closingDecoChar: {
     fontSize: 28,
-    color: '#D4A373', // accent color, visible on gradient
   },
   closingArabic: {
     fontSize: 22,
@@ -943,7 +943,7 @@ const styles = StyleSheet.create({
   closingDivider: {
     width: 32,
     height: 2,
-    backgroundColor: 'rgba(212,163,115,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
     borderRadius: 1,
     marginBottom: 14,
   },

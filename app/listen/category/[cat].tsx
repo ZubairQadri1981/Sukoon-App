@@ -39,6 +39,9 @@ export default function CategoryScreen() {
   const gradientColors = isKidsSection
     ? ([theme.primaryLight, theme.primary] as [string, string])
     : (theme.headerGradient as unknown as [string, string, ...string[]]);
+  // The kids header is a primary-family fill (light sage in dark mode): ink it with
+  // textOnPrimary. The other categories use the forest hero, where white stays.
+  const onHeader = isKidsSection ? theme.textOnPrimary : '#FFF';
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
@@ -49,13 +52,13 @@ export default function CategoryScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
+          <Ionicons name="chevron-back" size={24} color={onHeader} />
         </TouchableOpacity>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {isKidsSection && <Ionicons name="happy" size={24} color={theme.goldLight} />}
-          <Text style={styles.headerTitle}>{t(CATEGORY_LABEL_KEYS[category] ?? 'listen.title')}</Text>
+          {isKidsSection && <Ionicons name="happy" size={24} color={onHeader} />}
+          <Text style={[styles.headerTitle, { color: onHeader }]}>{t(CATEGORY_LABEL_KEYS[category] ?? 'listen.title')}</Text>
         </View>
-        {isKidsSection && <Text style={styles.kidsSubtitle}>{t('listen.kids.subtitle')}</Text>}
+        {isKidsSection && <Text style={[styles.kidsSubtitle, { color: `${onHeader}BF` }]}>{t('listen.kids.subtitle')}</Text>}
       </LinearGradient>
 
       {books === null ? (

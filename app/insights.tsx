@@ -52,9 +52,9 @@ function Ornament() {
   const { theme } = useTheme();
   return (
     <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.gold}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
+      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
+      <View style={[st.ornDm, { backgroundColor: `${theme.onHeroWarm}80` }]} />
+      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
     </View>
   );
 }
@@ -130,7 +130,7 @@ function WeekChart({ data }: { data: { date: string; count: number }[] }) {
           const dow = days[d.getDay()];
           const h = (item.count / maxCount) * 100;
           const isToday = new Date().toDateString() === d.toDateString();
-          const barColor = isToday ? theme.primary : theme.gold;
+          const barColor = isToday ? theme.primary : theme.accentWarm;
           return (
             <View key={i} style={st.chartCol}>
               <View style={st.barWrap}>
@@ -245,8 +245,8 @@ export default function InsightsScreen() {
               style={[st.emptyBtn, { backgroundColor: theme.primary }]}
               activeOpacity={0.8}
             >
-              <Text style={st.emptyBtnText}>Begin Reading</Text>
-              <Ionicons name="arrow-forward" size={16} color="#fff" />
+              <Text style={[st.emptyBtnText, { color: theme.textOnPrimary }]}>Begin Reading</Text>
+              <Ionicons name="arrow-forward" size={16} color={theme.textOnPrimary} />
             </TouchableOpacity>
           </View>
         ) : (
@@ -274,7 +274,7 @@ export default function InsightsScreen() {
                 {lastAudio && (
                   <ResumeCard
                     icon="headset-outline"
-                    color={theme.gold}
+                    color={theme.accentWarm}
                     label="Last Audio"
                     name={lastAudio.surahName}
                     ayah={lastAudio.ayah}
@@ -293,9 +293,9 @@ export default function InsightsScreen() {
 
             {/* ═══ STATS GRID ═══ */}
             <View style={st.statsGrid}>
-              <StatCard icon="flame-outline" color="#F09846" number={streak} label="Day Streak" />
+              <StatCard icon="flame-outline" color={theme.accentWarm} number={streak} label="Day Streak" />
               <StatCard icon="book-outline" color={theme.primary} number={todayRead} label="Ayahs Today" />
-              <StatCard icon="bookmark-outline" color={theme.gold} number={getSavedCount()} label="Saved Verses" />
+              <StatCard icon="bookmark-outline" color={theme.accentWarm} number={getSavedCount()} label="Saved Verses" />
               <StatCard icon="calendar-outline" color="#8B6BBF" number={daysActive} label="Days Active" />
             </View>
 
@@ -335,7 +335,7 @@ export default function InsightsScreen() {
                 </View>
                 <View style={[st.totalDiv, { backgroundColor: theme.border }]} />
                 <View>
-                  <Text style={[st.totalNum, { color: theme.gold }]}>{daysActive}</Text>
+                  <Text style={[st.totalNum, { color: theme.accentWarm }]}>{daysActive}</Text>
                   <Text style={[st.totalLabel, { color: theme.textTertiary }]}>Active Days</Text>
                 </View>
               </View>
@@ -354,21 +354,21 @@ export default function InsightsScreen() {
                   </View>
                   <View style={[st.totalDiv, { backgroundColor: theme.border }]} />
                   <View>
-                    <Text style={[st.totalNum, { color: '#F09846' }]}>{listenStats.streak.current}</Text>
+                    <Text style={[st.totalNum, { color: theme.accentWarm }]}>{listenStats.streak.current}</Text>
                     <Text style={[st.totalLabel, { color: theme.textTertiary }]}>{t('listen.insights.streak')}</Text>
                   </View>
                   <View style={[st.totalDiv, { backgroundColor: theme.border }]} />
                   <View>
-                    <Text style={[st.totalNum, { color: theme.gold }]}>{listenStats.booksCompleted}</Text>
+                    <Text style={[st.totalNum, { color: theme.accentWarm }]}>{listenStats.booksCompleted}</Text>
                     <Text style={[st.totalLabel, { color: theme.textTertiary }]}>{t('listen.insights.books')}</Text>
                   </View>
                 </View>
                 {listenStats.badges.length > 0 && (
                   <View style={st.badgeRow}>
                     {listenStats.badges.map((b) => (
-                      <View key={b} style={[st.badgeChip, { backgroundColor: `${theme.gold}1A` }]}>
-                        <Ionicons name="ribbon-outline" size={12} color={theme.gold} />
-                        <Text style={[st.badgeChipText, { color: theme.gold }]}>
+                      <View key={b} style={[st.badgeChip, { backgroundColor: `${theme.accentWarm}1A` }]}>
+                        <Ionicons name="ribbon-outline" size={12} color={theme.accentWarm} />
+                        <Text style={[st.badgeChipText, { color: theme.accentWarm }]}>
                           {t(`listen.badgeName.${b}`)}
                         </Text>
                       </View>

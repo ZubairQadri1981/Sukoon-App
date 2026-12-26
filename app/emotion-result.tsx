@@ -341,8 +341,8 @@ export default function EmotionResultScreen() {
                   style={[s.noticeBtn, { backgroundColor: theme.primary }]}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="refresh" size={14} color="#fff" />
-                  <Text style={s.noticeBtnText}>{t('emotion.retry')}</Text>
+                  <Ionicons name="refresh" size={14} color={theme.textOnPrimary} />
+                  <Text style={[s.noticeBtnText, { color: theme.textOnPrimary }]}>{t('emotion.retry')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -354,8 +354,8 @@ export default function EmotionResultScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[s.sectionTitle, { color: theme.text }]}>Detected Emotions</Text>
                 {analysisSource === 'api' && (
-                  <View style={{ backgroundColor: '#2D6A4F18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
-                    <Text style={{ fontSize: 10, fontWeight: '700', color: '#2D6A4F' }}>AI</Text>
+                  <View style={{ backgroundColor: `${theme.accent}18`, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                    <Text style={{ fontSize: 10, fontWeight: '700', color: theme.accent }}>AI</Text>
                   </View>
                 )}
               </View>
@@ -410,7 +410,7 @@ export default function EmotionResultScreen() {
                     <View style={s.verseTopRow}>
                       <View style={s.verseRefRow}>
                         <LinearGradient
-                          colors={['#143D2B', '#2D6A4F']}
+                          colors={theme.accentGradient}
                           style={s.verseRefBadge}
                         >
                           <Text style={s.verseRefBadgeText}>
@@ -447,7 +447,7 @@ export default function EmotionResultScreen() {
                     </View>
 
                     {/* Gold divider */}
-                    <View style={[s.goldLine, { backgroundColor: theme.goldLight }]} />
+                    <View style={[s.goldLine, { backgroundColor: theme.accentWarm }]} />
 
                     {/* English */}
                     <Text style={[s.englishText, { color: theme.textSecondary, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{verse.english}</Text>
@@ -499,7 +499,7 @@ export default function EmotionResultScreen() {
             style={s.newSearchWrap}
           >
             <LinearGradient
-              colors={['#143D2B', '#2D6A4F']}
+              colors={theme.accentGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={s.newSearchBtn}

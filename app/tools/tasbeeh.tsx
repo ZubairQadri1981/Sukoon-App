@@ -243,8 +243,8 @@ export default function TasbeehScreen() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
               >
-                <Text style={[s.chipName, { color: selected ? '#FFFFFF' : theme.text }]}>{t(dhikrNameKey(p.id))}</Text>
-                <Text style={[s.chipTarget, { color: selected ? 'rgba(255,255,255,0.8)' : theme.textSecondary }]}>
+                <Text style={[s.chipName, { color: selected ? theme.textOnPrimary : theme.text }]}>{t(dhikrNameKey(p.id))}</Text>
+                <Text style={[s.chipTarget, { color: selected ? `${theme.textOnPrimary}CC` : theme.textSecondary }]}>
                   ×{p.target}
                 </Text>
               </TouchableOpacity>

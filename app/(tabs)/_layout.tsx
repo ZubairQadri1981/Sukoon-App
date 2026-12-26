@@ -20,9 +20,8 @@ const TAB_ITEMS = [
 type IconName = typeof TAB_ITEMS[number]['icon'];
 
 export default function TabLayout() {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   useLocale(); // re-render tab labels on language change
-  const isDark = mode === 'dark';
   const insets = useSafeAreaInsets();
 
   // Bottom inset: on Android with transparent nav bar, insets.bottom includes the nav bar height
@@ -44,9 +43,7 @@ export default function TabLayout() {
           height: TAB_BAR_HEIGHT + safeBottom,
           backgroundColor: theme.tabBarBg,
           borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: isDark
-            ? 'rgba(255,255,255,0.08)'
-            : 'rgba(0,0,0,0.06)',
+          borderTopColor: theme.tabBarBorder,
           borderBottomWidth: 0,
           borderRadius: 0,
           paddingBottom: safeBottom,
@@ -54,7 +51,7 @@ export default function TabLayout() {
           paddingHorizontal: 4,
           ...Platform.select({
             ios: {
-              shadowColor: '#000',
+              shadowColor: theme.shadowColor,
               shadowOffset: { width: 0, height: -6 },
               shadowOpacity: 0.15,
               shadowRadius: 12,
@@ -95,11 +92,7 @@ export default function TabLayout() {
                   styles.iconContainer,
                   focused && [
                     styles.iconContainerActive,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(116,198,157,0.15)'
-                        : 'rgba(27,67,50,0.08)',
-                    },
+                    { backgroundColor: theme.tabBarPill },
                   ],
                 ]}
               >

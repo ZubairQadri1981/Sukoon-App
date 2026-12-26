@@ -35,7 +35,8 @@ import { formatHijri } from '@/lib/hijri';
 import { prayerNameKey } from '@/lib/prayerFormat';
 import { shouldAutoSubmitVoice, speechLangForLocale, VOICE_SUBMIT_DELAY_MS } from '@/lib/voiceSubmit';
 import { t, useLocale } from '@/lib/i18n';
-import { SHADOWS, RADIUS, SPACING, TYPOGRAPHY, MIN_TOUCH } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
+import { BRAND, SHADOWS, RADIUS, SPACING, TYPOGRAPHY, MIN_TOUCH } from '@/constants/theme';
 import { useShare } from '@/contexts/ShareContext';
 import { EmotionService } from '@/lib/emotionService';
 
@@ -389,7 +390,7 @@ export default function HomeScreen() {
             <View style={[
               styles.guidanceCard,
               { backgroundColor: theme.surfaceElevated },
-              inputFocused && { shadowColor: theme.gold },
+              inputFocused && { shadowColor: theme.accentWarm },
               isRecording && { borderWidth: 1.5, borderColor: theme.accent + '30' },
             ]}>
               <View style={[
@@ -485,7 +486,7 @@ export default function HomeScreen() {
                 style={{ opacity: canAnalyze || isSubmitting || voiceDetecting ? 1 : 0.4 }}
               >
                 <LinearGradient
-                  colors={['#143D2B', '#2D6A4F']}
+                  colors={theme.actionGradient1}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.guidanceBtn}
@@ -543,8 +544,8 @@ export default function HomeScreen() {
 
             {/* Streak */}
             <View style={styles.statItem}>
-              <View style={[styles.statIconWrap, { backgroundColor: theme.goldLight + '30' }]}>
-                <Ionicons name="flame-outline" size={16} color={theme.gold} />
+              <View style={[styles.statIconWrap, { backgroundColor: theme.accentWarm + '30' }]}>
+                <Ionicons name="flame-outline" size={16} color={theme.accentWarm} />
               </View>
               <View style={styles.statTextWrap}>
                 <Text style={[styles.statLabel, { color: theme.textTertiary }]}>Streak</Text>
@@ -638,7 +639,7 @@ export default function HomeScreen() {
                 >
                   {/* Decorative corner */}
                   <View style={styles.ayahCornerDecor}>
-                    <Ionicons name="sparkles" size={14} color={theme.gold + '80'} />
+                    <Ionicons name="sparkles" size={14} color={theme.onHeroWarm + '80'} />
                   </View>
 
                   <Text style={[styles.ayahEnglish, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{dailyAyah.english}</Text>
@@ -649,8 +650,8 @@ export default function HomeScreen() {
 
                   <View style={styles.ayahFooter}>
                     <View style={styles.ayahRefPill}>
-                      <Ionicons name="book-outline" size={12} color={theme.gold} />
-                      <Text style={[styles.ayahRefText, { color: theme.gold + 'D9' }]}>
+                      <Ionicons name="book-outline" size={12} color={theme.onHeroWarm} />
+                      <Text style={[styles.ayahRefText, { color: theme.onHeroWarm + 'D9' }]}>
                         {dailyAyah.surahName} · {dailyAyah.surah}:{dailyAyah.ayah}
                       </Text>
                     </View>
@@ -717,10 +718,10 @@ export default function HomeScreen() {
 
           {/* ═══════════════ GUIDANCE TIPS ═══════════════ */}
           <Animated.View style={[styles.section, sectionAnims[5]]}>
-            <View style={[styles.tipsCard, { backgroundColor: theme.surfaceWarm, borderColor: theme.gold + '26' }]}>
+            <View style={[styles.tipsCard, { backgroundColor: theme.surfaceWarm, borderColor: theme.accentWarm + '26' }]}>
               <View style={styles.tipsIconRow}>
-                <View style={[styles.tipsIconWrap, { backgroundColor: theme.gold + '1F' }]}>
-                  <Ionicons name="bulb-outline" size={18} color={theme.gold} />
+                <View style={[styles.tipsIconWrap, { backgroundColor: theme.accentWarm + '1F' }]}>
+                  <Ionicons name="bulb-outline" size={18} color={theme.accentWarm} />
                 </View>
                 <Text style={[styles.tipsTitle, { color: theme.text }]}>Tips for Better Guidance</Text>
               </View>
@@ -730,7 +731,7 @@ export default function HomeScreen() {
                 'Express what kind of guidance you seek',
               ].map((tip, i) => (
                 <View key={i} style={styles.tipRow}>
-                  <View style={[styles.tipDot, { backgroundColor: theme.gold }]} />
+                  <View style={[styles.tipDot, { backgroundColor: theme.accentWarm }]} />
                   <Text style={[styles.tipText, { color: theme.textSecondary }]}>{tip}</Text>
                 </View>
               ))}
@@ -747,14 +748,14 @@ export default function HomeScreen() {
                 style={styles.closingGradient}
               >
                 <View style={styles.closingDecoTop}>
-                  <Text style={[styles.closingDecoChar, { color: theme.gold }]}>﷽</Text>
+                  <Text style={[styles.closingDecoChar, { color: theme.onHeroWarm }]}>﷽</Text>
                 </View>
 
                 <Text style={styles.closingArabic}>
                   أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
                 </Text>
 
-                <View style={[styles.closingQuoteLine, { backgroundColor: theme.gold + '59' }]} />
+                <View style={[styles.closingQuoteLine, { backgroundColor: theme.onHeroWarm + '59' }]} />
 
                 <Text style={styles.closingEnglish}>
                   "Verily, in the remembrance of Allah{'\n'}do hearts find rest."
@@ -779,7 +780,7 @@ export default function HomeScreen() {
           style={styles.voiceDockBtn}
         >
           <LinearGradient
-            colors={['#1B4332', '#2D6A4F', '#52B788']}
+            colors={theme.actionGradient1}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.voiceDockGradient}
@@ -1185,7 +1186,7 @@ const styles = StyleSheet.create({
   },
   ayahRefText: {
     fontSize: 12,
-    color: 'rgba(212,163,115,0.85)',
+    color: withAlpha(BRAND.cream, 0.85),
     fontWeight: '500',
   },
 
@@ -1315,7 +1316,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#1B4332',
+        shadowColor: BRAND.forest,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.45,
         shadowRadius: 18,

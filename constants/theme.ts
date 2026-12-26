@@ -1,104 +1,68 @@
 /**
  * Sukoon Design System
  * Premium Islamic Spiritual Wellness App
- * 
- * Deep emerald / dark teal tones with gold accents
- * Soft neutrals, elegant off-white backgrounds
+ *
+ * Logo-true palette: forest green, cream, terracotta and sage.
+ * Light is warm paper; dark is a forest-tinted green-black (no blue, no
+ * neutral grey). Spec and measured contrast: docs/design/brand-theme-pass.md.
+ *
+ * Every colour that gets an alpha suffix in code (`${theme.primary}14`,
+ * `theme.primaryMuted + '18'`) MUST stay a 6-digit #RRGGBB hex (guarded by
+ * __tests__/themeContrast.test.ts).
  */
 
-export const COLORS = {
-  // Primary palette - Deep Emerald
-  emerald: {
-    50: '#ECFDF5',
-    100: '#D1FAE5',
-    200: '#A7F3D0',
-    300: '#6EE7B7',
-    400: '#34D399',
-    500: '#10B981',
-    600: '#059669',
-    700: '#047857',
-    800: '#065F46',
-    900: '#064E3B',
-    950: '#0D3B2E',
-  },
-  // Teal accents
-  teal: {
-    400: '#2DD4BF',
-    500: '#14B8A6',
-    600: '#0D9488',
-    700: '#0F766E',
-    800: '#115E59',
-    900: '#134E4A',
-  },
-  // Gold accents (minimal, tasteful)
-  gold: {
-    300: '#F6E27A',
-    400: '#E8D44D',
-    500: '#D4AF37',
-    600: '#B8941E',
-    700: '#92750F',
-  },
-  // Neutrals
-  neutral: {
-    0: '#FFFFFF',
-    50: '#FAFBFC',
-    100: '#F5F6F8',
-    150: '#EEF0F3',
-    200: '#E5E7EB',
-    300: '#D1D5DB',
-    400: '#9CA3AF',
-    500: '#6B7280',
-    600: '#4B5563',
-    700: '#374151',
-    800: '#1F2937',
-    900: '#111827',
-    950: '#0A0F1A',
-  },
+/** The four logo colours, sampled from assets/brand/sukoon-logo.png. */
+export const BRAND = {
+  forest: '#1F3621',
+  cream: '#EFD7B3',
+  terracotta: '#B87848',
+  sage: '#909870',
 } as const;
 
 export const lightTheme = {
   mode: 'light' as const,
-  // Core - Classic Islamic Green Palette
-  primary: '#143D2B',
-  primaryLight: '#2D6A4F',
-  primaryMuted: '#40916C',
-  secondary: '#2D6A4F',
-  accent: '#3A7D5C',
-  gold: '#D4AF37',
-  goldLight: '#F6E27A',
+  // Core - brand forest
+  primary: '#1F3621',
+  primaryLight: '#335A38',
+  primaryMuted: '#46704A',
+  secondary: '#335A38',
+  accent: '#3F6B43',
+  // Warm accents: terracotta ink on theme surfaces, cream on forest heroes
+  accentWarm: '#94562B',
+  onHeroWarm: '#EFD7B3',
   // Surfaces
-  background: '#F8F9FA',
-  backgroundAlt: '#F0F2F5',
-  surface: '#FEFCF9',
+  background: '#F6F2EA',
+  backgroundAlt: '#EFE8DA',
+  surface: '#FBF8F2',
   surfaceElevated: '#FFFFFF',
-  surfaceMuted: '#F5F1EB',
-  surfaceWarm: '#FAF6F0',
+  surfaceMuted: '#EFE8DA',
+  surfaceWarm: '#F8F3E8',
   // Text
-  text: '#1A1A1A',
-  textSecondary: '#6B6B6B',
-  textTertiary: '#9B9B9B',
+  text: '#1C2A1E',
+  textSecondary: '#4F5B4C',
+  textTertiary: '#606B59',
   textOnPrimary: '#FFFFFF',
-  textOnGold: '#3D2E00',
   textOnDark: '#FFFFFF',
-  textOnDarkMuted: 'rgba(255,255,255,0.7)',
+  textOnDarkMuted: 'rgba(255,255,255,0.78)',
   // Borders
-  border: 'rgba(0,0,0,0.06)',
-  borderLight: '#F0F2F5',
+  border: 'rgba(31,54,33,0.10)',
+  borderLight: '#EFE8DA',
   // Status
-  success: '#059669',
+  success: '#2E7D4F',
   error: '#DC3545',
-  warning: '#D97706',
+  warning: '#B45309',
   info: '#0284C7',
   // Shadows
-  shadowColor: 'rgba(20,61,43,0.10)',
+  shadowColor: 'rgba(31,54,33,0.10)',
   // Tab bar
   tabBarBg: '#FFFFFF',
-  tabBarBorder: '#E5E7EB',
-  tabBarActive: '#143D2B',
-  tabBarInactive: '#9B9B9B',
+  tabBarBorder: '#E6DFCF',
+  tabBarActive: '#1F3621',
+  tabBarInactive: '#606B59',
+  tabBarPill: 'rgba(31,54,33,0.08)',
   // Quran
-  arabicText: '#143D2B',
-  ayahHighlight: 'rgba(212, 175, 55, 0.08)',
+  arabicText: '#1F3621',
+  ayahHighlight: 'rgba(184,120,72,0.10)',
   verseCard: '#FFFFFF',
   // Emotion colors
   emotionPeaceful: '#588B76',
@@ -107,62 +71,62 @@ export const lightTheme = {
   emotionSad: '#5B8FA8',
   emotionHopeful: '#D4A43E',
   emotionLost: '#8B6AAE',
-  // Quick action gradients (warm dark → medium green)
-  actionGradient1: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient2: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient3: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient4: ['#143D2B', '#2D6A4F'] as const,
+  // Quick action gradients (forest → mid green)
+  actionGradient1: ['#1F3621', '#3F6B43'] as const,
+  actionGradient2: ['#1F3621', '#3F6B43'] as const,
+  actionGradient3: ['#1F3621', '#3F6B43'] as const,
+  actionGradient4: ['#1F3621', '#3F6B43'] as const,
   // Gradients
-  headerGradient: ['#143D2B', '#1B4332', '#2D6A4F'] as const,
-  cardGradient: ['#FFFFFF', '#FAFBFC'] as const,
-  goldGradient: ['#D4AF37', '#C9A227'] as const,
-  accentGradient: ['#143D2B', '#2D6A4F'] as const,
+  headerGradient: ['#1F3621', '#26422A', '#335A38'] as const,
+  cardGradient: ['#FFFFFF', '#FBF8F2'] as const,
+  accentGradient: ['#1F3621', '#3F6B43'] as const,
 };
 
 export const darkTheme = {
   mode: 'dark' as const,
-  // Core - Islamic Emerald on Soft Black
-  primary: '#40916C',
-  primaryLight: '#52B788',
-  primaryMuted: '#2D6A4F',
-  secondary: '#2D6A4F',
-  accent: '#52B788',
-  gold: '#E8D44D',
-  goldLight: '#F6E27A',
-  // Surfaces - Soft black / charcoal (zero blue)
-  background: '#0B0B0C',
-  backgroundAlt: '#101012',
-  surface: '#121214',
-  surfaceElevated: '#1A1A1D',
-  surfaceMuted: '#222226',
-  surfaceWarm: '#1A1A1D',
+  // Core - light tonal sage on forest-tinted green-black
+  primary: '#8DB58A',
+  primaryLight: '#A6C9A3',
+  primaryMuted: '#80AA7D',
+  secondary: '#80AA7D',
+  accent: '#8DB58A',
+  // Warm accents: terracotta ink on theme surfaces, cream on forest heroes
+  accentWarm: '#D9955F',
+  onHeroWarm: '#EFD7B3',
+  // Surfaces - forest-tinted green-black (no blue, no neutral grey)
+  background: '#0C140E',
+  backgroundAlt: '#101A13',
+  surface: '#131E16',
+  surfaceElevated: '#1E2D22',
+  surfaceMuted: '#28392C',
+  surfaceWarm: '#1E2D22',
   // Text
-  text: '#F5F5F5',
-  textSecondary: '#B8B8C0',
-  textTertiary: '#8A8A92',
-  textOnPrimary: '#0B0B0C',
-  textOnGold: '#3D2E00',
-  textOnDark: '#F5F5F5',
-  textOnDarkMuted: 'rgba(255,255,255,0.6)',
+  text: '#F2E8D5',
+  textSecondary: '#C4BBA5',
+  textTertiary: '#9AA392',
+  textOnPrimary: '#0C140E',
+  textOnDark: '#F2E8D5',
+  textOnDarkMuted: 'rgba(242,232,213,0.72)',
   // Borders
-  border: 'rgba(255,255,255,0.07)',
-  borderLight: '#222226',
+  border: 'rgba(239,215,179,0.12)',
+  borderLight: '#28392C',
   // Status
-  success: '#34D399',
+  success: '#6BCB8B',
   error: '#F87171',
   warning: '#FBBF24',
   info: '#38BDF8',
   // Shadows
   shadowColor: 'rgba(0,0,0,0.5)',
   // Tab bar
-  tabBarBg: '#121214',
-  tabBarBorder: '#1A1A1D',
-  tabBarActive: '#74C69D',
-  tabBarInactive: '#8A8A92',
+  tabBarBg: '#1C2B20',
+  tabBarBorder: '#2A3B2E',
+  tabBarActive: '#EFD7B3',
+  tabBarInactive: '#9AA392',
+  tabBarPill: 'rgba(239,215,179,0.12)',
   // Quran
-  arabicText: '#D1FAE5',
-  ayahHighlight: 'rgba(212, 175, 55, 0.12)',
-  verseCard: '#1A1A1D',
+  arabicText: '#F2E8D5',
+  ayahHighlight: 'rgba(239,215,179,0.10)',
+  verseCard: '#1E2D22',
   // Emotion colors (slightly brighter for dark mode)
   emotionPeaceful: '#6EAE8E',
   emotionGrateful: '#D19470',
@@ -170,16 +134,15 @@ export const darkTheme = {
   emotionSad: '#7BA8C0',
   emotionHopeful: '#E4B856',
   emotionLost: '#A888C6',
-  // Quick action gradients (warm dark → medium green)
-  actionGradient1: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient2: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient3: ['#143D2B', '#2D6A4F'] as const,
-  actionGradient4: ['#143D2B', '#2D6A4F'] as const,
-  // Gradients (blue-free)
-  headerGradient: ['#143D2B', '#1B4332', '#1A1A1D'] as const,
-  cardGradient: ['#1A1A1D', '#151517'] as const,
-  goldGradient: ['#E8D44D', '#D4AF37'] as const,
-  accentGradient: ['#143D2B', '#2D6A4F'] as const,
+  // Quick action gradients (forest in both modes)
+  actionGradient1: ['#1F3621', '#3F6B43'] as const,
+  actionGradient2: ['#1F3621', '#3F6B43'] as const,
+  actionGradient3: ['#1F3621', '#3F6B43'] as const,
+  actionGradient4: ['#1F3621', '#3F6B43'] as const,
+  // Gradients (forest-tinted)
+  headerGradient: ['#1F3621', '#26422A', '#2E4F33'] as const,
+  cardGradient: ['#1E2D22', '#1A281E'] as const,
+  accentGradient: ['#1F3621', '#3F6B43'] as const,
 };
 
 export type AppTheme = typeof lightTheme | typeof darkTheme;

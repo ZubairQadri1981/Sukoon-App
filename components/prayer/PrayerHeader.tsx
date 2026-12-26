@@ -25,9 +25,9 @@ export function Ornament() {
   const { theme } = useTheme();
   return (
     <View style={s.ornRow} importantForAccessibility="no-hide-descendants">
-      <View style={[s.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-      <View style={[s.ornDiamond, { backgroundColor: `${theme.gold}80` }]} />
-      <View style={[s.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
+      <View style={[s.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
+      <View style={[s.ornDiamond, { backgroundColor: `${theme.onHeroWarm}80` }]} />
+      <View style={[s.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
     </View>
   );
 }

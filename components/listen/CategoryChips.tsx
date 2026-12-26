@@ -24,9 +24,8 @@ export default function CategoryChips({
   selected,
   onSelect,
 }: CategoryChipsProps) {
-  const { theme, mode } = useTheme();
+  const { theme } = useTheme();
   const router = useRouter();
-  const isDark = mode === 'dark';
 
   const cats = availableCategories
     ? ALL_CATEGORIES.filter((c) => availableCategories.has(c))
@@ -45,11 +44,7 @@ export default function CategoryChips({
             style={[
               styles.chip,
               {
-                backgroundColor: isSelected
-                  ? theme.primary
-                  : isDark
-                  ? 'rgba(116,198,157,0.12)'
-                  : 'rgba(27,67,50,0.07)',
+                backgroundColor: isSelected ? theme.primary : `${theme.primary}1A`,
               },
             ]}
           >

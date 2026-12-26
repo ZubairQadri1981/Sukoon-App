@@ -3,7 +3,7 @@
  *
  *   header   back · title · recalibrate
  *   status   "Turn right 42°"  →  "You're facing the Qibla"
- *   dial     one compass: tick ring, gold Kaaba marker, fixed pointer, live heading
+ *   dial     one compass: tick ring, warm Kaaba marker, fixed pointer, live heading
  *   hint     one line of advice
  *
  * Sensors: raw magnetometer first (smooth, phone held flat), the OS heading as a
@@ -428,8 +428,8 @@ export default function QiblahScreen() {
         <ToolHero title={t('qibla.title')} onBack={goBack} right={headerAction}>
           <View style={s.status}>
             <View style={s.statusRow} accessibilityLiveRegion={aligned ? 'polite' : 'none'}>
-              {aligned && <Ionicons name="checkmark-circle" size={24} color="#F6E27A" />}
-              <Text style={[s.statusTitle, aligned && s.statusAligned]} numberOfLines={2}>
+              {aligned && <Ionicons name="checkmark-circle" size={24} color={theme.onHeroWarm} />}
+              <Text style={[s.statusTitle, aligned && { color: theme.onHeroWarm }]} numberOfLines={2}>
                 {statusTitle}
               </Text>
             </View>
@@ -470,7 +470,6 @@ const s = StyleSheet.create({
   status: { alignItems: 'center', marginTop: 18 },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   statusTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.3, color: '#FFFFFF', textAlign: 'center', marginHorizontal: 6 },
-  statusAligned: { color: '#F6E27A' },
   statusSub: { marginTop: 6, fontSize: 14, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
 
   dialWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 28, paddingHorizontal: 24 },

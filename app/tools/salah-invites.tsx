@@ -160,17 +160,17 @@ export default function SalahInvitesScreen() {
         <View style={[st.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
           <Text style={[st.cardTitle, { color: theme.text }]}>{t('invites.shareTitle')}</Text>
           {needsName && !error && busy !== 'load' && (
-            <View style={[st.nameWarn, { backgroundColor: `${theme.gold}12`, borderColor: `${theme.gold}55` }]}>
-              <Ionicons name="person-circle-outline" size={18} color={theme.gold} />
+            <View style={[st.nameWarn, { backgroundColor: `${theme.accentWarm}12`, borderColor: `${theme.accentWarm}55` }]}>
+              <Ionicons name="person-circle-outline" size={18} color={theme.accentWarm} />
               <Text style={[st.nameWarnText, { color: theme.textSecondary }]}>
                 {t('invites.setNameWarning')}
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/settings' as any)}
-                style={[st.nameWarnBtn, { backgroundColor: `${theme.gold}22` }]}
+                style={[st.nameWarnBtn, { backgroundColor: `${theme.accentWarm}22` }]}
                 activeOpacity={0.85}
               >
-                <Text style={[st.nameWarnBtnText, { color: theme.gold }]}>{t('common.ok')}</Text>
+                <Text style={[st.nameWarnBtnText, { color: theme.accentWarm }]}>{t('common.ok')}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -205,8 +205,8 @@ export default function SalahInvitesScreen() {
             accessibilityLabel={t('invites.shareGeneric')}
             style={[st.cta, { backgroundColor: theme.primary }, (!shareUrl || busy === 'share' || needsName) && { opacity: 0.5 }]}
           >
-            <Ionicons name="share-outline" size={20} color="#fff" />
-            <Text style={st.ctaText}>{t('invites.shareCta')}</Text>
+            <Ionicons name="share-outline" size={20} color={theme.textOnPrimary} />
+            <Text style={[st.ctaText, { color: theme.textOnPrimary }]}>{t('invites.shareCta')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -106,10 +106,10 @@ export default function MushafScreen() {
       const meta = surahMap.get(row.n || 0);
       return (
         <View key={key} style={styles.bannerWrap}>
-          <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, { borderColor: theme.gold + '66' }]}>
-            <View style={[styles.bannerOrn, { backgroundColor: theme.gold + '88' }]} />
+          <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, { borderColor: theme.onHeroWarm + '66' }]}>
+            <View style={[styles.bannerOrn, { backgroundColor: theme.onHeroWarm + '88' }]} />
             <Text style={styles.bannerArabic} numberOfLines={1}>{surahTitle(meta?.name, row.n || 0)}</Text>
-            <View style={[styles.bannerOrn, { backgroundColor: theme.gold + '88' }]} />
+            <View style={[styles.bannerOrn, { backgroundColor: theme.onHeroWarm + '88' }]} />
           </LinearGradient>
         </View>
       );
@@ -150,22 +150,22 @@ export default function MushafScreen() {
       const contentRows = rows.filter((r) => r.t !== 's');
       return (
         <View style={[styles.page, { height: pageHeight }]}>
-          <View style={[styles.pageBorder, styles.openBorder, { borderColor: theme.gold, backgroundColor: theme.surfaceElevated }]}>
-            <View style={[styles.pageBorderInner, { borderColor: theme.gold + '66' }]}>
-              <Corners gold={theme.gold} />
-              <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.openCrown, { borderColor: theme.gold + '88' }]}>
-                <Text style={[styles.openCrownDeco, { color: theme.gold }]}>۞</Text>
+          <View style={[styles.pageBorder, styles.openBorder, { borderColor: theme.accentWarm, backgroundColor: theme.surfaceElevated }]}>
+            <View style={[styles.pageBorderInner, { borderColor: theme.accentWarm + '66' }]}>
+              <Corners tint={theme.accentWarm} />
+              <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.openCrown, { borderColor: theme.onHeroWarm + '88' }]}>
+                <Text style={[styles.openCrownDeco, { color: theme.onHeroWarm }]}>۞</Text>
                 <Text style={styles.openCrownArabic} numberOfLines={1}>{surahTitle(meta?.name, sNum)}</Text>
                 {!!meta?.englishName && (
                   <Text style={styles.openCrownSub} numberOfLines={1}>{meta.englishName} · {meta.numberOfAyahs} Ayahs · {meta.revelationType}</Text>
                 )}
-                <Text style={[styles.openCrownDeco, { color: theme.gold }]}>۞</Text>
+                <Text style={[styles.openCrownDeco, { color: theme.onHeroWarm }]}>۞</Text>
               </LinearGradient>
-              <Ornament gold={theme.gold} />
+              <Ornament tint={theme.accentWarm} />
               <View style={styles.openBody}>
                 {contentRows.map((r, idx) => renderRow(r, `${pageNumber}-${idx}`))}
               </View>
-              <Ornament gold={theme.gold} />
+              <Ornament tint={theme.accentWarm} />
               <Text style={[styles.pageNum, { color: theme.primaryMuted }]}>{pageNumber} / {layout.totalPages}</Text>
             </View>
           </View>
@@ -180,9 +180,9 @@ export default function MushafScreen() {
           <Text style={[styles.labelText, { color: theme.textSecondary }]} numberOfLines={1}>{surahName}</Text>
           <Text style={[styles.labelText, { color: theme.textSecondary }]}>Para {juz}</Text>
         </View>
-        <View style={[styles.pageBorder, { borderColor: theme.gold, backgroundColor: theme.surfaceElevated }]}>
-          <View style={[styles.pageBorderInner, { borderColor: theme.gold + '55' }]}>
-            <Corners gold={theme.gold} />
+        <View style={[styles.pageBorder, { borderColor: theme.accentWarm, backgroundColor: theme.surfaceElevated }]}>
+          <View style={[styles.pageBorderInner, { borderColor: theme.accentWarm + '55' }]}>
+            <Corners tint={theme.accentWarm} />
             <View style={[styles.body, isShort ? styles.bodyCentered : styles.bodyFill]}>
               {rows.map((r, idx) => renderRow(r, `${pageNumber}-${idx}`))}
             </View>
@@ -251,24 +251,24 @@ export default function MushafScreen() {
 }
 
 /* Decorative L-shaped corner motifs for a page border. */
-function Corners({ gold }: { gold: string }) {
+function Corners({ tint }: { tint: string }) {
   return (
     <>
-      <View pointerEvents="none" style={[styles.corner, styles.cTL, { borderColor: gold }]} />
-      <View pointerEvents="none" style={[styles.corner, styles.cTR, { borderColor: gold }]} />
-      <View pointerEvents="none" style={[styles.corner, styles.cBL, { borderColor: gold }]} />
-      <View pointerEvents="none" style={[styles.corner, styles.cBR, { borderColor: gold }]} />
+      <View pointerEvents="none" style={[styles.corner, styles.cTL, { borderColor: tint }]} />
+      <View pointerEvents="none" style={[styles.corner, styles.cTR, { borderColor: tint }]} />
+      <View pointerEvents="none" style={[styles.corner, styles.cBL, { borderColor: tint }]} />
+      <View pointerEvents="none" style={[styles.corner, styles.cBR, { borderColor: tint }]} />
     </>
   );
 }
 
-/* Gold flourish (line · diamond · line). */
-function Ornament({ gold }: { gold: string }) {
+/* Terracotta flourish (line · diamond · line). */
+function Ornament({ tint }: { tint: string }) {
   return (
     <View style={styles.orn}>
-      <View style={[styles.ornLine, { backgroundColor: gold + '33' }]} />
-      <View style={[styles.ornDm, { backgroundColor: gold + '66' }]} />
-      <View style={[styles.ornLine, { backgroundColor: gold + '33' }]} />
+      <View style={[styles.ornLine, { backgroundColor: tint + '33' }]} />
+      <View style={[styles.ornDm, { backgroundColor: tint + '66' }]} />
+      <View style={[styles.ornLine, { backgroundColor: tint + '33' }]} />
     </View>
   );
 }

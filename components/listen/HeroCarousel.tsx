@@ -49,9 +49,9 @@ export default function HeroCarousel({ books }: { books: Book[] }) {
           >
             <BookCover book={item} size={96} height={130} borderRadius={RADIUS.md} />
             <View style={styles.cardInfo}>
-              <View style={[styles.heroBadge, { backgroundColor: 'rgba(212,175,55,0.25)' }]}>
-                <Ionicons name="star" size={10} color={theme.goldLight} />
-                <Text style={[styles.heroBadgeText, { color: theme.goldLight }]}>
+              <View style={[styles.heroBadge, { backgroundColor: `${theme.onHeroWarm}40` }]}>
+                <Ionicons name="star" size={10} color={theme.onHeroWarm} />
+                <Text style={[styles.heroBadgeText, { color: theme.onHeroWarm }]}>
                   {t('listen.hero.badge')}
                 </Text>
               </View>
@@ -62,7 +62,7 @@ export default function HeroCarousel({ books }: { books: Book[] }) {
                 {item.author}
               </Text>
               <View style={styles.cardFooter}>
-                <NarrationBadge type={item.narrationType} compact />
+                <NarrationBadge type={item.narrationType} compact onHero />
                 <View style={[styles.playPill, { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
                   <Ionicons name="play" size={12} color="#FFF" />
                   <Text style={styles.playPillText}>{t('listen.hero.listen')}</Text>

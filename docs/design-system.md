@@ -13,19 +13,36 @@ All new UI (including the Listen/audiobooks feature) must consume these tokens v
 
 ## Color
 
+The palette is the logo's: forest green, cream, terracotta and sage (`BRAND` in `constants/theme.ts`).
+Light is warm paper with forest ink; dark is a forest-tinted green-black (no blue, no neutral grey).
+Full token table, measured contrast and the rules behind it: `docs/design/brand-theme-pass.md`.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `primary` | `#143D2B` deep Islamic green | `#40916C` emerald | Brand, active states, CTAs |
-| `primaryLight` | `#2D6A4F` | `#52B788` | Gradients, secondary emphasis |
-| `accent` | `#3A7D5C` | `#52B788` | Highlights |
-| `gold` / `goldLight` | `#D4AF37` / `#F6E27A` | `#E8D44D` / `#F6E27A` | Tasteful accents, badges, streaks |
-| `background` | `#F8F9FA` | `#0B0B0C` soft black | Screen background |
-| `surface` / `surfaceElevated` | `#FEFCF9` / `#FFFFFF` | `#121214` / `#1A1A1D` | Cards |
-| `text` / `textSecondary` / `textTertiary` | `#1A1A1A` / `#6B6B6B` / `#9B9B9B` | `#F5F5F5` / `#B8B8C0` / `#8A8A92` | Copy hierarchy |
-| `border` | `rgba(0,0,0,0.06)` | `rgba(255,255,255,0.07)` | Hairlines |
-| `success/error/warning/info` | see theme.ts | see theme.ts | Status |
+| `primary` | `#1F3621` forest (`BRAND.forest`) | `#8DB58A` tonal sage | Brand, active states, CTAs; in dark it works as text, icon and fill |
+| `primaryLight` / `primaryMuted` | `#335A38` / `#46704A` | `#A6C9A3` / `#80AA7D` | Gradients, secondary emphasis; `primaryMuted` for icons and tinted fills (≥ 3:1 on every surface) |
+| `secondary` / `accent` | `#335A38` / `#3F6B43` | `#80AA7D` / `#8DB58A` | Highlights |
+| `accentWarm` | `#94562B` terracotta ink | `#D9955F` | Warm text and icons on theme surfaces (cards, chips, pages): badges, streaks, bookmarks, ornaments |
+| `onHeroWarm` | `#EFD7B3` cream | `#EFD7B3` | Warm text and ornaments on forest gradients (hero headers, action tiles). Never on a light surface (about 1.4:1) |
+| `background` | `#F6F2EA` | `#0C140E` | Screen background |
+| `surface` / `surfaceElevated` | `#FBF8F2` / `#FFFFFF` | `#131E16` / `#1E2D22` | Pages / cards |
+| `surfaceMuted` | `#EFE8DA` | `#28392C` | Chips, wells |
+| `text` / `textSecondary` / `textTertiary` | `#1C2A1E` / `#4F5B4C` / `#606B59` | `#F2E8D5` / `#C4BBA5` / `#9AA392` | Copy hierarchy (all ≥ 4.5:1 on the four surfaces) |
+| `textOnPrimary` | `#FFFFFF` | `#0C140E` | Foreground on any `primary`-family fill (rule R2) |
+| `textOnDark` / `textOnDarkMuted` | `#FFFFFF` / 78 % white | `#F2E8D5` / 72 % cream | Foreground on the forest hero |
+| `border` | `rgba(31,54,33,0.10)` | `rgba(239,215,179,0.12)` | Hairlines |
+| `success/error/warning/info` | `#2E7D4F` / `#DC3545` / `#B45309` / `#0284C7` | `#6BCB8B` / `#F87171` / `#FBBF24` / `#38BDF8` | Status |
+| `tabBarBg` / `tabBarBorder` / `tabBarActive` / `tabBarInactive` / `tabBarPill` | see theme.ts | see theme.ts | Tab bar (tokens only, no per-mode literals) |
 
-Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light), `goldGradient`, `accentGradient` — rendered with `expo-linear-gradient`. Dark mode is deliberately **zero-blue** soft black/charcoal.
+Rules that matter day to day:
+
+- Colour tokens that get an alpha suffix in code (`${theme.primary}14`, `theme.primaryMuted + '18'`) stay 6-digit `#RRGGBB` (guard test).
+- Foreground on a `primary` / `primaryLight` / `primaryMuted` / `accent` / `secondary` fill, including `[primaryLight, primary]` gradients, is `theme.textOnPrimary`, never hard-coded white: in dark those fills are light sage.
+- Foreground on the forest hero or an `actionGradient` tile (forest in both modes) stays white / `textOnDark`.
+- Warm marks: `onHeroWarm` on forest, `accentWarm` on surfaces. There is no gold.
+- Emotion, per-prayer, mushaf/page, reciter and share-card colours are semantic or designed artwork and stay as they are.
+
+Signature gradients (rendered with `expo-linear-gradient`): `headerGradient` (forest `#1F3621 → #26422A → #335A38` light, `→ #2E4F33` dark: forest in both modes), `actionGradient1..4` and `accentGradient` (`#1F3621 → #3F6B43`, forest in both modes, for action tiles and CTA buttons), `cardGradient` (white → paper in light, `#1E2D22 → #1A281E` in dark). Dark mode is deliberately **forest-tinted**: warm green-black surfaces derived from the logo green, with a luminance ladder (page → surface → card → chip) wide enough that cards read as cards.
 
 ## Typography (`TYPOGRAPHY`)
 
@@ -43,9 +60,9 @@ Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light),
 
 ## Components & patterns
 
-- **Bottom tab bar:** absolute, 60pt + safe-area, `theme.tabBarBg`, hairline top border, active icon gets a soft pill background (`rgba(116,198,157,0.15)` dark / `rgba(27,67,50,0.08)` light). Icons are Ionicons, filled when focused / `-outline` otherwise, size 22, label 10pt/600.
+- **Bottom tab bar:** absolute, 60pt + safe-area, `theme.tabBarBg`, hairline top border in `theme.tabBarBorder`, iOS shadow in `theme.shadowColor`, active icon gets a soft pill background (`theme.tabBarPill`). All colours come from tokens. Icons are Ionicons, filled when focused / `-outline` otherwise, size 22, label 10pt/600.
 - **Cards:** `surfaceElevated` background, `RADIUS.lg+`, hairline border, `SHADOWS.md`.
-- **Headers:** LinearGradient `headerGradient` hero headers with white text (see Home / tools screens).
+- **Headers:** LinearGradient `headerGradient` hero headers with white text and `onHeroWarm` ornaments (see Home / tools screens).
 - **Chips:** pill (`RADIUS.full`), label typography, primary-tinted background when selected.
 - **Player (Quran):** floating neumorphic card docked at the bottom (`components/quran/AudioPlayer.tsx`) — waveform, big circular play button, prev/next.
 - **Entry animation:** staggered fade+slide (see `useStaggeredEntry` in `app/(tabs)/others.tsx`).
@@ -59,4 +76,4 @@ Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light),
 
 ## Listen (audiobooks) feature adaptation
 
-Chaptrs-inspired UX, Sukoon skin: hero carousel uses `headerGradient` cards with gold accents (never orange/purple); narration badges use `gold` (AI) / `primary` (human) / `accent` (recitation) tints; kids shelf uses brighter emerald/gold pairings but stays within this palette. Cover art fallback = gradient card with title + author in display type.
+Chaptrs-inspired UX, Sukoon skin: hero carousel uses `headerGradient` cards with `onHeroWarm` (cream) accents (never orange/purple); narration badges use `accentWarm` (AI) / `primary` (human) / `accent` (recitation) tints (on the hero carousel they switch to `onHeroWarm` / `textOnDark` so they stay readable on forest); the kids header is a `[primaryLight, primary]` fill with `textOnPrimary` ink, still within this palette. Cover art fallback = gradient card with title + author in display type.

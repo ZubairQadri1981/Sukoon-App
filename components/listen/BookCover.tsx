@@ -39,9 +39,12 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
     );
   }
 
-  // Typographic cover: gold-framed gradient, serif-feel title block —
+  // Typographic cover: cream-framed gradient, serif-feel title block —
   // reads as a designed book cover, not an empty state.
   const isRecitation = book.narrationType === 'recitation';
+  // Recitation covers sit on a primary-family fill (light sage in dark mode), so
+  // their ink is textOnPrimary; the headerGradient covers are forest in both modes.
+  const ink = isRecitation ? theme.textOnPrimary : theme.onHeroWarm;
   const frameInset = Math.max(4, size * 0.045);
 
   return (
@@ -63,24 +66,28 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
             bottom: frameInset,
             left: frameInset,
             right: frameInset,
-            borderColor: `${theme.goldLight}66`,
+            borderColor: `${ink}66`,
             borderRadius: Math.max(4, radius - frameInset),
           },
         ]}
       />
-      <View style={[styles.rule, { backgroundColor: theme.goldLight, width: size * 0.22 }]} />
+      <View style={[styles.rule, { backgroundColor: ink, width: size * 0.22 }]} />
       <Text
         numberOfLines={3}
-        style={[styles.fallbackTitle, { fontSize: Math.max(11, size * 0.095) }]}
+        style={[
+          styles.fallbackTitle,
+          { fontSize: Math.max(11, size * 0.095) },
+          isRecitation && { color: theme.textOnPrimary },
+        ]}
       >
         {book.title}
       </Text>
-      <View style={[styles.rule, { backgroundColor: theme.goldLight, width: size * 0.22 }]} />
+      <View style={[styles.rule, { backgroundColor: ink, width: size * 0.22 }]} />
       <Text
         numberOfLines={1}
         style={[
           styles.fallbackAuthor,
-          { fontSize: Math.max(9, size * 0.062), color: `${theme.goldLight}CC` },
+          { fontSize: Math.max(9, size * 0.062), color: `${ink}CC` },
         ]}
       >
         {book.author}

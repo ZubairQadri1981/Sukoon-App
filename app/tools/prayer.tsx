@@ -152,7 +152,7 @@ export default function PrayerTimesScreen() {
           }}
         >
           <View style={s.location} accessible accessibilityLabel={locationText}>
-            <Ionicons name="location" size={13} color={theme.goldLight} />
+            <Ionicons name="location" size={13} color={theme.onHeroWarm} />
             <Text style={s.locationText} numberOfLines={1}>{locationText}</Text>
           </View>
           {!!dateLine && (

@@ -144,7 +144,7 @@ export default function FriendDetailScreen() {
       <View style={[st.root, { backgroundColor: theme.surface, padding: 24, justifyContent: 'center' }]}>
         <Text style={[st.errTxt, { color: theme.text }]}>{error ?? t('common.error')}</Text>
         <TouchableOpacity onPress={() => goBack()} style={[st.primaryBtn, { backgroundColor: theme.primary }]}>
-          <Text style={st.primaryBtnText}>{t('common.cancel')}</Text>
+          <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t('common.cancel')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -204,7 +204,7 @@ export default function FriendDetailScreen() {
           <Text style={[st.sectionTitle, { color: theme.textSecondary }]}>{t('friends.detail.milestones')}</Text>
           <View style={st.milestonesRow}>
             {detail.milestones.map(m => (
-              <View key={m} style={[st.milestoneChip, { backgroundColor: `${theme.gold}25`, borderColor: `${theme.gold}40` }]}>
+              <View key={m} style={[st.milestoneChip, { backgroundColor: `${theme.accentWarm}25`, borderColor: `${theme.accentWarm}40` }]}>
                 <Text style={[st.milestoneTxt, { color: theme.text }]}>✨ {m}d</Text>
               </View>
             ))}
@@ -230,7 +230,7 @@ export default function FriendDetailScreen() {
               <View key={k} style={st.calCell}>
                 <Text style={[st.calDay, { color: theme.textTertiary }]}>{day}</Text>
                 <View style={[st.calDot, { backgroundColor: selfDone ? theme.primary : `${theme.textTertiary}30` }]} />
-                <View style={[st.calDot, { backgroundColor: partnerDone ? theme.gold : `${theme.textTertiary}30` }]} />
+                <View style={[st.calDot, { backgroundColor: partnerDone ? theme.accentWarm : `${theme.textTertiary}30` }]} />
               </View>
             );
           })}
@@ -238,7 +238,7 @@ export default function FriendDetailScreen() {
         <View style={st.calLegend}>
           <View style={[st.calDot, { backgroundColor: theme.primary }]} />
           <Text style={[st.calLegendTxt, { color: theme.textSecondary }]}>{t('friends.detail.you')}</Text>
-          <View style={[st.calDot, { backgroundColor: theme.gold, marginLeft: 14 }]} />
+          <View style={[st.calDot, { backgroundColor: theme.accentWarm, marginLeft: 14 }]} />
           <Text style={[st.calLegendTxt, { color: theme.textSecondary }]}>{detail.partner.displayName}</Text>
         </View>
       </View>

@@ -92,7 +92,7 @@ export default function ShareStreakSheet({ visible, streak, onClose }: { visible
                     {sharingTo === item.partnerUid ? (
                       <ActivityIndicator size="small" color={theme.primary} />
                     ) : (
-                      <Text style={styles.sendBtnText}>Send 🔥</Text>
+                      <Text style={[styles.sendBtnText, { color: theme.textOnPrimary }]}>Send 🔥</Text>
                     )}
                   </TouchableOpacity>
                 </View>

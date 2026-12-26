@@ -159,7 +159,7 @@ export default function HadithBooksScreen() {
       <Text style={[styles.emptyTitle, { color: theme.text }]}>Couldn't load collections</Text>
       <Text style={[styles.centerText, { color: theme.textSecondary }]}>Check your connection and try again.</Text>
       <TouchableOpacity onPress={load} style={[styles.retryBtn, { backgroundColor: theme.primary }]} activeOpacity={0.85}>
-        <Text style={styles.retryText}>Retry</Text>
+        <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>Retry</Text>
       </TouchableOpacity>
     </View>
   ) : null;

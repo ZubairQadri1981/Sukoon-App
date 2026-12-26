@@ -163,8 +163,8 @@ export default function SalahFriendsScreen() {
         accessibilityLabel={t('friends.inviteFriendCta')}
         style={[st.cta, { backgroundColor: theme.primary }]}
       >
-        <Ionicons name="person-add" size={18} color="#fff" />
-        <Text style={st.ctaText}>{t('friends.inviteFriendCta')}</Text>
+        <Ionicons name="person-add" size={18} color={theme.textOnPrimary} />
+        <Text style={[st.ctaText, { color: theme.textOnPrimary }]}>{t('friends.inviteFriendCta')}</Text>
       </TouchableOpacity>
 
       {state.kind === 'loading' && (

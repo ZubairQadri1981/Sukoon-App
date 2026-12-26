@@ -21,7 +21,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useTheme } from '@/contexts/ThemeContext';
-import { RADIUS } from '@/constants/theme';
+import { BRAND, RADIUS } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 
 const { width } = Dimensions.get('window');
 
@@ -31,7 +32,6 @@ const TOOLS = [
     label: 'Salah Tracker',
     route: '/tools/salah-tracker',
     icon: 'checkmark-circle-outline' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Track and log your daily prayers',
   },
   {
@@ -39,7 +39,6 @@ const TOOLS = [
     label: 'Tasbeeh Counter',
     route: '/tools/tasbeeh',
     icon: 'ellipse-outline' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Digital dhikr counter with presets',
   },
   {
@@ -48,7 +47,6 @@ const TOOLS = [
     route: '/tools/qiblah',
     icon: 'kaaba',
     family: 'fa6' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Find the direction of prayer',
   },
   {
@@ -57,7 +55,6 @@ const TOOLS = [
     route: '/tools/prayer',
     icon: 'mosque',
     family: 'mci' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Accurate local prayer schedule',
   },
   {
@@ -66,7 +63,6 @@ const TOOLS = [
     route: '/insights',
     icon: 'bar-chart-outline',
     family: 'ionicons' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'View your reading stats & achievements',
   },
 ];
@@ -153,7 +149,7 @@ export default function OthersScreen() {
                 activeOpacity={0.75}
               >
                 <LinearGradient
-                  colors={tool.gradient as [string, string]}
+                  colors={theme.actionGradient1}
                   style={styles.cardIconWrap}
                 >
                   {tool.family === 'fa6' ? (
@@ -350,7 +346,7 @@ const styles = StyleSheet.create({
   bannerDividerLine: {
     width: 32,
     height: 2,
-    backgroundColor: 'rgba(212,163,115,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
     borderRadius: 1,
     marginBottom: 14,
   },
@@ -375,7 +371,7 @@ const styles = StyleSheet.create({
   },
   bannerPillText: {
     fontSize: 12,
-    color: 'rgba(212,163,115,0.85)',
+    color: withAlpha(BRAND.cream, 0.85),
     fontWeight: '500',
   },
 });

@@ -53,6 +53,7 @@ function loadModules(): boolean {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
+import { BRAND } from '../constants/theme';
 import { AzanPlayer } from './azanPlayer';
 import { NotificationStorage } from './notificationStorage';
 import { PrayerTimesService } from './prayerTimes';
@@ -189,7 +190,7 @@ async function setupChannels(): Promise<void> {
         importance: N.AndroidImportance.HIGH,
         sound: 'azan.wav',
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#2D6A4F',
+        lightColor: BRAND.sage,
         lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC,
         enableLights: true,
         enableVibrate: true,
@@ -229,7 +230,7 @@ async function setupChannels(): Promise<void> {
         importance: N.AndroidImportance.DEFAULT,
         sound: 'reminder.wav',
         vibrationPattern: [0, 200],
-        lightColor: '#D4A373',
+        lightColor: BRAND.cream,
       },
     },
     {

@@ -8,7 +8,7 @@
  *  - Prayer cards: gradient accent + Arabic name + tap-to-cycle + long-press picker
  *  - Bottom-sheet status picker (not centered modal)
  *  - AsyncStorage persistence keyed by date
- *  - Sukoon green/gold palette (#1B4332→#40916C + #D4A373)
+ *  - Sukoon forest/cream/terracotta palette via theme tokens
  */
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
@@ -24,6 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import { AppTheme } from '@/constants/theme';
 import { DataSyncService } from '@/lib/dataSyncService';
 import ShareStreakSheet from '@/components/friends/ShareStreakSheet';
 import { PrayerTimesService, PrayerTimesData } from '@/lib/prayerTimes';
@@ -61,13 +62,18 @@ const PRAYERS: { key: PrayerKey; name: string; arabic: string; icon: string; gra
 
 const STATUS_CYCLE: PrayerStatus[] = ['none', 'prayed', 'jamaah', 'qasr', 'missed'];
 
-const STATUS_INFO: Record<PrayerStatus, { label: string; icon: string; color: string }> = {
-  none: { label: 'Not Tracked', icon: 'radio-button-off', color: '#AAA' },
-  prayed: { label: 'Prayed Alone', icon: 'checkmark-circle', color: '#40916C' },
-  jamaah: { label: 'Prayed in Jamaah', icon: 'people-circle', color: '#1B6B3C' },
-  qasr: { label: 'Qasr (Shortened)', icon: 'airplane-outline', color: '#56A8E2' },
-  missed: { label: 'Missed', icon: 'close-circle', color: '#D04040' },
-};
+type StatusInfo = { label: string; icon: string; color: string };
+
+/** Status colours: the two "prayed" greens come from the theme (primary family), the rest are semantic. */
+function statusInfo(theme: AppTheme): Record<PrayerStatus, StatusInfo> {
+  return {
+    none: { label: 'Not Tracked', icon: 'radio-button-off', color: '#AAA' },
+    prayed: { label: 'Prayed Alone', icon: 'checkmark-circle', color: theme.primaryMuted },
+    jamaah: { label: 'Prayed in Jamaah', icon: 'people-circle', color: theme.primary },
+    qasr: { label: 'Qasr (Shortened)', icon: 'airplane-outline', color: '#56A8E2' },
+    missed: { label: 'Missed', icon: 'close-circle', color: '#D04040' },
+  };
+}
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -178,9 +184,9 @@ function Ornament() {
   const { theme } = useTheme();
   return (
     <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.gold}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
+      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
+      <View style={[st.ornDm, { backgroundColor: `${theme.onHeroWarm}80` }]} />
+      <View style={[st.ornLine, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
     </View>
   );
 }
@@ -194,7 +200,7 @@ function CompletionRing({ count, total = 5, size = 54 }: { count: number; total?
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       {/* Background ring */}
-      <View style={[st.ringBg, { width: size, height: size, borderRadius: size / 2, borderColor: `${theme.gold}25` }]} />
+      <View style={[st.ringBg, { width: size, height: size, borderRadius: size / 2, borderColor: `${theme.onHeroWarm}25` }]} />
       {/* 5 segment dots around the circle */}
       {Array.from({ length: total }, (_, i) => {
         const angle = (i / total) * 2 * Math.PI - Math.PI / 2;
@@ -209,14 +215,14 @@ function CompletionRing({ count, total = 5, size = 54 }: { count: number; total?
               st.ringDot,
               {
                 left: x, top: y,
-                backgroundColor: done ? (full ? theme.primary : theme.gold) : `${theme.textTertiary}30`,
+                backgroundColor: done ? theme.onHeroWarm : `${theme.textOnDark}30`,
                 width: 8, height: 8, borderRadius: 4,
               },
             ]}
           />
         );
       })}
-      <Text style={[st.ringText, { color: full ? theme.primary : '#fff', fontSize: size * 0.26 }]}>
+      <Text style={[st.ringText, { color: full ? theme.onHeroWarm : '#fff', fontSize: size * 0.26 }]}>
         {count}/{total}
       </Text>
     </View>
@@ -231,7 +237,7 @@ function PrayerCard({
   onTap: () => void; onLong: () => void; disabled?: boolean;
 }) {
   const { theme } = useTheme();
-  const info = STATUS_INFO[status];
+  const info = statusInfo(theme)[status];
   const done = status === 'prayed' || status === 'jamaah' || status === 'qasr';
   const missed = status === 'missed';
   const scale = useRef(new Animated.Value(1)).current;
@@ -282,7 +288,7 @@ function PrayerCard({
         <View style={st.pDots}>
           {STATUS_CYCLE.slice(1).map((s) => {
             const active = status === s;
-            const c = STATUS_INFO[s].color;
+            const c = statusInfo(theme)[s].color;
             return (
               <View
                 key={s}
@@ -292,7 +298,7 @@ function PrayerCard({
                   active && { backgroundColor: c },
                 ]}
               >
-                {active && <Ionicons name="checkmark-sharp" size={7} color="#fff" />}
+                {active && <Ionicons name="checkmark-sharp" size={7} color={s === 'prayed' || s === 'jamaah' ? theme.textOnPrimary : '#fff'} />}
               </View>
             );
           })}
@@ -353,7 +359,7 @@ function StatusSheet({
           {/* Options */}
           <View style={st.sheetOpts}>
             {STATUS_CYCLE.map((s) => {
-              const inf = STATUS_INFO[s];
+              const inf = statusInfo(theme)[s];
               const active = current === s;
               return (
                 <TouchableOpacity
@@ -417,7 +423,7 @@ export default function SalahTrackerScreen() {
             onPress={() => goBack()}
             style={{ marginTop: 24, backgroundColor: theme.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 }}
           >
-            <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>Go Back</Text>
+            <Text style={{ color: theme.textOnPrimary, fontWeight: '600', fontSize: 15 }}>Go Back</Text>
           </TouchableOpacity>
         </View>
       }
@@ -894,16 +900,16 @@ function SalahTrackerInner() {
                   <Text style={[
                     st.calDayT,
                     { color: fut ? `${theme.textTertiary}45` : theme.text },
-                    sel && { color: '#fff', fontWeight: '700' },
+                    sel && { color: theme.textOnPrimary, fontWeight: '700' },
                     isT && !sel && { color: theme.primary, fontWeight: '700' },
                   ]}>{day}</Text>
                   {prayed > 0 && !fut && (
                     <View style={st.calDots}>
                       {prayed === 5 ? (
-                        <View style={[st.calDotFull, { backgroundColor: sel ? 'rgba(255,255,255,0.8)' : theme.primary }]} />
+                        <View style={[st.calDotFull, { backgroundColor: sel ? `${theme.textOnPrimary}CC` : theme.primary }]} />
                       ) : (
                         Array.from({ length: Math.min(prayed, 5) }, (_, j) => (
-                          <View key={j} style={[st.calDotSm, { backgroundColor: sel ? 'rgba(255,255,255,0.55)' : theme.gold }]} />
+                          <View key={j} style={[st.calDotSm, { backgroundColor: sel ? `${theme.textOnPrimary}8C` : theme.accentWarm }]} />
                         ))
                       )}
                     </View>
@@ -935,8 +941,8 @@ function SalahTrackerInner() {
         <View style={st.pList}>
           {/* Show message if future date selected */}
           {isFutureDate && (
-            <View style={[st.futureNotice, { backgroundColor: `${theme.gold}14`, borderColor: `${theme.gold}25` }]}>
-              <Ionicons name="time-outline" size={16} color={theme.gold} />
+            <View style={[st.futureNotice, { backgroundColor: `${theme.accentWarm}14`, borderColor: `${theme.accentWarm}25` }]}>
+              <Ionicons name="time-outline" size={16} color={theme.accentWarm} />
               <Text style={[st.futureNoticeText, { color: theme.textSecondary }]}>
                 Cannot mark prayers for future dates
               </Text>
@@ -964,8 +970,8 @@ function SalahTrackerInner() {
             activeOpacity={0.85}
             style={[st.shareBtn, { backgroundColor: theme.primary }]}
           >
-            <Ionicons name="share-social-outline" size={16} color="#fff" />
-            <Text style={st.shareBtnText}>Share Streak ({streak} 🔥)</Text>
+            <Ionicons name="share-social-outline" size={16} color={theme.textOnPrimary} />
+            <Text style={[st.shareBtnText, { color: theme.textOnPrimary }]}>Share Streak ({streak} 🔥)</Text>
           </TouchableOpacity>
         )}
 
@@ -974,7 +980,7 @@ function SalahTrackerInner() {
           <Text style={[st.legendHint, { color: theme.textTertiary }]}>TAP TO CYCLE  •  LONG PRESS FOR OPTIONS</Text>
           <View style={st.legendGrid}>
             {STATUS_CYCLE.filter((x) => x !== 'none').map((s) => {
-              const inf = STATUS_INFO[s];
+              const inf = statusInfo(theme)[s];
               return (
                 <View key={s} style={st.legendItem}>
                   <View style={[st.legendDot, { backgroundColor: `${inf.color}18` }]}>

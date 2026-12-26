@@ -365,7 +365,7 @@ export default function SurahListScreen() {
           )}
 
           {/* Search bar */}
-          <View style={[styles.searchBar, { backgroundColor: theme.surfaceElevated }, searchFocused && { shadowColor: theme.gold }]}
+          <View style={[styles.searchBar, { backgroundColor: theme.surfaceElevated }, searchFocused && { shadowColor: theme.accentWarm }]}
           >
             <Ionicons name="search-outline" size={16} color={theme.textTertiary} />
             <TextInput
