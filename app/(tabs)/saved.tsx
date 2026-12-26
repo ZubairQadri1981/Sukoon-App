@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
-import Hero from '@/components/Hero';
+import TabHero from '@/components/TabHero';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { useSavedHadiths } from '@/contexts/SavedHadithsContext';
@@ -112,46 +112,22 @@ export default function SavedScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          {/* Decorative circles */}
-          <View style={styles.headerPattern}>
-            {[...Array(5)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.patternCircle,
-                  {
-                    width: 100 + i * 50,
-                    height: 100 + i * 50,
-                    top: -10 + i * 8,
-                    right: -30 + i * 12,
-                    opacity: 0.03 + i * 0.008,
-                  },
-                ]}
-              />
-            ))}
+        <TabHero
+          title="Saved"
+          subtitle="Your personal Quran & Hadith collection"
+          icon="bookmark"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
+        >
+          {/* Stats pill */}
+          <View style={styles.headerStats}>
+            <View style={styles.statPill}>
+              <Ionicons name="layers-outline" size={14} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.statPillText}>
+                {savedVerses.length} {savedVerses.length === 1 ? 'verse' : 'verses'} · {savedHadiths.length} {savedHadiths.length === 1 ? 'hadith' : 'hadees'}
+              </Text>
+            </View>
           </View>
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="bookmark" size={18} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>Saved</Text>
-            <Text style={styles.headerSub}>Your personal Quran & Hadith collection</Text>
-
-            {/* Stats pill */}
-            <View style={styles.headerStats}>
-              <View style={styles.statPill}>
-                <Ionicons name="layers-outline" size={14} color="rgba(255,255,255,0.8)" />
-                <Text style={styles.statPillText}>
-                  {savedVerses.length} {savedVerses.length === 1 ? 'verse' : 'verses'} · {savedHadiths.length} {savedHadiths.length === 1 ? 'hadith' : 'hadees'}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
-        </Hero>
+        </TabHero>
 
         {/* ═══════════════ TAB TOGGLE ═══════════════ */}
         <View style={styles.tabRow}>
@@ -441,41 +417,9 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 24,
-  },
-  headerPattern: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-  },
-  patternCircle: {
-    position: 'absolute',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#fff',
-  },
-  headerIconRow: {
-    marginBottom: 14,
-  },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-    letterSpacing: 0.2,
-    marginBottom: 16,
-  },
   headerStats: {
     flexDirection: 'row',
+    marginTop: 16,
   },
   statPill: {
     flexDirection: 'row',

@@ -28,7 +28,7 @@ import Constants from 'expo-constants';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
-import Hero from '@/components/Hero';
+import TabHero from '@/components/TabHero';
 import DirChevron from '@/components/DirChevron';
 import { BRAND } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
@@ -195,36 +195,12 @@ export default function SettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          {/* Decorative circles */}
-          <View style={styles.headerPattern}>
-            {[...Array(5)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.patternCircle,
-                  {
-                    width: 100 + i * 50,
-                    height: 100 + i * 50,
-                    top: -10 + i * 8,
-                    right: -30 + i * 12,
-                    opacity: 0.03 + i * 0.008,
-                  },
-                ]}
-              />
-            ))}
-          </View>
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="settings-outline" size={18} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>Settings</Text>
-            <Text style={styles.headerSub}>Customize your Sukoon experience</Text>
-          </Animated.View>
-        </Hero>
+        <TabHero
+          title="Settings"
+          subtitle="Customize your Sukoon experience"
+          icon="settings-outline"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
+        />
 
         <View style={styles.body}>
 
@@ -691,29 +667,7 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 24,
-  },
-  headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
 
-  headerIconRow: { marginBottom: 14 },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-    letterSpacing: 0.2,
-  },
 
   /* ─── Body ─── */
   body: {

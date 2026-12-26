@@ -384,13 +384,15 @@ export default function HomeScreen() {
             {/* ── Guidance Input ── */}
             <View style={[
               styles.guidanceCard,
-              { backgroundColor: theme.surfaceElevated },
+              theme.mode === 'dark'
+                ? { backgroundColor: 'rgba(244,239,228,0.09)', borderWidth: 1, borderColor: 'rgba(244,239,228,0.16)' }
+                : { backgroundColor: theme.surfaceElevated },
               inputFocused && { shadowColor: theme.accentWarm },
               isRecording && { borderWidth: 1.5, borderColor: theme.accent + '30' },
             ]}>
               <View style={[
                 styles.guidanceInputRow,
-                { backgroundColor: theme.surfaceMuted },
+                { backgroundColor: theme.mode === 'dark' ? 'rgba(0,0,0,0.35)' : theme.surfaceMuted },
                 isRecording && { backgroundColor: theme.accent + '06' },
               ]}>
                 {isRecording ? (
@@ -478,7 +480,7 @@ export default function HomeScreen() {
                 onPress={handleAnalyze}
                 disabled={!canAnalyze}
                 activeOpacity={0.8}
-                style={{ opacity: canAnalyze || isSubmitting || voiceDetecting ? 1 : 0.4 }}
+                style={{ opacity: canAnalyze || isSubmitting || voiceDetecting ? 1 : theme.mode === 'dark' ? 0.6 : 0.4 }}
               >
                 <LinearGradient
                   colors={theme.actionGradient1}

@@ -2,9 +2,10 @@
  * Sukoon Design System
  * Premium Islamic Spiritual Wellness App
  *
- * Logo-true palette: forest green, cream, terracotta and sage.
- * Light is warm paper; dark is a forest-tinted green-black (no blue, no
- * neutral grey). Spec and measured contrast: docs/design/brand-theme-pass.md.
+ * Light mode is the live app's look (forest green hero, cream page, white
+ * cards) and must stay exactly that. Dark mode is a true-black page with
+ * charcoal cards, the same emerald hero and mint/gold accents (no blue). Cream, terracotta and
+ * sage (BRAND, from the logo) are the warm accents. Spec and measured contrast: docs/design/brand-theme-pass.md.
  *
  * Every colour that gets an alpha suffix in code (`${theme.primary}14`,
  * `theme.primaryMuted + '18'`) MUST stay a 6-digit #RRGGBB hex (guarded by
@@ -21,48 +22,51 @@ export const BRAND = {
 
 export const lightTheme = {
   mode: 'light' as const,
-  // Core - brand forest
-  primary: '#1F3621',
-  primaryLight: '#335A38',
-  primaryMuted: '#46704A',
-  secondary: '#335A38',
-  accent: '#3F6B43',
-  // Warm accents: terracotta ink on theme surfaces, cream on forest heroes
-  accentWarm: '#94562B',
-  onHeroWarm: '#EFD7B3',
-  // Surfaces
-  background: '#F6F2EA',
-  backgroundAlt: '#EFE8DA',
-  surface: '#FBF8F2',
+  // Core - the live app's forest green (Play Store screenshots, 2026-12-27): a
+  // light-mode screen must look exactly like them.
+  primary: '#143D2B',
+  primaryLight: '#2D6A4F',
+  primaryMuted: '#2F7A55',
+  secondary: '#2D6A4F',
+  accent: '#3A7D5C',
+  // Warm accent: the live app's gold (the streak tile and flame in the store screenshots).
+  // Light mode keeps it exactly; dark mode uses the logo's terracotta and cream instead.
+  accentWarm: '#D4AF37',
+  onHeroWarm: '#D4AF37',
+  // Surfaces - the cream page of the store screenshots (#FDFCF8 sampled), white cards,
+  // #F5F2EB wells. Background and surface are one colour so no page is cool grey.
+  background: '#FEFCF9',
+  backgroundAlt: '#F5F1EB',
+  surface: '#FEFCF9',
   surfaceElevated: '#FFFFFF',
-  surfaceMuted: '#EFE8DA',
-  surfaceWarm: '#F8F3E8',
+  surfaceMuted: '#F5F1EB',
+  surfaceWarm: '#FAF6F0',
   // Text
-  text: '#1C2A1E',
-  textSecondary: '#4F5B4C',
-  textTertiary: '#606B59',
+  text: '#1A1A1A',
+  textSecondary: '#6B6B6B',
+  textTertiary: '#737373',
   textOnPrimary: '#FFFFFF',
   textOnDark: '#FFFFFF',
   textOnDarkMuted: 'rgba(255,255,255,0.78)',
   // Borders
-  border: 'rgba(31,54,33,0.10)',
-  borderLight: '#EFE8DA',
+  border: 'rgba(0,0,0,0.06)',
+  borderLight: '#F0F2F5',
   // Status
-  success: '#2E7D4F',
+  success: '#059669',
   error: '#DC3545',
-  warning: '#B45309',
+  warning: '#D97706',
   info: '#0284C7',
   // Shadows
-  shadowColor: 'rgba(31,54,33,0.10)',
+  shadowColor: 'rgba(20,61,43,0.10)',
   // Tab bar
   tabBarBg: '#FFFFFF',
-  tabBarBorder: '#E6DFCF',
-  tabBarActive: '#1F3621',
-  tabBarInactive: '#606B59',
-  tabBarPill: 'rgba(31,54,33,0.08)',
+  tabBarBorder: '#E5E7EB',
+  tabBarActive: '#143D2B',
+  tabBarInactive: '#737373',
+  tabBarPill: 'rgba(20,61,43,0.08)',
   // Quran
-  arabicText: '#1F3621',
-  ayahHighlight: 'rgba(184,120,72,0.10)',
+  arabicText: '#143D2B',
+  ayahHighlight: 'rgba(212,175,55,0.08)',
   verseCard: '#FFFFFF',
   // Emotion colors
   emotionPeaceful: '#588B76',
@@ -71,45 +75,47 @@ export const lightTheme = {
   emotionSad: '#5B8FA8',
   emotionHopeful: '#D4A43E',
   emotionLost: '#8B6AAE',
-  // Quick action gradients (forest → mid green)
-  actionGradient1: ['#1F3621', '#3F6B43'] as const,
-  actionGradient2: ['#1F3621', '#3F6B43'] as const,
-  actionGradient3: ['#1F3621', '#3F6B43'] as const,
-  actionGradient4: ['#1F3621', '#3F6B43'] as const,
+  // Quick action gradients (dark green → medium green)
+  actionGradient1: ['#143D2B', '#2D6A4F'] as const,
+  actionGradient2: ['#143D2B', '#2D6A4F'] as const,
+  actionGradient3: ['#143D2B', '#2D6A4F'] as const,
+  actionGradient4: ['#143D2B', '#2D6A4F'] as const,
   // Gradients
-  headerGradient: ['#1F3621', '#26422A', '#335A38'] as const,
-  cardGradient: ['#FFFFFF', '#FBF8F2'] as const,
-  accentGradient: ['#1F3621', '#3F6B43'] as const,
+  headerGradient: ['#143D2B', '#1B4332', '#2D6A4F'] as const,
+  cardGradient: ['#FFFFFF', '#FAFBFC'] as const,
+  accentGradient: ['#143D2B', '#2D6A4F'] as const,
 };
 
 export const darkTheme = {
   mode: 'dark' as const,
-  // Core - light tonal sage on forest-tinted green-black
-  primary: '#8DB58A',
-  primaryLight: '#A6C9A3',
-  primaryMuted: '#80AA7D',
-  secondary: '#80AA7D',
-  accent: '#8DB58A',
-  // Warm accents: terracotta ink on theme surfaces, cream on forest heroes
-  accentWarm: '#D9955F',
+  // Core - mint on black. The page is true black; the brand lives in the emerald hero, the mint
+  // accent and one soft gold (the green-tinted greys of the first drafts read muddy and odd).
+  primary: '#6DBF98',
+  primaryLight: '#8AD2B0',
+  primaryMuted: '#5FB38C',
+  secondary: '#5FB38C',
+  accent: '#6DBF98',
+  // Warm accent: one soft gold for emphasis; cream on the emerald hero
+  accentWarm: '#E2C37A',
   onHeroWarm: '#EFD7B3',
-  // Surfaces - forest-tinted green-black (no blue, no neutral grey)
-  background: '#0C140E',
-  backgroundAlt: '#101A13',
-  surface: '#131E16',
-  surfaceElevated: '#1E2D22',
-  surfaceMuted: '#28392C',
-  surfaceWarm: '#1E2D22',
+  // Surfaces - black page, neutral charcoal cards stepped by lightness (no blue, no tint).
+  // The tab screens paint `surface`, the rest paint `background`: both are the black.
+  background: '#000000',
+  backgroundAlt: '#0A0A0A',
+  surface: '#000000',
+  surfaceElevated: '#1C1F1D',
+  surfaceMuted: '#272B28',
+  surfaceWarm: '#1C1F1D',
   // Text
-  text: '#F2E8D5',
-  textSecondary: '#C4BBA5',
-  textTertiary: '#9AA392',
-  textOnPrimary: '#0C140E',
-  textOnDark: '#F2E8D5',
-  textOnDarkMuted: 'rgba(242,232,213,0.72)',
+  text: '#F5F5F2',
+  textSecondary: '#B5BBB7',
+  textTertiary: '#8C938F',
+  textOnPrimary: '#08130E',
+  textOnDark: '#F5F5F2',
+  textOnDarkMuted: 'rgba(245,245,242,0.78)',
   // Borders
-  border: 'rgba(239,215,179,0.12)',
-  borderLight: '#28392C',
+  border: 'rgba(255,255,255,0.10)',
+  borderLight: '#272B28',
   // Status
   success: '#6BCB8B',
   error: '#F87171',
@@ -118,15 +124,15 @@ export const darkTheme = {
   // Shadows
   shadowColor: 'rgba(0,0,0,0.5)',
   // Tab bar
-  tabBarBg: '#1C2B20',
-  tabBarBorder: '#2A3B2E',
+  tabBarBg: '#141715',
+  tabBarBorder: '#262A27',
   tabBarActive: '#EFD7B3',
-  tabBarInactive: '#9AA392',
+  tabBarInactive: '#8C938F',
   tabBarPill: 'rgba(239,215,179,0.12)',
   // Quran
-  arabicText: '#F2E8D5',
-  ayahHighlight: 'rgba(239,215,179,0.10)',
-  verseCard: '#1E2D22',
+  arabicText: '#F5F5F2',
+  ayahHighlight: 'rgba(226,195,122,0.10)',
+  verseCard: '#1C1F1D',
   // Emotion colors (slightly brighter for dark mode)
   emotionPeaceful: '#6EAE8E',
   emotionGrateful: '#D19470',
@@ -134,15 +140,17 @@ export const darkTheme = {
   emotionSad: '#7BA8C0',
   emotionHopeful: '#E4B856',
   emotionLost: '#A888C6',
-  // Quick action gradients (forest in both modes)
-  actionGradient1: ['#1F3621', '#3F6B43'] as const,
-  actionGradient2: ['#1F3621', '#3F6B43'] as const,
-  actionGradient3: ['#1F3621', '#3F6B43'] as const,
-  actionGradient4: ['#1F3621', '#3F6B43'] as const,
-  // Gradients (forest-tinted)
-  headerGradient: ['#1F3621', '#26422A', '#2E4F33'] as const,
-  cardGradient: ['#1E2D22', '#1A281E'] as const,
-  accentGradient: ['#1F3621', '#3F6B43'] as const,
+  // Quick action gradients: the brand green, one step brighter than light mode so a button or
+  // tile reads against a charcoal card and still carries a light label (>= 4.5:1)
+  actionGradient1: ['#1B6B4B', '#237A56'] as const,
+  actionGradient2: ['#1B6B4B', '#237A56'] as const,
+  actionGradient3: ['#1B6B4B', '#237A56'] as const,
+  actionGradient4: ['#1B6B4B', '#237A56'] as const,
+  // Gradients: the header is a deep emerald-black, so it belongs to the black page (a bright green
+  // slab on black looked odd); the brighter green is kept for buttons and tiles
+  headerGradient: ['#0D2017', '#112B1E', '#163826'] as const,
+  cardGradient: ['#1C1F1D', '#171A18'] as const,
+  accentGradient: ['#1B6B4B', '#237A56'] as const,
 };
 
 export type AppTheme = typeof lightTheme | typeof darkTheme;

@@ -25,15 +25,28 @@ describe('BRAND constants', () => {
     });
   });
 
-  it('the light theme primary is the logo green, and the heroes start from it in both modes', () => {
-    expect(lightTheme.primary).toBe(BRAND.forest);
-    expect(lightTheme.tabBarActive).toBe(BRAND.forest);
-    expect(lightTheme.headerGradient[0]).toBe(BRAND.forest);
-    expect(darkTheme.headerGradient[0]).toBe(BRAND.forest);
+  it('light mode is the live app look from the owner\'s store screenshots (forest hero, cream page)', () => {
+    // Sampled from the Play Store screenshots on 2026-12-27: the active "Post" button is #143D2B,
+    // the hero runs #143D2B -> #2D6A4F, the page is #FDFCF8 (surface #FEFCF9), wells are #F5F1EB.
+    expect(lightTheme.primary).toBe('#143D2B');
+    expect(lightTheme.tabBarActive).toBe('#143D2B');
+    expect(lightTheme.headerGradient[0]).toBe('#143D2B');
+    expect(lightTheme.headerGradient[2]).toBe('#2D6A4F');
+    expect(lightTheme.surface).toBe('#FEFCF9');
+    expect(lightTheme.background).toBe(lightTheme.surface);
+    expect(lightTheme.surfaceMuted).toBe('#F5F1EB');
+    expect(lightTheme.surfaceElevated).toBe('#FFFFFF');
   });
 
-  it('cream is the warm highlight on forest, in both themes', () => {
-    expect(lightTheme.onHeroWarm).toBe(BRAND.cream);
+  it('dark mode has its own deep header: darker than the light hero, still green', () => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(darkTheme.headerGradient[0].slice(i, i + 2), 16));
+    expect(g).toBeGreaterThan(r);
+    expect(g).toBeGreaterThan(b);
+    expect(g).toBeLessThan(0x30); // a deep tone, not the light-mode #143D2B / #2D6A4F green
+  });
+
+  it('dark mode uses the logo cream as its warm highlight on forest (light mode keeps its gold)', () => {
+    expect(lightTheme.onHeroWarm).toBe('#D4AF37');
     expect(darkTheme.onHeroWarm).toBe(BRAND.cream);
     expect(darkTheme.tabBarActive).toBe(BRAND.cream);
   });

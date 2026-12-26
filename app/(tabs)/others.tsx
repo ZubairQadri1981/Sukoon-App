@@ -21,7 +21,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useTheme } from '@/contexts/ThemeContext';
-import Hero from '@/components/Hero';
+import TabHero from '@/components/TabHero';
 import DirChevron from '@/components/DirChevron';
 import { BRAND, RADIUS } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
@@ -122,19 +122,12 @@ export default function OthersScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
-
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="grid-outline" size={20} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>More Tools</Text>
-            <Text style={styles.headerSub}>Enhance your spiritual journey</Text>
-          </Animated.View>
-        </Hero>
+        <TabHero
+          title="More Tools"
+          subtitle="Enhance your spiritual journey"
+          icon="grid-outline"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
+        />
 
         {/* ═══════════════ TOOLS LIST ═══════════════ */}
         <View style={styles.body}>
@@ -219,29 +212,6 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 28,
-  },
-  headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
-  headerIconRow: {
-    marginBottom: 16,
-  },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-  },
 
   /* ─── Body ─── */
   body: {

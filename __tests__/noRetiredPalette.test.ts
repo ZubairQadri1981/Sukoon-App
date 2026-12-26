@@ -1,12 +1,13 @@
 /**
- * Design guard 3/3 — the old palette stays retired (docs/design/brand-theme-pass.md §7).
+ * Design guard 3/3 — no hard-coded theme colours in screens (docs/design/brand-theme-pass.md §7).
  *
- * The logo changed to forest / cream / terracotta / sage. This scans app/,
- * components/ and lib/ so nothing creeps back in:
+ * The greens and golds below are the values of the light theme (the owner's live look) and its old
+ * ancestors. They live in constants/theme.ts only; a screen takes them from the theme so light and
+ * dark stay in step. This scans app/, components/ and lib/ so nothing creeps back in:
  *   - no theme.gold / goldLight / goldGradient / textOnGold, no COLORS.* scales
  *     (they are deleted from constants/theme.ts, so `tsc` catches the typed uses;
  *     this also catches `any`-typed ones such as `(t: any) => t.gold`),
- *   - none of the old green or gold hex values (or their rgba() forms),
+ *   - none of these green or gold hex values (or their rgba() forms),
  * except the explicit allow-list below. Every allow-list entry carries a reason
  * and must still be needed (a stale entry fails the test).
  */

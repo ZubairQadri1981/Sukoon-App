@@ -13,36 +13,40 @@ All new UI (including the Listen/audiobooks feature) must consume these tokens v
 
 ## Color
 
-The palette is the logo's: forest green, cream, terracotta and sage (`BRAND` in `constants/theme.ts`).
-Light is warm paper with forest ink; dark is a forest-tinted green-black (no blue, no neutral grey).
-Full token table, measured contrast and the rules behind it: `docs/design/brand-theme-pass.md`.
+**Light mode is the live app's look and must stay exactly that**: a green hero (`#143D2B → #1B4332 → #2D6A4F`),
+a cream page (`#FEFCF9`), white cards and `#F5F1EB` wells, with the gold accent. It was sampled from the Play
+Store screenshots (2026-12-27) and `__tests__/brandTokens.test.ts` pins the values. **Dark mode** is a true-black
+page with charcoal cards, mint and one soft gold, under a deep emerald-black header. `BRAND` (forest, cream,
+terracotta, sage) is the logo's own palette: the splash, the notification colour and the dark warm accents use it.
+Contrast is guarded by `__tests__/themeContrast.test.ts`. History and measurements: `docs/design/brand-theme-pass.md`.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `primary` | `#1F3621` forest (`BRAND.forest`) | `#8DB58A` tonal sage | Brand, active states, CTAs; in dark it works as text, icon and fill |
-| `primaryLight` / `primaryMuted` | `#335A38` / `#46704A` | `#A6C9A3` / `#80AA7D` | Gradients, secondary emphasis; `primaryMuted` for icons and tinted fills (≥ 3:1 on every surface) |
-| `secondary` / `accent` | `#335A38` / `#3F6B43` | `#80AA7D` / `#8DB58A` | Highlights |
-| `accentWarm` | `#94562B` terracotta ink | `#D9955F` | Warm text and icons on theme surfaces (cards, chips, pages): badges, streaks, bookmarks, ornaments |
-| `onHeroWarm` | `#EFD7B3` cream | `#EFD7B3` | Warm text and ornaments on forest gradients (hero headers, action tiles). Never on a light surface (about 1.4:1) |
-| `background` | `#F6F2EA` | `#0C140E` | Screen background |
-| `surface` / `surfaceElevated` | `#FBF8F2` / `#FFFFFF` | `#131E16` / `#1E2D22` | Pages / cards |
-| `surfaceMuted` | `#EFE8DA` | `#28392C` | Chips, wells |
-| `text` / `textSecondary` / `textTertiary` | `#1C2A1E` / `#4F5B4C` / `#606B59` | `#F2E8D5` / `#C4BBA5` / `#9AA392` | Copy hierarchy (all ≥ 4.5:1 on the four surfaces) |
-| `textOnPrimary` | `#FFFFFF` | `#0C140E` | Foreground on any `primary`-family fill (rule R2) |
-| `textOnDark` / `textOnDarkMuted` | `#FFFFFF` / 78 % white | `#F2E8D5` / 72 % cream | Foreground on the forest hero |
-| `border` | `rgba(31,54,33,0.10)` | `rgba(239,215,179,0.12)` | Hairlines |
-| `success/error/warning/info` | `#2E7D4F` / `#DC3545` / `#B45309` / `#0284C7` | `#6BCB8B` / `#F87171` / `#FBBF24` / `#38BDF8` | Status |
+| `primary` | `#143D2B` forest | `#6DBF98` mint | Brand, active states, CTAs; in dark it works as text, icon and fill |
+| `primaryLight` / `primaryMuted` | `#2D6A4F` / `#2F7A55` | `#8AD2B0` / `#5FB38C` | Gradients, secondary emphasis; `primaryMuted` carries chip labels (>= 4.5:1 on every surface) |
+| `secondary` / `accent` | `#2D6A4F` / `#3A7D5C` | `#5FB38C` / `#6DBF98` | Highlights |
+| `accentWarm` | `#D4AF37` gold | `#E2C37A` soft gold | Warm icons and marks on theme surfaces: streaks, bookmarks, ornaments. In light it is an accent, not a text colour (about 2:1 on white) |
+| `onHeroWarm` | `#D4AF37` gold | `#EFD7B3` cream | Warm marks and ornaments on the header and on action tiles |
+| `background` / `surface` | `#FEFCF9` / `#FEFCF9` | `#000000` / `#000000` | Pages (the tab screens paint `surface`, the rest `background`: one colour) |
+| `surfaceElevated` | `#FFFFFF` | `#1C1F1D` | Cards (1.26:1 on the black page, plus a hairline border) |
+| `surfaceMuted` | `#F5F1EB` | `#272B28` | Chips, wells |
+| `text` / `textSecondary` / `textTertiary` | `#1A1A1A` / `#6B6B6B` / `#737373` | `#F5F5F2` / `#B5BBB7` / `#8C938F` | Copy hierarchy (>= 4.5:1; light tertiary 4.2:1 on the chip well) |
+| `textOnPrimary` | `#FFFFFF` | `#08130E` | Foreground on any `primary`-family fill (rule R2) |
+| `textOnDark` / `textOnDarkMuted` | `#FFFFFF` / 78 % white | `#F5F5F2` / 78 % | Foreground on the header |
+| `border` | `rgba(0,0,0,0.06)` | `rgba(255,255,255,0.10)` | Hairlines |
+| `success/error/warning/info` | `#059669` / `#DC3545` / `#D97706` / `#0284C7` | `#6BCB8B` / `#F87171` / `#FBBF24` / `#38BDF8` | Status |
 | `tabBarBg` / `tabBarBorder` / `tabBarActive` / `tabBarInactive` / `tabBarPill` | see theme.ts | see theme.ts | Tab bar (tokens only, no per-mode literals) |
 
 Rules that matter day to day:
 
 - Colour tokens that get an alpha suffix in code (`${theme.primary}14`, `theme.primaryMuted + '18'`) stay 6-digit `#RRGGBB` (guard test).
-- Foreground on a `primary` / `primaryLight` / `primaryMuted` / `accent` / `secondary` fill, including `[primaryLight, primary]` gradients, is `theme.textOnPrimary`, never hard-coded white: in dark those fills are light sage.
-- Foreground on the forest hero or an `actionGradient` tile (forest in both modes) stays white / `textOnDark`.
-- Warm marks: `onHeroWarm` on forest, `accentWarm` on surfaces. There is no gold.
+- Foreground on a `primary` / `primaryLight` / `primaryMuted` / `accent` / `secondary` fill, including `[primaryLight, primary]` gradients, is `theme.textOnPrimary`, never hard-coded white: in dark those fills are light mint.
+- Foreground on the header or an `actionGradient` tile (green in both modes) stays `textOnDark`.
+- Warm marks: `onHeroWarm` on the header, `accentWarm` on surfaces.
+- Never hard-code the old greens or golds in a screen; use the tokens (`__tests__/noRetiredPalette.test.ts`).
 - Emotion, per-prayer, mushaf/page, reciter and share-card colours are semantic or designed artwork and stay as they are.
 
-Signature gradients (rendered with `expo-linear-gradient`): `headerGradient` (forest `#1F3621 → #26422A → #335A38` light, `→ #2E4F33` dark: forest in both modes), `actionGradient1..4` and `accentGradient` (`#1F3621 → #3F6B43`, forest in both modes, for action tiles and CTA buttons), `cardGradient` (white → paper in light, `#1E2D22 → #1A281E` in dark). Dark mode is deliberately **forest-tinted**: warm green-black surfaces derived from the logo green, with a luminance ladder (page → surface → card → chip) wide enough that cards read as cards.
+Signature gradients (rendered with `expo-linear-gradient`): `headerGradient` (light `#143D2B → #1B4332 → #2D6A4F`; dark `#0D2017 → #112B1E → #163826`, a deep emerald-black that belongs to the black page), `actionGradient1..4` and `accentGradient` (light `#143D2B → #2D6A4F`; dark `#1B6B4B → #237A56`, one step brighter so a button or tile reads on a charcoal card), `cardGradient` (white to near-white in light, `#1C1F1D → #171A18` in dark).
 
 ## Typography (`TYPOGRAPHY`)
 
@@ -62,7 +66,7 @@ Signature gradients (rendered with `expo-linear-gradient`): `headerGradient` (fo
 
 - **Bottom tab bar:** absolute, 60pt + safe-area, `theme.tabBarBg`, hairline top border in `theme.tabBarBorder`, iOS shadow in `theme.shadowColor`, active icon gets a soft pill background (`theme.tabBarPill`). All colours come from tokens. Icons are Ionicons, filled when focused / `-outline` otherwise, size 22, label 10pt/600.
 - **Cards:** `surfaceElevated` background, `RADIUS.lg+`, hairline border, `SHADOWS.md`.
-- **Headers:** LinearGradient `headerGradient` hero headers with white text and `onHeroWarm` ornaments (see Home / tools screens).
+- **Headers:** one `Hero` (`components/Hero.tsx`): `headerGradient`, 24 pt bottom corners, one 36 pt button tile (`HeroIconButton` / `HeroBackButton`), one ornament. The five tabs share the Home header: Library, Saved, More and Settings use `TabHero` (`components/TabHero.tsx`): 22 pt sides, `insets.top + 16` above, a 36 pt tile row, the 28 / 700 title and the 14.5 subtitle, no decorative circles (guard: `__tests__/tabHeader.test.ts`).
 - **Chips:** pill (`RADIUS.full`), label typography, primary-tinted background when selected.
 - **Player (Quran):** floating neumorphic card docked at the bottom (`components/quran/AudioPlayer.tsx`) — waveform, big circular play button, prev/next.
 - **Entry animation:** staggered fade+slide (see `useStaggeredEntry` in `app/(tabs)/others.tsx`).
