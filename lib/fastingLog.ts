@@ -1,0 +1,238 @@
+/**
+ * fastingLog — the private fasting & qada record. ON THIS DEVICE ONLY.
+ *
+ * Privacy is the design, not a setting:
+ *  • stored under `sukoon_private_fasting_v1`, a key no backup or sync path reads (cloud backup
+ *    sweeps `sukoon_salah_*`; this is deliberately outside it), never a SYNC_DOMAINS entry;
+ *  • this module imports no Firestore, sync or analytics code (guarded by
+ *    __tests__/fastingPrivacy.test.ts);
+ *  • "Reset all data" in Settings still clears it (it removes every `sukoon_*` key).
+ *
+ * Model: Ramadan days count as FASTED unless the user marks an exception, so the log only holds
+ * exceptions and extras, one status per civil day (device-local `YYYY-MM-DD`, the same keys as the
+ * Salah Tracker):
+ *   missed    a Ramadan day not fasted, with a reason (travel, health, menstruation, pregnancy, other)
+ *   makeup    a qada fast made up
+ *   voluntary a voluntary fast (Shawwal six, Mondays and Thursdays, Ashura, any other)
+ * Qada still owed = missed − made up (never below zero).
+ *
+ * Hijri dates follow the user's sighting adjustment (lib/hijriOffset), so "Ramadan" here is the
+ * Ramadan they actually kept.
+ */
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { gregorianToHijriAdjusted, shiftDays } from './hijri';
+
+export type FastReason = 'travel' | 'health' | 'menstruation' | 'pregnancy' | 'other';
+export const FAST_REASONS: readonly FastReason[] = ['travel', 'health', 'menstruation', 'pregnancy', 'other'];
+
+export type DayStatus =
+  | { kind: 'missed'; reason: FastReason }
+  | { kind: 'makeup' }
+  | { kind: 'voluntary' };
+
+export interface FastingLog {
+  v: 1;
+  days: Record<string, DayStatus>;
+  /** One local reminder on 2 Shawwal (after Eid) for the six fasts. */
+  shawwalReminder: boolean;
+}
+
+export const FASTING_LOG_KEY = 'sukoon_private_fasting_v1';
+
+export const emptyLog = (): FastingLog => ({ v: 1, days: {}, shawwalReminder: false });
+
+const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function validStatus(x: any): DayStatus | null {
+  if (!x || typeof x !== 'object') return null;
+  if (x.kind === 'missed') return FAST_REASONS.includes(x.reason) ? { kind: 'missed', reason: x.reason } : { kind: 'missed', reason: 'other' };
+  if (x.kind === 'makeup') return { kind: 'makeup' };
+  if (x.kind === 'voluntary') return { kind: 'voluntary' };
+  return null;
+}
+
+/** Stored string → log. Missing, corrupt or unknown shapes give an empty log; bad entries are dropped. */
+export function parseFastingLog(raw: string | null | undefined): FastingLog {
+  if (!raw) return emptyLog();
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return emptyLog();
+    const days: Record<string, DayStatus> = {};
+    if (o.days && typeof o.days === 'object') {
+      for (const [k, v] of Object.entries(o.days)) {
+        const st = KEY_RE.test(k) ? validStatus(v) : null;
+        if (st) days[k] = st;
+      }
+    }
+    return { v: 1, days, shawwalReminder: o.shawwalReminder === true };
+  } catch {
+    return emptyLog();
+  }
+}
+
+/** `YYYY-MM-DD` of a device-local date (the Salah Tracker's keys). */
+export function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Local noon of a key: a safe instant for calendar maths (no DST edge). */
+export function dateOfKey(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+}
+
+export function getDay(log: FastingLog, key: string): DayStatus | null {
+  return log.days[key] ?? null;
+}
+
+/** Set a day's status; `null` returns it to the default (fasted in Ramadan, nothing otherwise). Pure. */
+export function setDay(log: FastingLog, key: string, status: DayStatus | null): FastingLog {
+  const days = { ...log.days };
+  if (status) days[key] = status;
+  else delete days[key];
+  return { ...log, days };
+}
+
+/** Record a make-up (qada) fast on `key`. Pure. */
+export function logMakeUp(log: FastingLog, key: string): FastingLog {
+  return setDay(log, key, { kind: 'makeup' });
+}
+
+export function missedCount(log: FastingLog): number {
+  return Object.values(log.days).filter((s) => s.kind === 'missed').length;
+}
+
+export function madeUpCount(log: FastingLog): number {
+  return Object.values(log.days).filter((s) => s.kind === 'makeup').length;
+}
+
+/** Make-up fasts still owed: missed Ramadan days minus those made up, never below zero. */
+export function qadaOutstanding(log: FastingLog): number {
+  return Math.max(0, missedCount(log) - madeUpCount(log));
+}
+
+/** The days marked as missed for menstruation: excused, and they pause the Salah streak. */
+export function menstruationKeys(log: FastingLog): Set<string> {
+  const out = new Set<string>();
+  for (const [k, s] of Object.entries(log.days)) if (s.kind === 'missed' && s.reason === 'menstruation') out.add(k);
+  return out;
+}
+
+// ── Hijri calendar helpers (with the sighting offset) ──────────────────────────
+
+export interface RamadanDay {
+  key: string;
+  date: Date;
+  /** 1–30 */
+  hijriDay: number;
+}
+
+/** Rough Gregorian instant for the start of Hijri month `month` of `year` (within ~2 days). */
+function approxHijriStart(year: number, month: number): number {
+  // 1 Muharram 1 AH ≈ 16 July 622 (Julian 19 July); mean month 29.530589 days.
+  const months = (year - 1) * 12 + (month - 1);
+  return Date.UTC(622, 6, 16) + months * 29.530589 * 86_400_000;
+}
+
+/** The civil days of Hijri month `month` of `year`, as kept with the user's offset. */
+export function hijriMonthDays(year: number, month: number, offset = 0): RamadanDay[] {
+  const approx = new Date(approxHijriStart(year, month));
+  const from = new Date(approx.getUTCFullYear(), approx.getUTCMonth(), approx.getUTCDate() - 20, 12);
+  const out: RamadanDay[] = [];
+  for (let i = 0; i < 70; i++) {
+    const d = shiftDays(from, i);
+    const h = gregorianToHijriAdjusted(d, offset);
+    if (h.year === year && h.month === month) out.push({ key: dayKey(d), date: d, hijriDay: h.day });
+    else if (out.length) break;
+  }
+  return out;
+}
+
+export function ramadanDays(hijriYear: number, offset = 0): RamadanDay[] {
+  return hijriMonthDays(hijriYear, 9, offset);
+}
+
+/** The first civil day on or after `from` whose (adjusted) Hijri date is `day` `month`; null if none within `maxDays`. */
+export function nextHijriDate(from: Date, month: number, day: number, offset = 0, maxDays = 400): Date | null {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
+  for (let i = 0; i <= maxDays; i++) {
+    const d = shiftDays(start, i);
+    const h = gregorianToHijriAdjusted(d, offset);
+    if (h.month === month && h.day === day) return d;
+  }
+  return null;
+}
+
+/** The next Monday or Thursday on or after `from`. */
+export function nextMonThu(from: Date): Date {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
+  for (let i = 0; i < 7; i++) {
+    const d = shiftDays(start, i);
+    if (d.getDay() === 1 || d.getDay() === 4) return d;
+  }
+  return start;
+}
+
+export type VoluntaryKind = 'shawwal' | 'ashura' | 'monthu';
+
+/** The days no one fasts: Eid al-Fitr (1 Shawwal), Eid al-Adha and the days of Tashreeq (10–13 Dhul Hijjah). */
+export function isNoFastDay(date: Date, offset = 0): boolean {
+  const h = gregorianToHijriAdjusted(date, offset);
+  return (h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13);
+}
+
+/** Whether `date` falls in Ramadan (as kept with the offset). */
+export function isRamadanDay(date: Date, offset = 0): boolean {
+  return gregorianToHijriAdjusted(date, offset).month === 9;
+}
+
+/**
+ * Why `date` is a recommended voluntary fast, if it is. Never on a no-fast day (the Eids, Tashreeq),
+ * and never in Ramadan, whose fasts are not voluntary.
+ */
+export function voluntaryKindOf(date: Date, offset = 0): VoluntaryKind | null {
+  if (isNoFastDay(date, offset)) return null;
+  const h = gregorianToHijriAdjusted(date, offset);
+  if (h.month === 9) return null;
+  if (h.month === 10 && h.day >= 2) return 'shawwal';
+  if (h.month === 1 && (h.day === 9 || h.day === 10)) return 'ashura';
+  if (date.getDay() === 1 || date.getDay() === 4) return 'monthu';
+  return null;
+}
+
+/** Voluntary fasts logged in Shawwal of `hijriYear` (the six), capped display is the caller's choice. */
+export function shawwalCount(log: FastingLog, hijriYear: number, offset = 0): number {
+  let n = 0;
+  for (const [k, s] of Object.entries(log.days)) {
+    if (s.kind !== 'voluntary') continue;
+    const h = gregorianToHijriAdjusted(dateOfKey(k), offset);
+    if (h.year === hijriYear && h.month === 10) n++;
+  }
+  return n;
+}
+
+/** Voluntary fasts logged in Hijri year `hijriYear`. */
+export function voluntaryCount(log: FastingLog, hijriYear: number, offset = 0): number {
+  let n = 0;
+  for (const [k, s] of Object.entries(log.days)) {
+    if (s.kind === 'voluntary' && gregorianToHijriAdjusted(dateOfKey(k), offset).year === hijriYear) n++;
+  }
+  return n;
+}
+
+// ── Storage (this device only) ───────────────────────────────────────────────
+
+export const FastingStore = {
+  async load(): Promise<FastingLog> {
+    try {
+      return parseFastingLog(await AsyncStorage.getItem(FASTING_LOG_KEY));
+    } catch {
+      return emptyLog();
+    }
+  },
+
+  async save(log: FastingLog): Promise<void> {
+    await AsyncStorage.setItem(FASTING_LOG_KEY, JSON.stringify(log));
+  },
+};
