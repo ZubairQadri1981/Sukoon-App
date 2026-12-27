@@ -80,6 +80,37 @@
       "expo-speech-recognition",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "NextPrayer",
+              "label": "Next prayer",
+              "description": "The next prayer and its time",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "widgetCategory": "home_screen",
+              "updatePeriodMillis": 10800000
+            },
+            {
+              "name": "PrayerTimes",
+              "label": "Prayer times",
+              "description": "The next prayer and today's five times",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "widgetCategory": "home_screen",
+              "updatePeriodMillis": 10800000
+            }
+          ]
+        }
+      ],
       "./plugins/withAndroidManifestFix"
     ],
     "notification": {
@@ -97,7 +128,7 @@
         "projectId": "3522a237-8e07-4703-8436-afefee2be7c1"
       }
     },
-    "runtimeVersion": "1.1.0",
+    "runtimeVersion": "1.2.0",
     "updates": {
       "url": "https://u.expo.dev/3522a237-8e07-4703-8436-afefee2be7c1"
     }
