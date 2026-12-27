@@ -3,8 +3,14 @@
  *
  *   header   back · title · recalibrate
  *   status   "Turn right 42°"  →  "You're facing the Qibla"
- *   dial     one compass: tick ring, warm Kaaba marker, fixed pointer, live heading
+ *   dial     one compass: tick ring, warm Kaaba marker, fixed pointer, live heading,
+ *            an outer accuracy ring, and a soft pulse + one haptic inside ±3°
+ *   accuracy "Compass accuracy: high" (tap for the figure-8 guide)
  *   hint     one line of advice
+ *
+ * Calibration: the figure-8 guide opens by itself the first time accuracy drops to low on a
+ * visit, and on "Recalibrate"; it closes by itself once accuracy is high again
+ * (lib/compassAccuracy judges the raw magnetometer; the OS heading reports its own).
  *
  * Sensors: raw magnetometer first (smooth, phone held flat), the OS heading as a
  * fallback, and a static "from North" view when neither exists. Location: starts
@@ -21,6 +27,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Animated, Easing, ActivityIndicator, Linking, Dimensions, AppState, ScrollView,
+  Platform, TouchableOpacity,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';
@@ -40,6 +47,7 @@ import {
   distanceToKaabaKm,
   getCompassDirection,
   isFacingQibla,
+  isPreciselyFacing,
   magnetometerToHeading,
   normalizeAngleDiff,
   turnGuidance,
@@ -47,6 +55,9 @@ import {
 import Hero, { HeroIconButton } from '@/components/Hero';
 import ToolStateCard from '@/components/ToolStateCard';
 import CompassDial from '@/components/qibla/CompassDial';
+import CalibrationGuide from '@/components/qibla/CalibrationGuide';
+import { accuracyFromHeading, CompassAccuracy, createAccuracyMonitor } from '@/lib/compassAccuracy';
+import { MIN_TOUCH } from '@/constants/theme';
 
 const DIAL_SIZE = Math.min(Dimensions.get('window').width - 56, 320);
 const SENSOR_INTERVAL_MS = 33; // ~30 Hz
@@ -55,7 +66,10 @@ const ANIM_MS = 120;
 const STATE_THROTTLE_MS = 100; // how often React re-renders with the new heading
 const DATA_WAIT_MS = 3000; // how long a sensor gets to produce its first reading
 const MOVED_KM = 1; // a fresh fix this far away replaces the remembered location
-const CALIBRATE_HINT_MS = 1800;
+/** The guide stays up at least this long before closing on its own (so it is seen, and the 8 is drawn). */
+const CALIB_MIN_OPEN_MS = 2500;
+/** How long the "Compass calibrated" check shows before the guide closes. */
+const CALIB_DONE_MS = 1200;
 
 type ErrorKind = 'permission_denied' | 'gps_unavailable' | 'unknown';
 type CompassMode = 'starting' | 'magnetometer' | 'heading' | 'none';
@@ -90,7 +104,11 @@ export default function QiblahScreen() {
   const [mode, setMode] = useState<CompassMode>('starting');
   const [heading, setHeading] = useState(0);
   const [aligned, setAligned] = useState(false);
-  const [calibrating, setCalibrating] = useState(false);
+  const [precise, setPrecise] = useState(false);
+  const [celebrate, setCelebrate] = useState(0);
+  const [accuracy, setAccuracy] = useState<CompassAccuracy | null>(null);
+  const [calibOpen, setCalibOpen] = useState(false);
+  const [calibDone, setCalibDone] = useState(false);
 
   // Refs: sensor-rate values that must not trigger a render per sample.
   const dialAnim = useRef(new Animated.Value(0)).current;
@@ -106,6 +124,11 @@ export default function QiblahScreen() {
   const focused = useRef(false);
   const havePlace = useRef(false);
   const declination = useRef(0); // magnetic → true north (degrees)
+  const accMonitor = useRef(createAccuracyMonitor());
+  const accuracyRef = useRef<CompassAccuracy | null>(null);
+  const calibAutoShown = useRef(false); // the guide opens by itself at most once a visit
+  const calibOpenedAt = useRef(0);
+  const celebrated = useRef(false); // one pulse + haptic per alignment
 
   const bearing = useMemo(() => (place ? calculateQiblahBearing(place.lat, place.lng) : 0), [place]);
   const km = useMemo(() => (place ? distanceToKaabaKm(place.lat, place.lng) : 0), [place]);
@@ -153,6 +176,13 @@ export default function QiblahScreen() {
     [animateDial],
   );
 
+  // ── Accuracy: only re-render when the level actually changes ──
+  const reportAccuracy = useCallback((level: CompassAccuracy | null) => {
+    if (level === accuracyRef.current || !mounted.current) return;
+    accuracyRef.current = level;
+    setAccuracy(level);
+  }, []);
+
   // ── Compass ──
   const stopCompass = useCallback(() => {
     session.current += 1;
@@ -172,15 +202,18 @@ export default function QiblahScreen() {
     const alive = () => mounted.current && session.current === my;
     setMode('starting');
     smoother.current.reset();
+    accMonitor.current.reset();
+    reportAccuracy(null);
 
     // 1) Raw magnetometer — smooth and fast (assumes the phone is held flat).
     try {
       let got = false;
       Magnetometer.setUpdateInterval(SENSOR_INTERVAL_MS);
-      const sub = Magnetometer.addListener(({ x, y }) => {
+      const sub = Magnetometer.addListener(({ x, y, z }) => {
         const h = magnetometerToHeading(x, y);
         if (!isFinite(h)) return;
         got = true;
+        reportAccuracy(accMonitor.current.push(x, y, z, h));
         applyHeading((h + declination.current + 360) % 360);
       });
       magSub.current = sub;
@@ -210,6 +243,7 @@ export default function QiblahScreen() {
         const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading >= 0 ? h.magHeading : -1;
         if (deg < 0) return;
         got = true;
+        reportAccuracy(accMonitor.current.pushLevel(accuracyFromHeading(h.accuracy, Platform.OS)));
         applyHeading(deg);
       });
       if (!alive()) {
@@ -235,7 +269,7 @@ export default function QiblahScreen() {
     }
 
     if (alive()) setMode('none'); // no compass on this device
-  }, [applyHeading, stopCompass]);
+  }, [applyHeading, stopCompass, reportAccuracy]);
 
   // ── Location: instant from the remembered place, then refine with a fresh fix ──
   const initLocation = useCallback(async () => {
@@ -335,20 +369,72 @@ export default function QiblahScreen() {
     setAligned((prev) => (compassActive ? isFacingQibla(prev, bearing, heading) : false));
   }, [heading, bearing, compassActive]);
 
+  // ±3°: one warm pulse and one haptic per alignment (re-armed once the phone leaves "facing").
   useEffect(() => {
-    if (aligned) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setPrecise((prev) => (compassActive ? isPreciselyFacing(prev, bearing, heading) : false));
+  }, [heading, bearing, compassActive]);
+
+  useEffect(() => {
+    if (!aligned) celebrated.current = false;
   }, [aligned]);
+
+  useEffect(() => {
+    if (!precise || celebrated.current) return;
+    celebrated.current = true;
+    setCelebrate((n) => n + 1);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, [precise]);
+
+  // ── Calibration guide ──
+  const openCalibration = useCallback(() => {
+    calibOpenedAt.current = Date.now();
+    setCalibDone(false);
+    setCalibOpen(true);
+  }, []);
+
+  const closeCalibration = useCallback(() => {
+    setCalibOpen(false);
+    setCalibDone(false);
+  }, []);
+
+  // Low accuracy opens the guide by itself, once a visit (never nags after "Done").
+  useEffect(() => {
+    if (accuracy === 'low' && compassActive && !calibOpen && !calibAutoShown.current) {
+      calibAutoShown.current = true;
+      openCalibration();
+    }
+  }, [accuracy, compassActive, calibOpen, openCalibration]);
+
+  // Back to high while the guide is up: show the check, then close.
+  useEffect(() => {
+    if (!calibOpen || calibDone || accuracy !== 'high') return;
+    const wait = Math.max(0, CALIB_MIN_OPEN_MS - (Date.now() - calibOpenedAt.current));
+    const id = setTimeout(() => {
+      if (!mounted.current) return;
+      setCalibDone(true);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }, wait);
+    return () => clearTimeout(id);
+  }, [calibOpen, calibDone, accuracy]);
+
+  useEffect(() => {
+    if (!calibDone) return;
+    const id = setTimeout(() => {
+      if (mounted.current) closeCalibration();
+    }, CALIB_DONE_MS);
+    return () => clearTimeout(id);
+  }, [calibDone, closeCalibration]);
 
   // ── Actions ──
   const handleRecalibrate = useCallback(async () => {
-    if (calibrating) return;
-    setCalibrating(true);
+    if (calibOpen) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     smoother.current.reset();
-    await new Promise((r) => setTimeout(r, CALIBRATE_HINT_MS)); // let the figure-8 hint be read
+    accMonitor.current.reset();
+    reportAccuracy(null);
+    openCalibration();
     if (mounted.current && !magSub.current && !headSub.current) await startCompass();
-    if (mounted.current) setCalibrating(false);
-  }, [calibrating, startCompass]);
+  }, [calibOpen, openCalibration, reportAccuracy, startCompass]);
 
   const handleRetry = useCallback(() => {
     stopCompass();
@@ -370,18 +456,16 @@ export default function QiblahScreen() {
     ? t('qibla.info', { dir: getCompassDirection(bearing), deg: Math.round(bearing), km: formatKm(km) })
     : t('qibla.distance', { km: formatKm(km) });
   const hubValue = compassActive ? heading : bearing;
-  const hint = calibrating
-    ? t('qibla.calibrating')
-    : mode === 'none'
-      ? t('qibla.noCompassHint')
-      : t('qibla.holdFlat');
+  const hint = mode === 'none' ? t('qibla.noCompassHint') : t('qibla.holdFlat');
+  const accuracyColor =
+    accuracy === 'high' ? theme.success : accuracy === 'medium' ? theme.warning : accuracy === 'low' ? theme.error : theme.border;
 
   const headerAction = (
     <HeroIconButton
       icon={compassActive ? 'sync' : 'refresh'}
       label={t(compassActive ? 'qibla.recalibrate' : 'qibla.retry')}
       onPress={compassActive ? handleRecalibrate : handleRetry}
-      disabled={calibrating}
+      disabled={calibOpen}
     />
   );
 
@@ -449,12 +533,31 @@ export default function QiblahScreen() {
               heading: Math.round(hubValue),
               qibla: Math.round(bearing),
             })}
+            accuracy={compassActive ? accuracy : null}
+            celebrate={celebrate}
           />
 
+          {compassActive && accuracy && (
+            <TouchableOpacity
+              onPress={openCalibration}
+              activeOpacity={0.7}
+              style={[s.accuracy, { backgroundColor: theme.surfaceMuted }]}
+              accessibilityRole="button"
+              accessibilityLabel={t(`qibla.accuracy.${accuracy}`)}
+              accessibilityHint={t('qibla.accuracy.hint')}
+            >
+              <View style={[s.accuracyDot, { backgroundColor: accuracyColor }]} />
+              <Text style={[s.accuracyText, { color: theme.textSecondary }]} numberOfLines={2}>
+                {t(`qibla.accuracy.${accuracy}`)}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <View style={s.hintRow}>
-            {calibrating && <ActivityIndicator size="small" color={theme.primary} style={s.hintSpinner} />}
             <Text style={[s.hint, { color: theme.textSecondary }]}>{hint}</Text>
           </View>
+
+          {calibOpen && <CalibrationGuide done={calibDone} onClose={closeCalibration} />}
         </View>
       </ScrollView>
     </View>
@@ -473,7 +576,12 @@ const s = StyleSheet.create({
   statusSub: { marginTop: 6, fontSize: 14, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
 
   dialWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 28, paddingHorizontal: 24 },
-  hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 24, minHeight: 24 },
-  hintSpinner: { marginEnd: 8 },
+  accuracy: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8,
+    marginTop: 26, minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 22, maxWidth: '100%',
+  },
+  accuracyDot: { width: 10, height: 10, borderRadius: 5 },
+  accuracyText: { fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  hintRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, minHeight: 24 },
   hint: { fontSize: 13, lineHeight: 19, textAlign: 'center', flexShrink: 1 },
 });
