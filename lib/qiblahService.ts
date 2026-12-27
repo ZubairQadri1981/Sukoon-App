@@ -112,6 +112,18 @@ export function isFacingQibla(wasAligned: boolean, qiblaBearing: number, heading
   return wasAligned ? off <= ALIGN_EXIT_DEG : off <= ALIGN_ENTER_DEG;
 }
 
+/**
+ * The success cue (a pulse and one haptic) plays inside ±3°, tighter than "facing" (±5°/9°, which
+ * still drives the text and the gold ring). Same hysteresis idea: pass the previous result.
+ */
+export const PRECISE_ENTER_DEG = 3;
+export const PRECISE_EXIT_DEG = 4.5;
+
+export function isPreciselyFacing(wasPrecise: boolean, qiblaBearing: number, heading: number): boolean {
+  const off = Math.abs(normalizeAngleDiff(heading, qiblaBearing));
+  return wasPrecise ? off <= PRECISE_EXIT_DEG : off <= PRECISE_ENTER_DEG;
+}
+
 export interface TurnGuidance {
   direction: 'aligned' | 'left' | 'right';
   /** Whole degrees still to turn (0 when aligned). */
