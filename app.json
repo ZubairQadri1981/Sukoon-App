@@ -85,24 +85,12 @@
         {
           "widgets": [
             {
-              "name": "NextPrayer",
-              "label": "Next prayer",
-              "description": "The next prayer and its time",
+              "name": "Prayer",
+              "label": "Sukoon · Prayer Times",
+              "description": "The next prayer with a countdown. Stretch it to see all five times.",
               "minWidth": "110dp",
               "minHeight": "110dp",
               "targetCellWidth": 2,
-              "targetCellHeight": 2,
-              "resizeMode": "horizontal|vertical",
-              "widgetCategory": "home_screen",
-              "updatePeriodMillis": 10800000
-            },
-            {
-              "name": "PrayerTimes",
-              "label": "Prayer times",
-              "description": "The next prayer and today's five times",
-              "minWidth": "250dp",
-              "minHeight": "110dp",
-              "targetCellWidth": 4,
               "targetCellHeight": 2,
               "resizeMode": "horizontal|vertical",
               "widgetCategory": "home_screen",

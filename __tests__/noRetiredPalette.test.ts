@@ -16,7 +16,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const root = path.join(__dirname, '..');
-const SCAN_DIRS = ['app', 'components', 'lib'];
+const SCAN_DIRS = ['app', 'components', 'lib', 'widgets'];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {

@@ -44,7 +44,7 @@ function files(dir: string, out: string[] = []): string[] {
 }
 
 // Everything Metro bundles or Gradle builds from.
-const SHIPPED_DIRS = ['app', 'components', 'contexts', 'constants', 'lib', 'assets', 'plugins', 'android'];
+const SHIPPED_DIRS = ['app', 'components', 'contexts', 'constants', 'lib', 'assets', 'plugins', 'android', 'widgets', 'modules'];
 const SHIPPED_ROOT_FILES = [
   'package.json',
   'package-lock.json',

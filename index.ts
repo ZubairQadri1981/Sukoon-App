@@ -10,7 +10,7 @@ import { Platform } from 'react-native';
 if (Platform.OS === 'android') {
   try {
     const { glanceNative } = require('./modules/sukoon-glance');
-    if (glanceNative()) require('./lib/widgetTask').registerWidgetTask();
+    if (glanceNative()) require('./widgets/widgetTaskHandler').registerWidgetTask();
   } catch {
     // No widget support in this build: the app runs as before.
   }

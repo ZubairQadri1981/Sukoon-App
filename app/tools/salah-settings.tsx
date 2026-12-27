@@ -758,7 +758,7 @@ export default function SalahTrackerSettingsScreen() {
     Haptics.selectionAsync().catch(() => {});
     let asked = false;
     try {
-      asked = await require('react-native-android-widget').requestPinWidget({ widgetName: 'PrayerTimes' });
+      asked = await require('react-native-android-widget').requestPinWidget({ widgetName: 'Prayer' });
     } catch {}
     if (!asked) Alert.alert(t('glance.settings.addTitle'), t('glance.settings.addHint'));
   }, []);

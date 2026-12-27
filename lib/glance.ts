@@ -30,7 +30,7 @@ import type { GlancePayload } from '../modules/sukoon-glance';
 
 export const GLANCE_ONGOING_KEY = 'sukoon_glance_ongoing';
 /** The widget names declared in app.json (react-native-android-widget plugin). */
-export const WIDGET_NAMES = ['NextPrayer', 'PrayerTimes'] as const;
+export const WIDGET_NAMES = ['Prayer'] as const;
 export type WidgetName = (typeof WIDGET_NAMES)[number];
 /** Where every glance leads. */
 export const PRAYER_URI = 'sukoon:///tools/prayer';
@@ -105,11 +105,11 @@ export async function syncGlanceNative(data: WidgetData | null, now: number = Da
 async function redrawWidgets(data: WidgetData | null, now: number): Promise<void> {
   try {
     const { requestWidgetUpdate } = require('react-native-android-widget');
-    const { renderGlanceWidget } = require('../components/widget/GlanceWidgets');
+    const { renderWidgetFor } = require('../widgets/render') as typeof import('../widgets/render');
     for (const widgetName of WIDGET_NAMES) {
       await requestWidgetUpdate({
         widgetName,
-        renderWidget: (info: { width: number; height: number }) => renderGlanceWidget(widgetName, data, now, info),
+        renderWidget: (info: { width: number; height: number }) => renderWidgetFor(widgetName, data, now, info),
       });
     }
   } catch {}

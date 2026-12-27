@@ -47,9 +47,9 @@ describe('every string the code asks for exists', () => {
     return out;
   }
 
-  it("every literal t('…') key in app/, components/ and lib/ is defined", () => {
+  it("every literal t('…') key in app/, components/, lib/ and widgets/ is defined", () => {
     const referenced = new Map<string, string>();
-    for (const dir of ['app', 'components', 'lib']) {
+    for (const dir of ['app', 'components', 'lib', 'widgets']) {
       for (const file of sourceFiles(path.join(root, dir))) {
         const src = fs.readFileSync(file, 'utf8');
         for (const m of src.matchAll(/\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {

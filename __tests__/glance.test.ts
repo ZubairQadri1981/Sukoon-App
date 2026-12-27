@@ -13,7 +13,7 @@ import { formatInstantIn } from '../lib/prayerZone';
 import { i18n } from '../lib/i18n';
 import { buildWidgetData, prayerSnapshotFrom, widgetDataFrom } from '../lib/widgetBridge';
 import type { WidgetData } from '../lib/widgetBridge';
-import { widgetView } from '../lib/widgetView';
+import { countdownSpan, countdownText, widgetView } from '../lib/widgetView';
 import { glancePayload, PRAYER_URI, refreshGlanceNow, requestGlanceRefresh } from '../lib/glance';
 
 const TZ = 'Asia/Karachi'; // UTC+5, no DST
@@ -91,7 +91,38 @@ describe('widgetView — the widget\'s words', () => {
   it('no location yet: asks for one', () => {
     const v = widgetView(null, Date.now());
     expect(v.state).toBe('empty');
-    expect(v.heading).toBe('Set your location in Sukoon');
+    expect(v.heading).toBe('Open Sukoon to set your location');
+    expect(widgetView(widgetDataFrom(null, Date.now(), 'en'), Date.now()).state).toBe('empty');
+  });
+
+  it('the countdown: "in 1 h 35 m" at 14:00 before a 15:35 Asr', () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect(v.countdown).toBe('in 1 h 35 m');
+    expect(v.a11y).toContain('in 1 h 35 m');
+  });
+});
+
+describe('countdownText — coarse, in 5-minute steps rounded up', () => {
+  const MIN = 60 * 1000;
+
+  it('rounds up to the next 5 minutes, so between redraws it reads "at most"', () => {
+    expect(countdownText(95 * MIN)).toBe('in 1 h 35 m');
+    expect(countdownText(91 * MIN)).toBe('in 1 h 35 m');
+    expect(countdownText(90 * MIN)).toBe('in 1 h 30 m');
+    expect(countdownText(60 * MIN)).toBe('in 1 h');
+    expect(countdownText(42 * MIN)).toBe('in 45 m');
+    expect(countdownText(4 * MIN)).toBe('in 5 m');
+    expect(countdownText(1)).toBe('in 5 m');
+    expect(countdownText(0)).toBe('in 5 m'); // never "0"
+  });
+
+  it('Urdu reads right: "1 گھنٹے 35 منٹ میں"', async () => {
+    await i18n.setLocale('ur');
+    expect(countdownText(95 * MIN)).toBe('1 گھنٹے 35 منٹ میں');
+    expect(countdownSpan(120 * MIN)).toBe('2 گھنٹے');
+    expect(countdownSpan(10 * MIN)).toBe('10 منٹ');
   });
 });
 
