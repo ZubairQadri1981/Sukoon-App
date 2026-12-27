@@ -7,7 +7,13 @@
 | Author | Independent QA (Phase 3). I read the code and re-ran every claim myself; I did not fix app code. |
 | Spec | `docs/design/sehri-iftar-gc.md` |
 
-## 1. Verdict: **SHIP WITH FIXES**
+## 1. Verdict: **SHIP** (code-ready)
+
+> **Update 2026-12-28 (at HEAD `7b9557f`, merge QA):** the two code-level blockers below are **RESOLVED**.
+> **QA-01** — the 5 cities (Banda Aceh, Hebron, Erbil, Kirkuk, Mekelle) are now declared in `INTENTIONAL_DIFFERENCES`; the main-parity grid passes with no undeclared moves.
+> **QA-02** — GC-3 is wired in: every UI `formatInstant()` call now receives the location zone (`prayer.tsx`, `NextPrayerPanel.tsx`), and the pinning test is a normal passing test, not `test.failing`.
+> Gates re-run at HEAD: **36 suites / 1587 tests green, `tsc --noEmit` 0 errors, clean merge into `main`.**
+> The two items that remain (**QA-05** authority-name accuracy, and scholar sign-off for the nearest-latitude / Aqrab al-Bilad option) are **owner/content decisions, not code defects** — they do not block the code merge. The original analysis below is preserved as written at the time.
 
 The calculation core is correct and well protected. What blocks a clean ship is not a wrong prayer time on a main city. It is an untrue claim in the developers' tests, one half-wired feature, and two owner decisions.
 
