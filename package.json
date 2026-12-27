@@ -1,6 +1,6 @@
 {
   "name": "sukoon-app",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "version": "1.4.1",
   "scripts": {
     "start": "expo start",
