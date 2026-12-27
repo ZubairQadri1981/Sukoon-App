@@ -11,21 +11,35 @@
  *    unbounded, so the dial always takes the short way round the 359°→1° seam.
  *  • The Kaaba badge counter-rotates so the icon always stays upright.
  *  • When the phone points at the Qibla, the marker meets the pointer and the
- *    ring turns terracotta.
+ *    ring turns warm (theme.accentWarm). Inside ±3° the screen bumps `celebrate` and a
+ *    soft halo in the same warm accent pulses out once (Reanimated; skipped with Reduce Motion).
+ *  • An outer ring shows how far to trust the compass: green / amber / red for
+ *    high / medium / low (the screen also says it in words; colour is never alone).
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Animated, View, Text, StyleSheet } from 'react-native';
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Line, Text as SvgText } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTheme } from '@/contexts/ThemeContext';
 import { BRAND, SHADOWS } from '@/constants/theme';
+import type { CompassAccuracy } from '@/lib/compassAccuracy';
 
 const POINTER_H = 16;
 const MARKER = 42;
 /** Gap between the dial's edge and the tick ring. */
 const FACE_INSET = 7;
+/** The accuracy ring sits this far outside the bezel. */
+const RING_GAP = 7;
 
 const DialFace = React.memo(function DialFace({
   size,
@@ -103,6 +117,8 @@ export default function CompassDial({
   headingText,
   directionText,
   accessibilityLabel,
+  accuracy = null,
+  celebrate = 0,
 }: {
   size: number;
   /** Rotation of the dial in degrees (−heading); unbounded. */
@@ -115,8 +131,33 @@ export default function CompassDial({
   /** Small label under it, e.g. "W". */
   directionText: string;
   accessibilityLabel: string;
+  /** Compass accuracy for the outer ring; null hides it (unknown, or no compass). */
+  accuracy?: CompassAccuracy | null;
+  /** Bumped each time the phone settles within ±3°: plays the halo pulse once. */
+  celebrate?: number;
 }) {
   const { theme } = useTheme();
+  const reduceMotion = useReducedMotion();
+
+  // ── ±3° success: one soft warm halo, growing and fading ──
+  const pulse = useSharedValue(0);
+  useEffect(() => {
+    if (!celebrate || reduceMotion) return;
+    pulse.value = 0;
+    pulse.value = withSequence(
+      withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) }),
+      withTiming(2, { duration: 900, easing: Easing.out(Easing.cubic) }),
+    );
+  }, [celebrate, reduceMotion, pulse]);
+  const haloStyle = useAnimatedStyle(() => {
+    const v = pulse.value;
+    // 0 → 1: fade in at the bezel; 1 → 2: grow outwards and fade away.
+    const opacity = v <= 1 ? v * 0.55 : 0.55 * (2 - v);
+    const scale = v <= 1 ? 1 : 1 + (v - 1) * 0.12;
+    return { opacity, transform: [{ scale }] };
+  });
+  const ringColor =
+    accuracy === 'high' ? theme.success : accuracy === 'medium' ? theme.warning : accuracy === 'low' ? theme.error : null;
 
   const dialRotate = dialAnim.interpolate({
     inputRange: [-36000, 36000],
@@ -145,6 +186,30 @@ export default function CompassDial({
       accessibilityLabel={accessibilityLabel}
     >
       <View style={{ marginTop: POINTER_H, width: size, height: size }}>
+        {/* Accuracy ring (outside the bezel) */}
+        {ringColor && (
+          <View
+            pointerEvents="none"
+            style={[
+              s.ring,
+              {
+                top: -RING_GAP,
+                left: -RING_GAP,
+                width: size + RING_GAP * 2,
+                height: size + RING_GAP * 2,
+                borderRadius: size / 2 + RING_GAP,
+                borderColor: ringColor,
+              },
+            ]}
+          />
+        )}
+
+        {/* ±3° halo pulse */}
+        <Reanimated.View
+          pointerEvents="none"
+          style={[s.halo, { width: size, height: size, borderRadius: size / 2, borderColor: theme.accentWarm }, haloStyle]}
+        />
+
         {/* Bezel */}
         <View
           style={[
@@ -235,6 +300,8 @@ export default function CompassDial({
 
 const s = StyleSheet.create({
   bezel: { position: 'absolute' },
+  ring: { position: 'absolute', borderWidth: 3, opacity: 0.9 },
+  halo: { position: 'absolute', top: 0, left: 0, borderWidth: 6, opacity: 0 },
   needle: { position: 'absolute', width: 3, borderRadius: 2, opacity: 0.85 },
   marker: { position: 'absolute', width: MARKER, height: MARKER },
   markerFill: {
