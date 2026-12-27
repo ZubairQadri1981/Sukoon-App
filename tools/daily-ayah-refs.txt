@@ -1,0 +1,118 @@
+# Daily Ayah: the verses Sukoon shows, one per day (Home card + home-screen widget).
+#
+# One "surah:ayah" per line; "#" starts a comment. The ORDER here is the
+# rotation order: day N shows line N (mod the count), so themes are mixed on
+# purpose and neighbouring days differ.
+#
+# Chosen from the verses most cited for hope, mercy, du'a, gratitude, patience,
+# trust (tawakkul) and remembrance (sources: islamweb "Most hope-inspiring
+# verses", SeekersGuidance "Most hopeful verse", quran.com Duas collection,
+# common "famous ayat" lists), keeping only verses that read on their own.
+# Al-Fatiha is left out on purpose: the reader numbers it without the
+# Bismillah, so a deep link there could land one verse off.
+#
+# The text is NEVER typed here. tools/build-daily-ayahs.ts fetches each verse
+# verbatim from the reader's own sources and writes
+# assets/content/daily-ayahs.json. Every change to this list needs a fresh
+# scholar review (the "review" field in that JSON) before release.
+
+2:255    # Ayat al-Kursi
+94:5     # with hardship, ease
+39:53    # do not despair of Allah's mercy
+2:186    # I am near; I respond
+13:28    # in remembrance hearts find rest
+65:3     # whoever relies on Allah, He is sufficient
+2:286    # no soul burdened beyond its capacity
+93:3     # your Lord has not forsaken you
+14:7     # if you are grateful, I will increase you
+2:152    # remember Me; I will remember you
+21:87    # du'a of Yunus
+3:139    # do not weaken, do not grieve
+40:60    # call upon Me; I will respond
+2:153    # seek help through patience and prayer
+12:87    # do not despair of relief from Allah
+25:74    # du'a for spouses and children
+3:173    # Allah is sufficient for us
+94:6     # with hardship, ease (again)
+4:110    # seek forgiveness, find Him forgiving
+2:201    # good in this world and the next
+16:97    # a good life for the righteous
+20:114   # my Lord, increase me in knowledge
+42:30    # He pardons much
+29:69    # We will guide those who strive
+3:8      # let not our hearts deviate
+50:16    # closer than the jugular vein
+55:13    # which favours will you deny?
+11:114   # good deeds erase misdeeds
+7:23     # du'a of Adam
+2:216    # you may dislike what is good for you
+10:62    # the allies of Allah: no fear, no grief
+64:11    # no calamity but by His permission
+17:24    # du'a for parents
+49:13    # the most noble is the most righteous
+39:10    # the patient rewarded without measure
+9:51     # nothing befalls us but what Allah decreed
+14:41    # forgive me, my parents and the believers
+3:190    # signs in the heavens and the earth
+6:162    # my prayer, my life and death are for Allah
+20:25    # my Lord, expand my chest
+2:45     # patience and prayer
+33:41    # remember Allah often
+16:18    # you could not count His favours
+89:27    # O reassured soul
+21:83    # du'a of Ayyub
+3:26     # Owner of sovereignty
+30:21    # affection and mercy between spouses
+35:2     # no one can withhold His mercy
+28:24    # I am in need of whatever good You send
+2:115    # wherever you turn, there is the Face of Allah
+48:4     # He sent down tranquillity into the hearts
+23:118   # my Lord, forgive and have mercy
+3:31     # follow, and Allah will love you
+26:80    # when I am ill, He cures me
+93:5     # your Lord will give you, and you will be pleased
+18:10    # du'a of the youths of the cave
+8:46     # Allah is with the patient
+2:155    # good tidings to the patient
+27:62    # He answers the distressed
+51:56    # created to worship Him
+17:80    # a sound entrance and a sound exit
+57:3     # the First and the Last
+2:214    # the help of Allah is near
+36:82    # "Be," and it is
+14:40    # make me steadfast in prayer
+6:59     # with Him are the keys of the unseen
+16:128   # Allah is with the mindful and the good-doers
+3:200    # be patient, persevere
+20:46    # I am with you both; I hear and see
+89:28    # return to your Lord, well-pleased
+13:11    # until they change what is in themselves
+24:35    # Allah is the Light of the heavens and the earth
+21:107   # a mercy to the worlds
+41:34    # repel evil with what is better
+47:7     # support Allah and He will support you
+10:57    # a healing for what is in the hearts
+2:127    # our Lord, accept from us
+31:17    # Luqman: be patient over what befalls you
+39:36    # is Allah not sufficient for His servant?
+11:6     # every creature's provision is upon Allah
+4:28     # Allah wants to lighten your burden
+3:159    # rely upon Allah
+2:256    # no compulsion in religion
+54:17    # the Quran made easy to remember
+17:82    # healing and mercy for the believers
+36:58    # "Peace," a word from a Merciful Lord
+18:46    # lasting good deeds are better
+7:55     # call upon your Lord humbly and privately
+46:13    # steadfast: no fear, no grief
+59:22    # Knower of the unseen and the witnessed
+49:10    # the believers are brothers
+33:3     # rely upon Allah; He suffices
+6:160    # a good deed is rewarded tenfold
+3:92     # spend from what you love
+93:4     # the Hereafter is better for you
+64:16    # fear Allah as much as you are able
+25:63    # the servants of the Most Merciful
+31:12    # gratitude is for your own good
+15:9     # We will guard the Quran
+112:1    # say, He is Allah, the One
