@@ -96,8 +96,28 @@ export function hijriMonthName(month: number, lang: 'en' | 'ar' = 'en'): string 
   return list[(month - 1 + 12) % 12];
 }
 
+/** The same local wall-clock time `days` calendar days later (DST-safe: shifts the date, not 24 h). */
+export function shiftDays(date: Date, days: number): Date {
+  const d = new Date(date.getTime());
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+/**
+ * The Hijri date with the user's "by sighting" adjustment (lib/hijriOffset): +1 means the month
+ * began a day earlier where they live, so today is one Hijri day later. Display only; the prayer
+ * engine keeps using `gregorianToHijri`.
+ */
+export function gregorianToHijriAdjusted(date: Date = new Date(), offset: number = 0): HijriParts {
+  return gregorianToHijri(offset ? shiftDays(date, offset) : date);
+}
+
 /** e.g. "8 Jumada al-Thani 1448 AH" */
-export function formatHijri(date: Date = new Date(), lang: 'en' | 'ar' = 'en'): string {
-  const h = gregorianToHijri(date);
+export function formatHijriParts(h: HijriParts, lang: 'en' | 'ar' = 'en'): string {
   return `${h.day} ${hijriMonthName(h.month, lang)} ${h.year} AH`;
+}
+
+/** e.g. "8 Jumada al-Thani 1448 AH"; `offset` is the sighting adjustment in days (−1, 0, +1). */
+export function formatHijri(date: Date = new Date(), lang: 'en' | 'ar' = 'en', offset: number = 0): string {
+  return formatHijriParts(gregorianToHijriAdjusted(date, offset), lang);
 }

@@ -2,9 +2,12 @@
 
 import {
   formatHijri,
+  formatHijriParts,
   gregorianToHijri,
+  gregorianToHijriAdjusted,
   gregorianToHijriTabular,
   hijriMonthName,
+  shiftDays,
 } from '../lib/hijri';
 
 describe('gregorianToHijriTabular (fallback calendar)', () => {
@@ -51,5 +54,61 @@ describe('formatting', () => {
 
   it('formatHijri ends with AH', () => {
     expect(formatHijri(new Date(2026, 10, 19))).toMatch(/^\d{1,2} .+ \d{4} AH$/);
+  });
+});
+
+describe('sighting adjustment (±1 day)', () => {
+  /** The last Gregorian day of Hijri year 1447 (the day before 1 Muharram 1448), found, not hard-coded. */
+  function lastDayOf1447(): Date {
+    for (let d = new Date(2026, 4, 20); d < new Date(2026, 6, 20); d = shiftDays(d, 1)) {
+      const h = gregorianToHijri(shiftDays(d, 1));
+      if (h.year === 1448 && h.month === 1 && h.day === 1) return d;
+    }
+    throw new Error('1 Muharram 1448 not found');
+  }
+
+  it('offset 0 is exactly the calculated date', () => {
+    for (let i = 0; i < 40; i++) {
+      const d = new Date(2026, 0, 1 + i * 9);
+      expect(gregorianToHijriAdjusted(d, 0)).toEqual(gregorianToHijri(d));
+      expect(formatHijri(d, 'en', 0)).toBe(formatHijri(d));
+    }
+  });
+
+  it('+1 rolls the month and the year over', () => {
+    const last = lastDayOf1447();
+    expect(gregorianToHijri(last)).toMatchObject({ year: 1447, month: 12 });
+    expect(gregorianToHijriAdjusted(last, 1)).toEqual({ year: 1448, month: 1, day: 1 });
+  });
+
+  it('−1 rolls back across the year', () => {
+    const first = shiftDays(lastDayOf1447(), 1); // 1 Muharram 1448
+    expect(gregorianToHijriAdjusted(first, -1)).toMatchObject({ year: 1447, month: 12 });
+  });
+
+  it('moves the start of Ramadan by a day either way', () => {
+    // Find 1 Ramadan 1448 (Feb 2027).
+    let first: Date | null = null;
+    for (let d = new Date(2027, 0, 25); d < new Date(2027, 2, 15); d = shiftDays(d, 1)) {
+      const h = gregorianToHijri(d);
+      if (h.month === 9 && h.day === 1) { first = d; break; }
+    }
+    expect(first).not.toBeNull();
+    const eve = shiftDays(first!, -1);
+    expect(gregorianToHijriAdjusted(eve, 0).month).toBe(8);
+    expect(gregorianToHijriAdjusted(eve, 1)).toMatchObject({ month: 9, day: 1 }); // a day earlier by sighting
+    expect(gregorianToHijriAdjusted(first!, -1).month).toBe(8); // a day later by sighting
+  });
+
+  it('shiftDays keeps the wall-clock time across a DST change', () => {
+    const d = new Date(2026, 2, 28, 12, 0); // around the EU change; device zone in CI may not have DST
+    const e = shiftDays(d, 1);
+    expect(e.getDate()).toBe(29);
+    expect(e.getHours()).toBe(12);
+  });
+
+  it('formatHijriParts formats like formatHijri', () => {
+    const d = new Date(2026, 10, 19);
+    expect(formatHijriParts(gregorianToHijri(d))).toBe(formatHijri(d));
   });
 });
