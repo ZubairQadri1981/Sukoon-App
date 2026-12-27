@@ -17,7 +17,7 @@ import {
   Dimensions, Platform, Animated, LayoutAnimation, UIManager, Share,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -34,6 +34,8 @@ import { PrayerTimesService, PrayerTimesData } from '@/lib/prayerTimes';
 import { NotificationService } from '@/lib/notificationService';
 import { ReadingProgress } from '@/lib/readingProgress';
 import SalahTopTabs from '@/components/friends/SalahTopTabs';
+import { personalStreak } from '@/lib/salah/personalStreak';
+import { loadPauseChecker } from '@/lib/streakPause';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -681,27 +683,28 @@ function SalahTrackerInner() {
     ReadingProgress.recordSalahCompletion(selKey, completedCount).catch(() => {});
   }, [selKey]);
 
+  // Days the personal streak waits instead of breaking (menstruation / post-natal bleeding; set in
+  // the fasting screen, on this device only). Friend streaks are never paused.
+  const pausedRef = useRef<(key: string) => boolean>(() => false);
+
   const calcStreak = useCallback(() => {
-    let totalPrayers = 0;
-    // Use fresh Date() for streak calc — not the stale `now` from initial render
-    const today = new Date();
-    const d = new Date(today);
-    for (let i = 0; i < 365; i++) {
-      const k = dk(d.getFullYear(), d.getMonth(), d.getDate());
-      const data = cache[k];
-      const prayed = data ? countDone(data) : 0;
-      if (prayed > 0) {
-        totalPrayers += prayed;
-        d.setDate(d.getDate() - 1);
-      } else if (i === 0) {
-        // Today might not be complete yet — skip to yesterday
-        d.setDate(d.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    if (isMounted.current) setStreak(totalPrayers);
+    // Fresh Date() — not the stale `now` from the initial render. Maths: lib/salah/personalStreak.
+    const total = personalStreak(cache, new Date(), pausedRef.current);
+    if (isMounted.current) setStreak(total);
   }, [cache]);
+
+  // Re-read the pause whenever the Tracker comes into view (it may have just been changed).
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      loadPauseChecker().then((fn) => {
+        if (!live) return;
+        pausedRef.current = fn;
+        calcStreak();
+      });
+      return () => { live = false; };
+    }, [calcStreak]),
+  );
 
   // Keep loadMonth ref up-to-date so cloud sync always uses latest version
   loadMonthRef.current = loadMonth;
