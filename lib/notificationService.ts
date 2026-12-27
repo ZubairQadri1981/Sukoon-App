@@ -74,6 +74,16 @@ import {
 } from './prayerSchedule';
 import { PRAYER_TASK_NAME } from './prayerBackgroundTask';
 
+/** Tag of the native next-prayer notification (modules/sukoon-glance, Glance.NOTIFICATION_TAG). */
+export const GLANCE_NOTIFICATION_TAG = 'sukoon-glance-next';
+
+/** Ask lib/glance for a refresh. Required lazily: Android-only and optional. */
+function refreshGlances(): void {
+  try {
+    require('./glance').requestGlanceRefresh();
+  } catch {}
+}
+
 // ══════════════════════════════════════════════
 // TYPES
 // ══════════════════════════════════════════════
@@ -397,6 +407,12 @@ export const NotificationService = {
     } catch {}
   },
 
+  /** Ask for (or confirm) notification permission, nothing else. */
+  async ensurePermission(): Promise<boolean> {
+    if (!loadModules()) return false;
+    return requestPermissions().catch(() => false);
+  },
+
   // ── MASTER ENABLE/DISABLE ──
   async enableNotifications(): Promise<boolean> {
     if (!loadModules()) return false;
@@ -423,6 +439,15 @@ export const NotificationService = {
   // background task. Offline, idempotent, serialised.
   // ══════════════════════════════════════════
   async syncSchedule(coords?: LatLng): Promise<SyncResult> {
+    const result = await this._syncAlerts(coords);
+    // The glances (home-screen widgets, next-prayer notification, Quick Settings
+    // tile) follow every run: same triggers, same cadence (lib/glance).
+    refreshGlances();
+    return result;
+  },
+
+  /** The alert scheduler proper (see syncSchedule). */
+  async _syncAlerts(coords?: LatLng): Promise<SyncResult> {
     if (!loadModules()) return { ok: false, reason: 'unavailable', changed: false, count: 0, through: null };
 
     return runExclusive(async (): Promise<SyncResult> => {
@@ -734,6 +759,8 @@ export const NotificationService = {
       // Get notifications currently visible in the notification shade
       const presented = await Notifications.getPresentedNotificationsAsync();
       for (const notif of presented) {
+        // The ongoing next-prayer notification is a status line, not a message.
+        if (String(notif?.request?.identifier ?? '').includes(GLANCE_NOTIFICATION_TAG)) continue;
         // Wrap in the same shape as addNotificationReceivedListener provides
         await NotificationStorage.addFromNotification(notif).catch(() => {});
       }
