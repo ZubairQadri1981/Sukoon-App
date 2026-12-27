@@ -43,6 +43,8 @@ import {
   OfferedHighLatRule,
   toOfferedRule,
 } from '@/lib/highLatOptions';
+import { HIJRI_OFFSETS, HijriOffset, HijriOffsetStore, useHijriOffset } from '@/lib/hijriOffset';
+import { gregorianToHijriAdjusted, hijriMonthName } from '@/lib/hijri';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -721,6 +723,18 @@ export default function SalahTrackerSettingsScreen() {
     );
   }, [setHighLatRule]);
 
+  /* ── Hijri date: the ±1 day sighting adjustment (display only; prayer times are untouched) ── */
+  const hijriOffset = useHijriOffset();
+  const selectHijriOffset = useCallback(async (next: HijriOffset) => {
+    if (next === HijriOffsetStore.get()) return;
+    Haptics.selectionAsync().catch(() => {});
+    try {
+      await HijriOffsetStore.save(next); // optimistic; rolls itself back on failure
+    } catch {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+    }
+  }, []);
+
   /* ── Reliability ── */
   const sendTestAzan = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -893,6 +907,38 @@ export default function SalahTrackerSettingsScreen() {
                 </Section>
               </View>
             )}
+
+            {/* ═══ HIJRI DATE ═══ */}
+            <Section title={t('hijri.title').toUpperCase()} localized>
+              <Text style={[st.hlWhy, { color: theme.textSecondary }, ur && st.hlWhyUr]}>{t('hijri.why')}</Text>
+              <View style={[st.hjSeg, { backgroundColor: theme.surfaceMuted }]} accessibilityRole="radiogroup" accessibilityLabel={t('hijri.title')}>
+                {HIJRI_OFFSETS.map((o) => {
+                  const on = o === hijriOffset;
+                  const h = gregorianToHijriAdjusted(new Date(dayTick), o);
+                  const date = `${h.day} ${hijriMonthName(h.month)}`;
+                  const label = t(o < 0 ? 'hijri.opt.minus' : o > 0 ? 'hijri.opt.plus' : 'hijri.opt.zero');
+                  return (
+                    <TouchableOpacity
+                      key={o}
+                      testID={`hijri-opt-${o}`}
+                      onPress={() => selectHijriOffset(o)}
+                      activeOpacity={0.75}
+                      style={[st.hjOpt, on && { backgroundColor: theme.primary }]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on, checked: on }}
+                      accessibilityLabel={t('hijri.a11yOpt', { label, date })}
+                    >
+                      <Text style={[st.hjLabel, { color: on ? theme.textOnPrimary : theme.text }, ur && st.hjLabelUr]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                        {label}
+                      </Text>
+                      <Text style={[st.hjDate, on ? { color: theme.textOnPrimary, opacity: 0.85 } : { color: theme.textSecondary }]} numberOfLines={2}>
+                        {date}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </Section>
 
             {/* ═══ RELIABILITY ═══ */}
             <View onLayout={(e) => { reliabilityY.current = e.nativeEvent.layout.y; scrollToFocus(); }}>
@@ -1165,6 +1211,11 @@ const st = StyleSheet.create({
 
   /* High-latitude picker — logical (start/end) props only, textSecondary for explanatory text */
   hlWhy: { fontSize: 13, lineHeight: 19, marginBottom: 10, marginHorizontal: 2 },
+  hjSeg: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4 },
+  hjOpt: { flex: 1, minHeight: 56, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  hjLabel: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  hjLabelUr: { lineHeight: 22 },
+  hjDate: { marginTop: 2, fontSize: 11, fontWeight: '500', textAlign: 'center' },
   hlWhyUr: { lineHeight: 24, letterSpacing: 0 },
   hlTimeCol: { alignSelf: 'flex-end', fontSize: 10, fontWeight: '600', marginBottom: 2 },
   hlTimeColUr: { lineHeight: 18, letterSpacing: 0 },
