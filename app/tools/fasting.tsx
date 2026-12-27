@@ -1,0 +1,542 @@
+/**
+ * FastingScreen — a private record of Ramadan, make-up (qada) and voluntary fasts.
+ *
+ *   header   back · title, the ornament, and a stats panel in the Salah Tracker's style:
+ *            to make up · made up · voluntary this (Hijri) year
+ *   privacy  "This stays on your phone. It is never backed up or shared."
+ *   ramadan  ‹ Ramadan 1447 AH ›, the month as a week grid. Every day counts as fasted unless the
+ *            user marks it; tapping a past day opens the reasons inline (Fasted, Travel, Illness,
+ *            Menstruation, Pregnancy or nursing, Other). Missed days are tinted warm, never red.
+ *   qada     what is still owed, "{missed} missed · {madeUp} made up", "I made up a fast today"
+ *   voluntary  six of Shawwal (n/6), Mondays & Thursdays, Ashura; "I'm fasting today"; one
+ *            opt-in reminder on 2 Shawwal
+ *   pause    a switch that pauses the PERSONAL prayer streak (lib/streakPause), off by itself
+ *            after 40 days; Ramadan days marked Menstruation pause it too
+ *
+ * Everything here is on this device only: lib/fastingLog + lib/streakPause, keys outside every
+ * backup and sync path, no Firebase or analytics import anywhere in this screen's tree
+ * (__tests__/fastingPrivacy.test.ts). No guilt: no red, no "you failed", no comparisons.
+ * Hijri dates follow the user's sighting adjustment (Settings → Hijri date).
+ */
+
+import React, { useCallback, useMemo, useState } from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/contexts/ThemeContext';
+import { t, useLocale } from '@/lib/i18n';
+import { useSafeBack } from '@/lib/useSafeBack';
+import { useHijriOffset } from '@/lib/hijriOffset';
+import { gregorianToHijriAdjusted } from '@/lib/hijri';
+import { withAlpha } from '@/lib/color';
+import {
+  canLogExtraFast,
+  dateOfKey,
+  dayKey,
+  defaultRamadanYear,
+  FAST_REASONS,
+  FastingLog,
+  FastingStore,
+  FastReason,
+  getDay,
+  isRamadanDay,
+  madeUpCount,
+  missedCount,
+  nextHijriDate,
+  nextMonThuFast,
+  qadaOutstanding,
+  RamadanCell,
+  ramadanCells,
+  setDay,
+  shawwalCount,
+  voluntaryCount,
+  voluntaryKindOf,
+} from '@/lib/fastingLog';
+import { activePause, endPause, PauseRange, startPause, StreakPauseStore } from '@/lib/streakPause';
+import { ReminderResult, syncShawwalReminder } from '@/lib/fastingReminder';
+import { MIN_TOUCH } from '@/constants/theme';
+import Hero from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** How many Ramadans back the stepper goes. */
+const YEARS_BACK = 15;
+
+const shortDate = (d: Date) => `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const dayMonth = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const reasonLabel = (r: FastReason) => t(`fasting.reason.${r}`);
+
+export default function FastingScreen() {
+  const { theme } = useTheme();
+  const goBack = useSafeBack('/(tabs)/others');
+  const insets = useSafeAreaInsets();
+  const ur = useLocale() === 'ur';
+  const offset = useHijriOffset();
+
+  const [log, setLog] = useState<FastingLog | null>(null);
+  const [pauses, setPauses] = useState<PauseRange[]>([]);
+  const [now, setNow] = useState(() => new Date());
+  const [yearPick, setYearPick] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [remind, setRemind] = useState<ReminderResult | null>(null);
+
+  // Load on every visit: the day may have changed, and the reminder is re-aimed at the next 2 Shawwal.
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      setNow(new Date());
+      Promise.all([FastingStore.load(), StreakPauseStore.load()]).then(([l, p]) => {
+        if (!live) return;
+        setLog(l);
+        setPauses(p);
+        if (l.shawwalReminder) syncShawwalReminder(true, offset).then((r) => live && setRemind(r));
+      });
+      return () => { live = false; };
+    }, [offset]),
+  );
+
+  const todayKey = dayKey(now);
+  const hijriToday = useMemo(() => gregorianToHijriAdjusted(now, offset), [now, offset]);
+  const latestYear = defaultRamadanYear(now, offset);
+  const year = yearPick ?? latestYear;
+
+  const cells = useMemo(() => (log ? ramadanCells(log, year, todayKey, offset) : []), [log, year, todayKey, offset]);
+  const lead = cells.length ? cells[0].date.getDay() : 0; // empty cells before day 1 (weeks start Sunday)
+  const sel = selected ? cells.find((c) => c.key === selected) ?? null : null;
+
+  const save = useCallback((next: FastingLog) => {
+    setLog(next);
+    FastingStore.save(next).catch(() => {});
+  }, []);
+
+  const savePauses = useCallback((next: PauseRange[]) => {
+    setPauses(next);
+    StreakPauseStore.save(next).catch(() => {});
+  }, []);
+
+  const stepYear = (delta: number) => {
+    const next = Math.max(latestYear - YEARS_BACK, Math.min(latestYear, year + delta));
+    if (next === year) return;
+    Haptics.selectionAsync().catch(() => {});
+    setSelected(null);
+    setYearPick(next);
+  };
+
+  const pickCell = (c: RamadanCell) => {
+    if (c.when === 'future') return;
+    Haptics.selectionAsync().catch(() => {});
+    setSelected((k) => (k === c.key ? null : c.key));
+  };
+
+  const markDay = (key: string, reason: FastReason | null) => {
+    if (!log) return;
+    save(setDay(log, key, reason ? { kind: 'missed', reason } : null));
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setSelected(null);
+  };
+
+  const today = log ? getDay(log, todayKey) : null;
+  const canExtra = canLogExtraFast(now, offset);
+  const logToday = (kind: 'makeup' | 'voluntary') => {
+    if (!log) return;
+    save(setDay(log, todayKey, today?.kind === kind ? null : { kind }));
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  };
+
+  const toggleReminder = async (on: boolean) => {
+    if (!log) return;
+    save({ ...log, shawwalReminder: on });
+    Haptics.selectionAsync().catch(() => {});
+    setRemind(await syncShawwalReminder(on, offset, { ask: on }));
+  };
+
+  const pause = activePause(pauses, todayKey);
+  const togglePause = (on: boolean) => {
+    Haptics.selectionAsync().catch(() => {});
+    savePauses(on ? startPause(pauses, todayKey) : endPause(pauses, todayKey));
+  };
+
+  if (!log) return <View style={[s.root, { backgroundColor: theme.background }]} />;
+
+  // ── Figures ──
+  const owed = qadaOutstanding(log);
+  const missed = missedCount(log);
+  const madeUp = madeUpCount(log);
+  const voluntary = voluntaryCount(log, hijriToday.year, offset);
+
+  const inShawwal = hijriToday.month === 10;
+  const shawwal = inShawwal ? shawwalCount(log, hijriToday.year, offset) : 0;
+  const shawwalStart = inShawwal ? null : nextHijriDate(now, 10, 2, offset);
+  const kindToday = voluntaryKindOf(now, offset);
+  const monThu = nextMonThuFast(now, offset);
+  const ashura = kindToday === 'ashura' ? now : nextHijriDate(now, 1, 9, offset);
+  const ramadanNow = isRamadanDay(now, offset);
+
+  const tint = withAlpha(theme.primary, 0.1);
+  const warm = withAlpha(theme.accentWarm, theme.mode === 'dark' ? 0.28 : 0.24);
+  const textStyleUr = ur ? s.ur : null;
+
+  return (
+    <View style={[s.root, { backgroundColor: theme.background }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
+        <Hero variant="bar" compact ornament title={t('fasting.title')} onBack={goBack}>
+          <View
+            style={s.stats}
+            accessible
+            accessibilityLabel={t('fasting.stat.a11y', { owed, madeUp, voluntary })}
+          >
+            <Stat value={owed} label={t('fasting.stat.owed')} ur={ur} />
+            <View style={s.statDivider} />
+            <Stat value={madeUp} label={t('fasting.stat.madeUp')} ur={ur} />
+            <View style={s.statDivider} />
+            <Stat value={voluntary} label={t('fasting.stat.voluntary')} ur={ur} />
+          </View>
+        </Hero>
+
+        <View style={s.privacy} accessible accessibilityLabel={t('fasting.private')}>
+          <Ionicons name="lock-closed" size={13} color={theme.textSecondary} />
+          <Text style={[s.privacyText, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.private')}</Text>
+        </View>
+
+        {/* ═══ RAMADAN ═══ */}
+        <View style={[s.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
+          <View style={s.yearRow}>
+            <TouchableOpacity
+              onPress={() => stepYear(-1)}
+              disabled={year <= latestYear - YEARS_BACK}
+              style={[s.arrow, year <= latestYear - YEARS_BACK && s.hidden]}
+              accessibilityRole="button"
+              accessibilityLabel={t('fasting.ramadan.prev')}
+            >
+              <DirChevron dir="back" size={20} color={theme.primary} />
+            </TouchableOpacity>
+            <View style={s.yearText}>
+              <Text style={[s.cardTitle, { color: theme.text }, textStyleUr]} accessibilityRole="header">
+                {t('fasting.ramadan.title', { year })}
+              </Text>
+              {cells.length > 0 && (
+                <Text style={[s.cardSub, { color: theme.textSecondary }]}>
+                  {`${dayMonth(cells[0].date)} – ${dayMonth(cells[cells.length - 1].date)} ${cells[cells.length - 1].date.getFullYear()}`}
+                </Text>
+              )}
+            </View>
+            <TouchableOpacity
+              onPress={() => stepYear(1)}
+              disabled={year >= latestYear}
+              style={[s.arrow, year >= latestYear && s.hidden]}
+              accessibilityRole="button"
+              accessibilityLabel={t('fasting.ramadan.next')}
+            >
+              <DirChevron dir="forward" size={20} color={theme.primary} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={s.dowRow} importantForAccessibility="no-hide-descendants">
+            {WEEKDAYS.map((w) => (
+              <Text key={w} style={[s.dow, { color: theme.textTertiary }]}>{w}</Text>
+            ))}
+          </View>
+          <View style={s.grid}>
+            {Array.from({ length: lead }, (_, i) => <View key={`lead${i}`} style={s.cell} />)}
+            {cells.map((c) => {
+              const isSel = c.key === selected;
+              const future = c.when === 'future';
+              const label = t(future ? 'fasting.cell.a11yFuture' : c.missed ? 'fasting.cell.a11yMissed' : 'fasting.cell.a11yFasted', {
+                day: c.hijriDay,
+                date: shortDate(c.date),
+                reason: c.missed ? reasonLabel(c.missed) : '',
+              });
+              return (
+                <View key={c.key} style={s.cell}>
+                  <TouchableOpacity
+                    onPress={() => pickCell(c)}
+                    disabled={future}
+                    activeOpacity={0.7}
+                    style={[
+                      s.cellInner,
+                      { backgroundColor: future ? 'transparent' : c.missed ? warm : tint },
+                      c.when === 'today' && { borderWidth: 1.5, borderColor: theme.primary },
+                      isSel && { borderWidth: 2, borderColor: theme.text },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    accessibilityHint={future ? undefined : t('fasting.cell.hint')}
+                    accessibilityState={{ disabled: future, selected: isSel }}
+                  >
+                    <Text style={[s.cellDay, { color: future ? theme.textTertiary : c.missed ? theme.text : theme.primary }]}>{c.hijriDay}</Text>
+                    <Text style={[s.cellDate, { color: theme.textTertiary }]}>{c.date.getDate()}</Text>
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+          </View>
+
+          {sel && (
+            <View style={[s.panel, { backgroundColor: theme.surfaceMuted }]}>
+              <Text style={[s.panelTitle, { color: theme.text }, textStyleUr]}>
+                {t('fasting.ramadan.dayTitle', { day: sel.hijriDay, date: shortDate(sel.date) })}
+              </Text>
+              <View style={s.chips} accessibilityRole="radiogroup">
+                {([null, ...FAST_REASONS] as (FastReason | null)[]).map((r) => {
+                  const on = sel.missed === r;
+                  return (
+                    <TouchableOpacity
+                      key={r ?? 'fasted'}
+                      onPress={() => markDay(sel.key, r)}
+                      style={[s.chip, { backgroundColor: on ? theme.primary : theme.surfaceElevated, borderColor: on ? theme.primary : theme.border }]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on, checked: on }}
+                      accessibilityLabel={r ? reasonLabel(r) : t('fasting.ramadan.fasted')}
+                    >
+                      <Text style={[s.chipText, { color: on ? theme.textOnPrimary : theme.text }, textStyleUr]}>
+                        {r ? reasonLabel(r) : t('fasting.ramadan.fasted')}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          <View style={s.legend} importantForAccessibility="no-hide-descendants">
+            <View style={[s.swatch, { backgroundColor: tint }]} />
+            <Text style={[s.legendText, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.ramadan.fasted')}</Text>
+            <View style={[s.swatch, { backgroundColor: warm, marginStart: 12 }]} />
+            <Text style={[s.legendText, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.ramadan.missed')}</Text>
+          </View>
+          <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.ramadan.legend')}</Text>
+        </View>
+
+        {/* ═══ MAKE-UP (QADA) ═══ */}
+        <View style={[s.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
+          <Text style={[s.cardTitle, { color: theme.text }, textStyleUr]} accessibilityRole="header">{t('fasting.qada.title')}</Text>
+          <View style={s.qadaRow} accessible accessibilityLabel={`${owed} ${t('fasting.stat.owed')}. ${t('fasting.qada.line', { missed, madeUp })}`}>
+            <Text style={[s.bigNum, { color: theme.text }]}>{owed}</Text>
+            <View style={s.flex}>
+              <Text style={[s.rowLabel, { color: theme.text }, textStyleUr]}>{owed ? t('fasting.stat.owed') : t('fasting.qada.none')}</Text>
+              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.qada.line', { missed, madeUp })}</Text>
+            </View>
+          </View>
+          <TodayButton
+            show={canExtra && today?.kind !== 'voluntary'}
+            done={today?.kind === 'makeup'}
+            label={t('fasting.qada.log')}
+            doneLabel={t('fasting.qada.logged')}
+            onPress={() => logToday('makeup')}
+            ur={ur}
+          />
+          {!canExtra && <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]}>{t(ramadanNow ? 'fasting.notToday.ramadan' : 'fasting.notToday.eid')}</Text>}
+        </View>
+
+        {/* ═══ VOLUNTARY ═══ */}
+        <View style={[s.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
+          <Text style={[s.cardTitle, { color: theme.text }, textStyleUr]} accessibilityRole="header">{t('fasting.vol.title')}</Text>
+          <InfoRow
+            icon="moon-outline"
+            label={t('fasting.vol.shawwal')}
+            sub={inShawwal ? t('fasting.vol.shawwalNow', { count: Math.min(shawwal, 6) }) : shawwalStart ? t('fasting.vol.shawwalNext', { date: shortDate(shawwalStart) }) : ''}
+            ur={ur}
+          />
+          <InfoRow
+            icon="calendar-outline"
+            label={t('fasting.vol.monThu')}
+            sub={dayKey(monThu) === todayKey ? t('fasting.vol.today') : t('fasting.vol.next', { date: shortDate(monThu) })}
+            ur={ur}
+          />
+          <InfoRow
+            icon="star-outline"
+            label={t('fasting.vol.ashura')}
+            sub={kindToday === 'ashura' ? t('fasting.vol.today') : ashura ? t('fasting.vol.ashuraSub', { date: shortDate(ashura) }) : ''}
+            ur={ur}
+            last
+          />
+          <TodayButton
+            show={canExtra && today?.kind !== 'makeup'}
+            done={today?.kind === 'voluntary'}
+            label={t('fasting.vol.log')}
+            doneLabel={t('fasting.vol.logged')}
+            onPress={() => logToday('voluntary')}
+            ur={ur}
+          />
+          <View style={[s.divider, { backgroundColor: theme.border }]} />
+          <View style={s.switchRow}>
+            <View style={s.flex}>
+              <Text style={[s.rowLabel, { color: theme.text }, textStyleUr]}>{t('fasting.remind.label')}</Text>
+              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.remind.sub')}</Text>
+            </View>
+            <Switch
+              value={log.shawwalReminder}
+              onValueChange={toggleReminder}
+              trackColor={{ false: withAlpha(theme.textTertiary, 0.19), true: withAlpha(theme.primary, 0.31) }}
+              thumbColor={log.shawwalReminder ? theme.primary : theme.textTertiary}
+              accessibilityLabel={t('fasting.remind.label')}
+            />
+          </View>
+          {log.shawwalReminder && (remind === 'denied' || remind === 'unavailable') && (
+            <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]} accessibilityLiveRegion="polite">
+              {t(remind === 'denied' ? 'fasting.remind.denied' : 'fasting.remind.unavailable')}
+            </Text>
+          )}
+        </View>
+
+        {/* ═══ STREAK PAUSE ═══ */}
+        <View style={[s.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
+          <View style={s.switchRow}>
+            <View style={s.flex}>
+              <Text style={[s.rowLabel, { color: theme.text }, textStyleUr]}>{t('fasting.pause.label')}</Text>
+              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>
+                {pause ? t('fasting.pause.since', { date: shortDate(dateOfKey(pause.from)) }) : t('fasting.pause.sub')}
+              </Text>
+            </View>
+            <Switch
+              value={!!pause}
+              onValueChange={togglePause}
+              trackColor={{ false: withAlpha(theme.textTertiary, 0.19), true: withAlpha(theme.primary, 0.31) }}
+              thumbColor={pause ? theme.primary : theme.textTertiary}
+              accessibilityLabel={t('fasting.pause.label')}
+              accessibilityHint={t('fasting.pause.sub')}
+            />
+          </View>
+          <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.pause.note')}</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Stat({ value, label, ur }: { value: number; label: string; ur: boolean }) {
+  const { theme } = useTheme();
+  return (
+    <View style={s.statBox}>
+      <Text style={[s.statNum, { color: theme.textOnDark }]}>{value}</Text>
+      <Text style={[s.statLabel, { color: theme.textOnDarkMuted }, ur && s.statLabelUr]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function InfoRow({ icon, label, sub, ur, last }: { icon: string; label: string; sub: string; ur: boolean; last?: boolean }) {
+  const { theme } = useTheme();
+  return (
+    <>
+      <View style={s.infoRow} accessible accessibilityLabel={sub ? `${label}. ${sub}` : label}>
+        <View style={[s.infoIcon, { backgroundColor: withAlpha(theme.primary, 0.08) }]}>
+          <Ionicons name={icon as any} size={18} color={theme.primary} />
+        </View>
+        <View style={s.flex}>
+          <Text style={[s.rowLabel, { color: theme.text }, ur && s.ur]}>{label}</Text>
+          {!!sub && <Text style={[s.rowSub, { color: theme.textSecondary }, ur && s.ur]}>{sub}</Text>}
+        </View>
+      </View>
+      {!last && <View style={[s.infoDivider, { backgroundColor: theme.border }]} />}
+    </>
+  );
+}
+
+/** "I made up a fast today" → "✓ Made up today · Undo". Tapping again undoes it. */
+function TodayButton({
+  show, done, label, doneLabel, onPress, ur,
+}: { show: boolean; done: boolean; label: string; doneLabel: string; onPress: () => void; ur: boolean }) {
+  const { theme } = useTheme();
+  if (!show && !done) return null;
+  if (done) {
+    return (
+      <View style={[s.doneRow, { backgroundColor: withAlpha(theme.primary, 0.08) }]} accessibilityLiveRegion="polite">
+        <Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+        <Text style={[s.doneText, { color: theme.text }, ur && s.ur]}>{doneLabel}</Text>
+        <TouchableOpacity onPress={onPress} style={s.undo} accessibilityRole="button" accessibilityLabel={`${t('fasting.undo')}: ${doneLabel}`}>
+          <Text style={[s.undoText, { color: theme.primary }, ur && s.ur]}>{t('fasting.undo')}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={[s.button, { backgroundColor: theme.primary }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <Ionicons name="add-circle-outline" size={18} color={theme.textOnPrimary} />
+      <Text style={[s.buttonText, { color: theme.textOnPrimary }, ur && s.ur]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1 },
+  flex: { flex: 1 },
+  ur: { lineHeight: 24, letterSpacing: 0 },
+
+  // Same panel as the Salah Tracker's stats row.
+  stats: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
+    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: 16, paddingHorizontal: 8, marginTop: 6,
+  },
+  statBox: { alignItems: 'center', gap: 6, flex: 1, paddingHorizontal: 4 },
+  statNum: { fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  statLabel: { fontSize: 10, fontWeight: '600', letterSpacing: 0.2 },
+  statLabelUr: { fontSize: 11, letterSpacing: 0, lineHeight: 18 },
+  statDivider: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.1)' },
+
+  privacy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, marginHorizontal: 24 },
+  privacyText: { fontSize: 12, fontWeight: '500', textAlign: 'center', flexShrink: 1 },
+
+  card: {
+    marginHorizontal: 16, marginTop: 14, borderRadius: 20, borderWidth: 1, padding: 16,
+    ...Platform.select({
+      ios: { shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12 },
+      android: { elevation: 2 },
+    }),
+  },
+  cardTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  cardSub: { marginTop: 2, fontSize: 12, fontWeight: '500', textAlign: 'center' },
+
+  yearRow: { flexDirection: 'row', alignItems: 'center', marginTop: -6, marginHorizontal: -8, marginBottom: 8 },
+  arrow: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  hidden: { opacity: 0 },
+  yearText: { flex: 1, alignItems: 'center' },
+
+  dowRow: { flexDirection: 'row', marginBottom: 4 },
+  dow: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2.5 },
+  cellInner: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  cellDay: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  cellDate: { fontSize: 9.5, fontWeight: '500', marginTop: -1, fontVariant: ['tabular-nums'] },
+
+  panel: { marginTop: 10, borderRadius: 14, padding: 12 },
+  panelTitle: { fontSize: 14, fontWeight: '700', marginBottom: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: MIN_TOUCH - 6, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, justifyContent: 'center' },
+  chipText: { fontSize: 13, fontWeight: '600' },
+
+  legend: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
+  swatch: { width: 12, height: 12, borderRadius: 4, marginEnd: 6 },
+  legendText: { fontSize: 12, fontWeight: '500' },
+  note: { marginTop: 8, fontSize: 12, lineHeight: 17 },
+
+  qadaRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 },
+  bigNum: { fontSize: 34, fontWeight: '800', minWidth: 44, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  rowLabel: { fontSize: 15, fontWeight: '600' },
+  rowSub: { fontSize: 12, marginTop: 2 },
+
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 4, borderRadius: 14, marginTop: 14, paddingHorizontal: 14 },
+  buttonText: { fontSize: 15, fontWeight: '700' },
+  doneRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, borderRadius: 14, marginTop: 14, paddingStart: 14 },
+  doneText: { flex: 1, fontSize: 14, fontWeight: '600' },
+  undo: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  undoText: { fontSize: 14, fontWeight: '700' },
+
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  infoIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  infoDivider: { height: StyleSheet.hairlineWidth, marginStart: 48 },
+  divider: { height: StyleSheet.hairlineWidth, marginTop: 16, marginBottom: 4 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH, paddingVertical: 6 },
+});

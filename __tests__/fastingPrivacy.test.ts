@@ -18,7 +18,13 @@ const root = path.join(__dirname, '..');
 const PRIVATE_KEYS = [FASTING_LOG_KEY, STREAK_PAUSE_KEY];
 
 /** Modules that hold or show private fasting data. Their whole import tree is checked. */
-const PRIVATE_MODULES = ['lib/fastingLog.ts', 'lib/streakPause.ts', 'lib/salah/personalStreak.ts'];
+const PRIVATE_MODULES = [
+  'lib/fastingLog.ts',
+  'lib/streakPause.ts',
+  'lib/salah/personalStreak.ts',
+  'lib/fastingReminder.ts',
+  'app/tools/fasting.tsx',
+];
 
 /** Where a `sukoon_` sweep is allowed: the two "Reset all data" paths. */
 const RESET_SWEEPS = new Set(['lib/readingProgress.ts', 'app/tools/salah-settings.tsx']);

@@ -708,6 +708,10 @@ export const NotificationService = {
         case 'open-prayer':
           router.push('/tools/prayer');
           break;
+        case 'open-fasting':
+          // The Shawwal-six reminder (lib/fastingReminder)
+          router.push('/tools/fasting');
+          break;
         case 'open-quran':
           // Open last-read position or surah list
           router.push('/(tabs)/quran');
