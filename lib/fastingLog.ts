@@ -34,13 +34,25 @@ export type DayStatus =
 export interface FastingLog {
   v: 1;
   days: Record<string, DayStatus>;
+  /** Make-up fasts owed from before the user started tracking here (earlier years), set by hand. */
+  owedBefore: number;
   /** One local reminder on 2 Shawwal (after Eid) for the six fasts. */
   shawwalReminder: boolean;
 }
 
+/** The two kinds of fast the user logs on a day of their choosing. */
+export type FastKind = 'makeup' | 'voluntary';
+
+export const MAX_OWED_BEFORE = 999;
+
+const clampOwed = (n: unknown) => {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) ? Math.max(0, Math.min(MAX_OWED_BEFORE, v)) : 0;
+};
+
 export const FASTING_LOG_KEY = 'sukoon_private_fasting_v1';
 
-export const emptyLog = (): FastingLog => ({ v: 1, days: {}, shawwalReminder: false });
+export const emptyLog = (): FastingLog => ({ v: 1, days: {}, owedBefore: 0, shawwalReminder: false });
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -65,7 +77,7 @@ export function parseFastingLog(raw: string | null | undefined): FastingLog {
         if (st) days[k] = st;
       }
     }
-    return { v: 1, days, shawwalReminder: o.shawwalReminder === true };
+    return { v: 1, days, owedBefore: clampOwed(o.owedBefore), shawwalReminder: o.shawwalReminder === true };
   } catch {
     return emptyLog();
   }
@@ -107,9 +119,14 @@ export function madeUpCount(log: FastingLog): number {
   return Object.values(log.days).filter((s) => s.kind === 'makeup').length;
 }
 
-/** Make-up fasts still owed: missed Ramadan days minus those made up, never below zero. */
+/** Make-up fasts still owed: those from earlier years plus missed Ramadan days, minus those made up; never below zero. */
 export function qadaOutstanding(log: FastingLog): number {
-  return Math.max(0, missedCount(log) - madeUpCount(log));
+  return Math.max(0, log.owedBefore + missedCount(log) - madeUpCount(log));
+}
+
+/** Set the fasts owed from earlier years (a whole number, 0 … MAX_OWED_BEFORE). Pure. */
+export function setOwedBefore(log: FastingLog, n: number): FastingLog {
+  return { ...log, owedBefore: clampOwed(n) };
 }
 
 /** The days marked as missed for menstruation: excused, and they pause the Salah streak. */
@@ -215,6 +232,36 @@ export function shawwalCount(log: FastingLog, hijriYear: number, offset = 0): nu
 /** Whether a fast can be logged on `date` as a make-up or a voluntary one (not Ramadan, not a no-fast day). */
 export function canLogExtraFast(date: Date, offset = 0): boolean {
   return !isRamadanDay(date, offset) && !isNoFastDay(date, offset);
+}
+
+/**
+ * A day in the "add on another day" picker for `kind`:
+ *   on       logged as this kind (tap removes it)
+ *   off      free (tap adds it)
+ *   other    already holds another fast or a missed Ramadan mark (one status a day; not tappable)
+ *   blocked  not a day for it: still to come, in Ramadan, Eid or Tashreeq
+ */
+export type DayPick = 'on' | 'off' | 'other' | 'blocked';
+
+export function dayPick(log: FastingLog, key: string, kind: FastKind, todayKey: string, offset = 0): DayPick {
+  const st = log.days[key];
+  if (st?.kind === kind) return 'on';
+  if (key > todayKey || !canLogExtraFast(dateOfKey(key), offset)) return 'blocked';
+  return st ? 'other' : 'off';
+}
+
+/** Tap a day in the picker: adds or removes `kind` there; anything else is left as it is. Pure. */
+export function toggleFast(log: FastingLog, key: string, kind: FastKind, todayKey: string, offset = 0): FastingLog {
+  const pick = dayPick(log, key, kind, todayKey, offset);
+  if (pick === 'on') return setDay(log, key, null);
+  if (pick === 'off') return setDay(log, key, { kind });
+  return log;
+}
+
+/** How many `kind` fasts are logged in Gregorian month `month` (1–12) of `year`. */
+export function countInMonth(log: FastingLog, kind: FastKind, year: number, month: number): number {
+  const prefix = `${year}-${String(month).padStart(2, '0')}-`;
+  return Object.entries(log.days).filter(([k, s]) => s.kind === kind && k.startsWith(prefix)).length;
 }
 
 /** The next Monday or Thursday on or after `from` that is a voluntary fasting day (skips Ramadan, the Eids, Tashreeq). */

@@ -3,7 +3,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   canLogExtraFast,
+  countInMonth,
   dayKey,
+  dayPick,
+  MAX_OWED_BEFORE,
+  setOwedBefore,
+  toggleFast,
   defaultRamadanYear,
   emptyLog,
   nextMonThuFast,
@@ -205,6 +210,66 @@ describe('the screen\'s helpers', () => {
     expect([1, 4]).toContain(next.getDay());
     expect(canLogExtraFast(next)).toBe(true);
     expect(dayKey(nextMonThuFast(new Date(2026, 11, 28)))).toBe('2026-12-28'); // an ordinary Monday
+  });
+});
+
+describe('fasts owed from earlier years', () => {
+  it('count towards what is owed, and are clamped to a whole number', () => {
+    let log = setOwedBefore(emptyLog(), 12);
+    log = setDay(log, '2026-02-22', { kind: 'missed', reason: 'travel' });
+    log = logMakeUp(log, '2026-04-09');
+    expect(qadaOutstanding(log)).toBe(12); // 12 + 1 missed − 1 made up
+    expect(setOwedBefore(log, -4).owedBefore).toBe(0);
+    expect(setOwedBefore(log, 2.7).owedBefore).toBe(2);
+    expect(setOwedBefore(log, 5000).owedBefore).toBe(MAX_OWED_BEFORE);
+    expect(setOwedBefore(log, NaN).owedBefore).toBe(0);
+  });
+
+  it('a log saved before this field existed loads with 0', () => {
+    const old = JSON.stringify({ v: 1, days: { '2026-04-09': { kind: 'makeup' } }, shawwalReminder: false });
+    expect(parseFastingLog(old).owedBefore).toBe(0);
+    expect(parseFastingLog(JSON.stringify({ days: {}, owedBefore: '7' })).owedBefore).toBe(7);
+    expect(parseFastingLog(JSON.stringify({ days: {}, owedBefore: 'lots' })).owedBefore).toBe(0);
+  });
+});
+
+describe('add on another day (the day calendar)', () => {
+  const today = '2026-12-28';
+
+  it('a past ordinary day toggles on and off; the count follows', () => {
+    let log = emptyLog();
+    expect(dayPick(log, '2026-12-21', 'voluntary', today)).toBe('off');
+    log = toggleFast(log, '2026-12-21', 'voluntary', today);
+    log = toggleFast(log, '2026-12-24', 'voluntary', today);
+    expect(dayPick(log, '2026-12-21', 'voluntary', today)).toBe('on');
+    expect(countInMonth(log, 'voluntary', 2026, 12)).toBe(2);
+    log = toggleFast(log, '2026-12-21', 'voluntary', today);
+    expect(getDay(log, '2026-12-21')).toBeNull();
+    expect(countInMonth(log, 'voluntary', 2026, 12)).toBe(1);
+    expect(countInMonth(log, 'makeup', 2026, 12)).toBe(0);
+  });
+
+  it('today counts; the future, Ramadan and Eid do not', () => {
+    const log = emptyLog();
+    expect(dayPick(log, today, 'makeup', today)).toBe('off');
+    expect(dayPick(log, '2026-12-29', 'makeup', today)).toBe('blocked');
+    const r = ramadanDays(1447);
+    expect(dayPick(log, r[3].key, 'makeup', today)).toBe('blocked');
+    expect(dayPick(log, r[3].key, 'voluntary', today)).toBe('blocked');
+    const eid = dayKey(nextHijriDate(r[r.length - 1].date, 10, 1)!);
+    expect(dayPick(log, eid, 'voluntary', today)).toBe('blocked');
+    expect(toggleFast(log, eid, 'voluntary', today)).toBe(log); // untouched
+  });
+
+  it('one fast a day: a day holding the other kind is left alone', () => {
+    let log = toggleFast(emptyLog(), '2026-12-21', 'makeup', today);
+    expect(dayPick(log, '2026-12-21', 'voluntary', today)).toBe('other');
+    const after = toggleFast(log, '2026-12-21', 'voluntary', today);
+    expect(after).toBe(log);
+    expect(getDay(log, '2026-12-21')).toEqual({ kind: 'makeup' });
+    // A make-up logged in the calendar is made up like any other.
+    log = setDay(log, '2026-02-22', { kind: 'missed', reason: 'health' });
+    expect(qadaOutstanding(log)).toBe(0);
   });
 });
 
