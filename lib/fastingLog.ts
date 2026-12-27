@@ -212,6 +212,43 @@ export function shawwalCount(log: FastingLog, hijriYear: number, offset = 0): nu
   return n;
 }
 
+/** Whether a fast can be logged on `date` as a make-up or a voluntary one (not Ramadan, not a no-fast day). */
+export function canLogExtraFast(date: Date, offset = 0): boolean {
+  return !isRamadanDay(date, offset) && !isNoFastDay(date, offset);
+}
+
+/** The next Monday or Thursday on or after `from` that is a voluntary fasting day (skips Ramadan, the Eids, Tashreeq). */
+export function nextMonThuFast(from: Date, offset = 0): Date {
+  let d = nextMonThu(from);
+  for (let i = 0; i < 60 && !canLogExtraFast(d, offset); i++) d = nextMonThu(shiftDays(d, 1));
+  return d;
+}
+
+/** The Ramadan to show first: this year's once it has begun, otherwise last year's. */
+export function defaultRamadanYear(today: Date, offset = 0): number {
+  const h = gregorianToHijriAdjusted(today, offset);
+  return h.month >= 9 ? h.year : h.year - 1;
+}
+
+export interface RamadanCell extends RamadanDay {
+  /** past or today: can be marked; future: not yet */
+  when: 'past' | 'today' | 'future';
+  /** the reason it was missed, or null (counted as fasted, or still to come) */
+  missed: FastReason | null;
+}
+
+/** The grid for one Ramadan: every day, when it falls relative to `todayKey`, and its mark. */
+export function ramadanCells(log: FastingLog, hijriYear: number, todayKey: string, offset = 0): RamadanCell[] {
+  return ramadanDays(hijriYear, offset).map((d) => {
+    const st = log.days[d.key];
+    return {
+      ...d,
+      when: d.key < todayKey ? 'past' : d.key === todayKey ? 'today' : 'future',
+      missed: st?.kind === 'missed' ? st.reason : null,
+    };
+  });
+}
+
 /** Voluntary fasts logged in Hijri year `hijriYear`. */
 export function voluntaryCount(log: FastingLog, hijriYear: number, offset = 0): number {
   let n = 0;

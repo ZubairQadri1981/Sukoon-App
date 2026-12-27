@@ -2,8 +2,12 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  canLogExtraFast,
   dayKey,
+  defaultRamadanYear,
   emptyLog,
+  nextMonThuFast,
+  ramadanCells,
   FASTING_LOG_KEY,
   FastingStore,
   getDay,
@@ -165,6 +169,42 @@ describe('Ramadan and the voluntary days', () => {
     expect(shawwalCount(log, 1448)).toBe(4);
     expect(voluntaryCount(log, 1448)).toBe(5);
     expect(shawwalCount(log, 1447)).toBe(0);
+  });
+});
+
+describe('the screen\'s helpers', () => {
+  it('defaultRamadanYear: this year once Ramadan has begun, else last year', () => {
+    const r1447 = ramadanDays(1447);
+    const dayBefore = new Date(r1447[0].date);
+    dayBefore.setDate(dayBefore.getDate() - 1);
+    expect(defaultRamadanYear(dayBefore)).toBe(1446);
+    expect(defaultRamadanYear(r1447[0].date)).toBe(1447);
+    expect(defaultRamadanYear(new Date(2026, 11, 28))).toBe(1447); // Rajab 1448
+  });
+
+  it('ramadanCells: past / today / future, and the reason of a missed day', () => {
+    const days = ramadanDays(1447);
+    const todayKey = days[10].key;
+    const log = setDay(emptyLog(), days[3].key, { kind: 'missed', reason: 'travel' });
+    const cells = ramadanCells(log, 1447, todayKey);
+    expect(cells).toHaveLength(days.length);
+    expect(cells[3].missed).toBe('travel');
+    expect(cells[4].missed).toBeNull();
+    expect([cells[9].when, cells[10].when, cells[11].when]).toEqual(['past', 'today', 'future']);
+  });
+
+  it('canLogExtraFast and nextMonThuFast skip Ramadan and the Eids', () => {
+    const r = ramadanDays(1448);
+    expect(canLogExtraFast(r[5].date)).toBe(false);
+    const eid = nextHijriDate(new Date(2026, 11, 28), 10, 1)!;
+    expect(canLogExtraFast(eid)).toBe(false);
+    expect(canLogExtraFast(new Date(2026, 11, 28, 12))).toBe(true);
+    // From the start of Ramadan, the next Mon/Thu fast is after Eid.
+    const next = nextMonThuFast(r[0].date);
+    expect(next > r[r.length - 1].date).toBe(true);
+    expect([1, 4]).toContain(next.getDay());
+    expect(canLogExtraFast(next)).toBe(true);
+    expect(dayKey(nextMonThuFast(new Date(2026, 11, 28)))).toBe('2026-12-28'); // an ordinary Monday
   });
 });
 
