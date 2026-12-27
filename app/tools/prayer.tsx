@@ -2,7 +2,8 @@
  * PrayerTimesScreen — today's times, in the Salah Tracker's visual language.
  *
  *   header   back · title · azan settings, the gold ornament, where the times
- *            are for and today's Gregorian · Hijri date, and a stats-style
+ *            are for and today's Gregorian · Hijri date, the sun arc (the day
+ *            as a sun path, the token moving with the clock) and a stats-style
  *            panel: next prayer · begins · time left
  *   cards    the six times as Tracker-style cards; a bell per prayer toggles
  *            its azan alert
@@ -37,6 +38,7 @@ import { PrayerTimesService } from '@/lib/prayerTimes';
 import Hero, { HeroIconButton } from '@/components/Hero';
 import { AuthorityLine } from '@/components/prayer/AuthorityLine';
 import NextPrayerPanel, { NextPrayerPanelSkeleton } from '@/components/prayer/NextPrayerPanel';
+import LiveSunArc, { SunArcSkeleton } from '@/components/prayer/SunArc';
 import PrayerRow, { RamadanRole, RowState } from '@/components/prayer/PrayerRow';
 import { prayerArabicName } from '@/components/prayer/prayerStyle';
 import ToolStateCard from '@/components/ToolStateCard';
@@ -175,6 +177,9 @@ export default function PrayerTimesScreen() {
               onPress={p.isHighLat ? () => router.push({ pathname: '/tools/salah-settings', params: { focus: 'highlat' } }) : undefined}
             />
           )}
+
+          {status === 'loading' && <SunArcSkeleton />}
+          {status === 'ready' && times && <LiveSunArc times={times} tz={p.tz} next={next} />}
 
           {status === 'loading' && <NextPrayerPanelSkeleton />}
           {status === 'ready' && next && <NextPrayerPanel next={next} tz={p.tz} />}
