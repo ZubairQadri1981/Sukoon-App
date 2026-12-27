@@ -336,13 +336,13 @@ export default function ShareSheet({ request, onClose }: { request: ShareRequest
         >
           {busy ? (
             <>
-              <ActivityIndicator color="#FFFFFF" size="small" />
-              <Text style={styles.primaryText}>{t('share.preparing')}</Text>
+              <ActivityIndicator color={theme.textOnPrimary} size="small" />
+              <Text style={[styles.primaryText, { color: theme.textOnPrimary }]}>{t('share.preparing')}</Text>
             </>
           ) : (
             <>
-              <Ionicons name="share-social" size={19} color="#FFFFFF" />
-              <Text style={styles.primaryText}>{t('share.shareImage')}</Text>
+              <Ionicons name="share-social" size={19} color={theme.textOnPrimary} />
+              <Text style={[styles.primaryText, { color: theme.textOnPrimary }]}>{t('share.shareImage')}</Text>
             </>
           )}
         </Pressable>
@@ -384,7 +384,7 @@ function Segmented<T extends string>({
     <View style={[styles.segmented, { backgroundColor: theme.surfaceMuted }]} accessibilityRole="radiogroup">
       {options.map((o) => {
         const selected = o.value === value;
-        const fg = selected ? '#FFFFFF' : theme.textSecondary;
+        const fg = selected ? theme.textOnPrimary : theme.textSecondary;
         return (
           <Pressable
             key={o.value}

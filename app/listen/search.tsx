@@ -10,6 +10,8 @@ import { useRouter } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
+import DirChevron from '@/components/DirChevron';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { RADIUS, SPACING } from '@/constants/theme';
 import { t, useLocale } from '@/lib/i18n';
 import { Book } from '@/lib/audiobooks/types';
@@ -39,6 +41,7 @@ export default function ListenSearchScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + 8 }}>
+      <ScreenStatusBar overHero={false} />
       <View style={styles.searchRow}>
         <TouchableOpacity
           onPress={() => goBack()}
@@ -46,7 +49,7 @@ export default function ListenSearchScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirChevron dir="back" size={24} color={theme.text} />
         </TouchableOpacity>
         <View style={[styles.inputWrap, { backgroundColor: theme.surfaceMuted }]}>
           <Ionicons name="search" size={16} color={theme.textTertiary} />
@@ -96,7 +99,7 @@ export default function ListenSearchScreen() {
                 <NarrationBadge type={item.narrationType} compact />
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
+            <DirChevron dir="forward" size={16} color={theme.textTertiary} />
           </TouchableOpacity>
         )}
       />

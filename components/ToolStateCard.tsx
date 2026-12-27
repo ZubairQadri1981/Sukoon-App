@@ -45,7 +45,7 @@ export default function ToolStateCard({
         style={[s.primary, { backgroundColor: theme.primary }]}
         accessibilityRole="button"
       >
-        <Text style={s.primaryText}>{primaryLabel}</Text>
+        <Text style={[s.primaryText, { color: theme.textOnPrimary }]}>{primaryLabel}</Text>
       </TouchableOpacity>
 
       {!!secondaryLabel && !!onSecondary && (

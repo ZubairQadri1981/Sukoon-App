@@ -22,7 +22,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
-import { RADIUS, SPACING } from '@/constants/theme';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
+import { BRAND, RADIUS, SPACING } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 import { t, useLocale } from '@/lib/i18n';
 import { audiobookControls, useAudiobookPlayer } from '@/contexts/AudiobookPlayerContext';
 import { formatPlayerTime } from '@/lib/audiobooks/player';
@@ -64,6 +66,7 @@ export default function FullPlayerScreen() {
     // Player opened with nothing loaded (e.g. after stop) — return to Listen.
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ScreenStatusBar overHero={false} />
         <TouchableOpacity onPress={() => goBack()} accessibilityRole="button">
           <Text style={{ color: theme.primaryMuted, fontWeight: '600' }}>{t('common.back')}</Text>
         </TouchableOpacity>
@@ -128,7 +131,7 @@ export default function FullPlayerScreen() {
             {t('listen.chapterOf', { n: chapterIndex + 1, total: chapters.length })} · {book.narrator}
           </Text>
           <View style={{ marginTop: 8, alignItems: 'center' }}>
-            <NarrationBadge type={book.narrationType} />
+            <NarrationBadge type={book.narrationType} onHero />
           </View>
         </View>
 
@@ -207,12 +210,12 @@ export default function FullPlayerScreen() {
             accessibilityLabel={isPlaying ? t('listen.player.pause') : t('listen.player.play')}
           >
             {isBuffering ? (
-              <ActivityIndicator size="large" color={theme.primary} />
+              <ActivityIndicator size="large" color={BRAND.forest} />
             ) : (
               <Ionicons
                 name={isPlaying ? 'pause' : 'play'}
                 size={38}
-                color={theme.primary}
+                color={BRAND.forest}
                 style={!isPlaying ? { marginLeft: 4 } : undefined}
               />
             )}
@@ -535,7 +538,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   secondaryBtnActive: {
-    backgroundColor: 'rgba(212,175,55,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
   },
   secondaryText: {
     color: 'rgba(255,255,255,0.92)',

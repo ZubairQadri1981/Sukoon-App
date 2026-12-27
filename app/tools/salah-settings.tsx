@@ -28,6 +28,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { NotificationService, NotificationPreferences, PrayerName, ScheduleHealth } from '@/lib/notificationService';
 import { t, useLocale } from '@/lib/i18n';
 import { PrayerTimesService } from '@/lib/prayerTimes';
@@ -86,17 +88,6 @@ const to24 = (hr12: number, pm: boolean): number => {
    SHARED COMPONENTS
    ═══════════════════════════════════════════════ */
 
-function Ornament() {
-  const { theme } = useTheme();
-  return (
-    <View style={st.ornRow}>
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-      <View style={[st.ornDm, { backgroundColor: `${theme.gold}80` }]} />
-      <View style={[st.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-    </View>
-  );
-}
-
 /** `localized`: the title is a translated string — Urdu needs no letter-spacing (it breaks the joins). */
 function Section({ title, children, localized }: { title: string; children: React.ReactNode; localized?: boolean }) {
   const { theme } = useTheme();
@@ -128,7 +119,7 @@ function Row({
           <Text style={[st.rowLabel, { color: theme.text }]}>{label}</Text>
           {sub ? <Text style={[st.rowSub, { color: theme.textTertiary }]}>{sub}</Text> : null}
         </View>
-        {right || (onPress && <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />)}
+        {right || (onPress && <DirChevron dir="forward" size={16} color={theme.textTertiary} />)}
       </TouchableOpacity>
       {!last && <View style={[st.rowDiv, { backgroundColor: theme.border }]} />}
     </>
@@ -145,7 +136,7 @@ function Pills({ value, onChange }: { value: number; onChange: (v: number) => vo
           <TouchableOpacity key={v}
             onPress={() => { onChange(v); Haptics.selectionAsync().catch(() => {}); }}
             style={[st.pill, { backgroundColor: on ? theme.primary : theme.surfaceMuted }]}>
-            <Text style={[st.pillTxt, { color: on ? '#fff' : theme.textSecondary }]}>
+            <Text style={[st.pillTxt, { color: on ? theme.textOnPrimary : theme.textSecondary }]}>
               {v === 0 ? 'Off' : `${v} min`}
             </Text>
           </TouchableOpacity>
@@ -375,7 +366,7 @@ function ClockPicker({
               <TouchableOpacity key={v} activeOpacity={0.7}
                 onPress={() => { setPm(v === 'PM'); Haptics.selectionAsync().catch(() => {}); }}
                 style={[st.ckAmPmBtn, on && { backgroundColor: theme.primary }]}>
-                <Text style={[st.ckAmPmTxt, { color: on ? '#fff' : theme.textTertiary }]}>{v}</Text>
+                <Text style={[st.ckAmPmTxt, { color: on ? theme.textOnPrimary : theme.textTertiary }]}>{v}</Text>
               </TouchableOpacity>
             );
           })}
@@ -423,7 +414,7 @@ function ClockPicker({
               left: x, top: y,
               backgroundColor: sel ? theme.primary : 'transparent',
             }]}>
-              <Text style={[st.ckNumTxt, { color: sel ? '#fff' : theme.text }]}>
+              <Text style={[st.ckNumTxt, { color: sel ? theme.textOnPrimary : theme.text }]}>
                 {phase === 'h' ? v : String(v).padStart(2, '0')}
               </Text>
             </View>
@@ -476,10 +467,10 @@ function ClockPicker({
 
         <TouchableOpacity onPress={handleNext} activeOpacity={0.7}
           style={[st.ckBtnFilled, { backgroundColor: theme.primary }]}>
-          <Text style={st.ckBtnFilledTxt}>
+          <Text style={[st.ckBtnFilledTxt, { color: theme.textOnPrimary }]}>
             {phase === 'h' ? 'Next' : 'Done'}
           </Text>
-          <Ionicons name={phase === 'h' ? 'arrow-forward' : 'checkmark'} size={15} color="#fff" />
+          <Ionicons name={phase === 'h' ? 'arrow-forward' : 'checkmark'} size={15} color={theme.textOnPrimary} />
         </TouchableOpacity>
       </View>
     </Animated.View>
@@ -775,27 +766,13 @@ export default function SalahTrackerSettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
 
         {/* ═══ HEADER ═══ */}
-        <LinearGradient colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={[st.hdr, { paddingTop: insets.top + 6 }]}>
-
-          <View style={st.hdrRow}>
-            <TouchableOpacity style={st.hdrBack} onPress={() => goBack()} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
-            </TouchableOpacity>
-            <View style={{ alignItems: 'center' }}>
-              <Text style={st.hdrTitle}>Tracker Settings</Text>
-              <Ornament />
-            </View>
-            <View style={{ width: 36 }} />
-          </View>
-        </LinearGradient>
+        <Hero variant="bar" ornament title="Tracker Settings" onBack={() => goBack()} />
 
         {!loading && prefs && (
           <>
             {/* ═══ PRAYER NOTIFICATIONS ═══ */}
             <Section title="PRAYER NOTIFICATIONS">
-              <Row icon="notifications-outline" bg="#40916C"
+              <Row icon="notifications-outline" bg={theme.accentGradient[1]}
                 label="Prayer Time Alerts"
                 sub={prefs.enabled ? 'Enabled — Azan at prayer time' : 'Disabled'}
                 right={<Switch {...sw(prefs.enabled, toggleMaster)} />}
@@ -820,7 +797,7 @@ export default function SalahTrackerSettingsScreen() {
                           { borderColor: on ? theme.primary : `${theme.textTertiary}35` },
                           on && { backgroundColor: theme.primary, borderColor: theme.primary },
                         ]}>
-                          {on && <Ionicons name="checkmark-sharp" size={10} color="#fff" />}
+                          {on && <Ionicons name="checkmark-sharp" size={10} color={theme.textOnPrimary} />}
                         </View>
                       </TouchableOpacity>
                     );
@@ -878,7 +855,7 @@ export default function SalahTrackerSettingsScreen() {
                                   on && { backgroundColor: theme.primary },
                                 ]}
                               >
-                                {on && <Ionicons name="checkmark-sharp" size={12} color="#fff" />}
+                                {on && <Ionicons name="checkmark-sharp" size={12} color={theme.textOnPrimary} />}
                               </View>
                               <Text style={[st.hlName, { color: theme.text, fontWeight: on ? '700' : '600' }, ur && st.hlNameUr]}>
                                 {name}
@@ -922,7 +899,7 @@ export default function SalahTrackerSettingsScreen() {
               <Section title={t('reliability.title').toUpperCase()}>
                 <Text style={[st.relIntro, { color: theme.textSecondary }]}>{t('reliability.subtitle')}</Text>
 
-                <Row icon="notifications-circle-outline" bg="#40916C"
+                <Row icon="notifications-circle-outline" bg={theme.accentGradient[1]}
                   label={t('reliability.permission')}
                   sub={health ? t(`reliability.${health.permission}`) : '…'}
                   right={health?.permission === 'denied' ? (
@@ -1011,7 +988,7 @@ export default function SalahTrackerSettingsScreen() {
             {/* ═══ DAILY REMINDERS ═══ */}
             <Section title="DAILY REMINDERS">
               {/* Salah tracker - Fixed at 10:00 PM with smart notifications */}
-              <Row icon="checkmark-circle-outline" bg="#40916C"
+              <Row icon="checkmark-circle-outline" bg={theme.accentGradient[1]}
                 label="Salah Tracker Reminder"
                 sub={prefs.salahTrackerReminder
                   ? `Daily reminder at ${fmt12(prefs.salahTrackerTime)}`
@@ -1037,8 +1014,8 @@ export default function SalahTrackerSettingsScreen() {
               <View style={{ marginTop: 14 }}>
                 {/* Header */}
                 <View style={st.qrHead}>
-                  <View style={[st.qrIconBox, { backgroundColor: `${theme.gold}18` }]}>
-                    <Ionicons name="book-outline" size={17} color={theme.gold} />
+                  <View style={[st.qrIconBox, { backgroundColor: `${theme.accentWarm}18` }]}>
+                    <Ionicons name="book-outline" size={17} color={theme.accentWarm} />
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[st.rowLabel, { color: theme.text }]}>Quran Reading</Text>
@@ -1089,7 +1066,7 @@ export default function SalahTrackerSettingsScreen() {
                         <Ionicons
                           name={clockOpen ? 'close' : 'create-outline'}
                           size={14}
-                          color={clockOpen ? '#fff' : theme.primary}
+                          color={clockOpen ? theme.textOnPrimary : theme.primary}
                         />
                       </TouchableOpacity>
                     </View>
@@ -1117,11 +1094,11 @@ export default function SalahTrackerSettingsScreen() {
                     {isCustom && !clockOpen && (
                       <TouchableOpacity onPress={resetQuranTime} activeOpacity={0.7}
                         style={[st.qrReset, {
-                          backgroundColor: `${theme.gold}10`,
-                          borderColor: `${theme.gold}25`,
+                          backgroundColor: `${theme.accentWarm}10`,
+                          borderColor: `${theme.accentWarm}25`,
                         }]}>
-                        <Ionicons name="refresh-outline" size={14} color={theme.gold} />
-                        <Text style={[st.qrResetTxt, { color: theme.gold }]}>
+                        <Ionicons name="refresh-outline" size={14} color={theme.accentWarm} />
+                        <Text style={[st.qrResetTxt, { color: theme.accentWarm }]}>
                           Reset to Fajr + 20 min
                         </Text>
                       </TouchableOpacity>
@@ -1174,18 +1151,6 @@ const st = StyleSheet.create({
   relAction: { fontSize: 14, fontWeight: '700' },
   relTip: { fontSize: 12, lineHeight: 18, marginTop: 10, marginHorizontal: 2 },
   root: { flex: 1 },
-
-  /* Ornament — identical to tracker */
-  ornRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 },
-  ornLine: { width: 28, height: 1 },
-  ornDm: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-
-  /* Header — matches tracker hdr */
-  hdr: { paddingHorizontal: 20, paddingBottom: 20, overflow: 'hidden' },
-
-  hdrRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  hdrBack: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
-  hdrTitle: { fontSize: 18, fontWeight: '700', color: '#fff', letterSpacing: -0.3 },
 
   /* Section — matches calCard pattern */
   section: {

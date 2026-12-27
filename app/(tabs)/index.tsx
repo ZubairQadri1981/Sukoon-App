@@ -24,6 +24,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroIconButton } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import QuranVoiceModal from '@/components/QuranVoiceModal';
@@ -35,12 +37,14 @@ import { formatHijri } from '@/lib/hijri';
 import { prayerNameKey } from '@/lib/prayerFormat';
 import { shouldAutoSubmitVoice, speechLangForLocale, VOICE_SUBMIT_DELAY_MS } from '@/lib/voiceSubmit';
 import { t, useLocale } from '@/lib/i18n';
-import { SHADOWS, RADIUS, SPACING, TYPOGRAPHY, MIN_TOUCH } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
+import { BRAND, SHADOWS, RADIUS, SPACING, TYPOGRAPHY, MIN_TOUCH } from '@/constants/theme';
 import { useShare } from '@/contexts/ShareContext';
 import { EmotionService } from '@/lib/emotionService';
 
 const { width } = Dimensions.get('window');
 const CARD_GAP = 12;
+const CTA_IDLE_DARK = ['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.06)'] as const;
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -95,6 +99,10 @@ const SectionDivider = ({ borderColor }: { borderColor: string }) => (
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
+  // Dark mode gets its own treatment of the hero search, the icon wells and the feature cards;
+  // light mode is the owner's reference look and must not move (see docs/design-system.md).
+  const isDark = theme.mode === 'dark';
+  const wellAlpha = (light: string, dark: string) => (isDark ? dark : light);
   const { sizes } = useFontSize();
   const { shareAyah } = useShare();
   const router = useRouter();
@@ -296,6 +304,16 @@ export default function HomeScreen() {
   }, []);
 
   const canAnalyze = emotionText.trim().length > 0 && !isRecording && !isSubmitting && !voiceDetecting;
+  // The Find Guidance button: idle = a quiet ghost in dark (a dimmed green slab looked muddy), mint once there is text.
+  const ctaActive = canAnalyze || isSubmitting || voiceDetecting;
+  const ctaInk = isDark ? (ctaActive ? theme.textOnPrimary : withAlpha(theme.textOnDark, 0.55)) : '#fff';
+  const ctaColors = isDark
+    ? ctaActive
+      ? ([theme.primaryLight, theme.primary] as const)
+      : CTA_IDLE_DARK
+    : theme.actionGradient1;
+  // Dark feature cards (Daily Ayah, closing verse) reuse the header's colours, lit from the top-left.
+  const reversedHeader = [theme.headerGradient[2], theme.headerGradient[1], theme.headerGradient[0]] as const;
 
   // Memoized callbacks — no inline functions in JSX
   const handleTextChange = useCallback((text: string) => {
@@ -357,45 +375,40 @@ export default function HomeScreen() {
       >
         {/* ═══════════════ HERO HEADER ═══════════════ */}
         <Animated.View style={{ opacity: heroFade, transform: [{ translateY: heroSlide }] }}>
-          <LinearGradient
-            colors={theme.headerGradient as [string, string, string]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.heroGradient, { paddingTop: insets.top + 16 }]}
-          >
+          <Hero style={[styles.heroGradient, { paddingTop: insets.top + 16 }]}>
 
 
             {/* Top bar */}
             <View style={styles.heroTopBar}>
               <View>
-                <Text style={styles.heroDate}>
+                <Text style={[styles.heroDate, { color: theme.textOnDarkMuted }]}>
                   {formatHijri(new Date())}
                 </Text>
               </View>
               <View style={styles.heroTopRight}>
-                <TouchableOpacity style={styles.heroIconBtn} activeOpacity={0.7} onPress={() => router.push('/notifications' as any)}>
-                  <Ionicons name="notifications-outline" size={20} color="rgba(255,255,255,0.85)" />
-                </TouchableOpacity>
+                <HeroIconButton icon="notifications-outline" onPress={() => router.push('/notifications' as any)} />
               </View>
             </View>
 
             {/* Greeting */}
             <View style={styles.heroGreeting}>
               <Text style={styles.heroGreetingText}>{getGreeting()}</Text>
-              <Text style={styles.heroSubtitle}>Find peace through Quranic guidance</Text>
+              <Text style={[styles.heroSubtitle, { color: theme.textOnDarkMuted }]}>Find peace through Quranic guidance</Text>
             </View>
 
             {/* ── Guidance Input ── */}
             <View style={[
               styles.guidanceCard,
-              { backgroundColor: theme.surfaceElevated },
-              inputFocused && { shadowColor: theme.gold },
-              isRecording && { borderWidth: 1.5, borderColor: theme.accent + '30' },
+              isDark ? styles.guidanceCardDark : { backgroundColor: theme.surfaceElevated },
+              inputFocused && { shadowColor: theme.accentWarm },
+              !isDark && isRecording && { borderWidth: 1.5, borderColor: theme.accent + '30' },
             ]}>
               <View style={[
                 styles.guidanceInputRow,
-                { backgroundColor: theme.surfaceMuted },
+                isDark ? styles.guidanceInputRowDark : { backgroundColor: theme.surfaceMuted },
+                isDark && inputFocused && { borderColor: withAlpha(theme.primary, 0.75) },
                 isRecording && { backgroundColor: theme.accent + '06' },
+                isDark && isRecording && { borderColor: withAlpha(theme.accent, 0.5) },
               ]}>
                 {isRecording ? (
                   <View style={styles.recordingLeft}>
@@ -482,32 +495,32 @@ export default function HomeScreen() {
                 onPress={handleAnalyze}
                 disabled={!canAnalyze}
                 activeOpacity={0.8}
-                style={{ opacity: canAnalyze || isSubmitting || voiceDetecting ? 1 : 0.4 }}
+                style={{ opacity: isDark || ctaActive ? 1 : 0.4 }}
               >
                 <LinearGradient
-                  colors={['#143D2B', '#2D6A4F']}
+                  colors={ctaColors}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.guidanceBtn}
                 >
                   {isSubmitting || voiceDetecting ? (
-                    <ActivityIndicator size={16} color="#fff" />
+                    <ActivityIndicator size={16} color={ctaInk} />
                   ) : (
-                    <Ionicons name="sparkles" size={16} color="#fff" />
+                    <Ionicons name="sparkles" size={16} color={ctaInk} />
                   )}
-                  <Text style={styles.guidanceBtnText}>
+                  <Text style={[styles.guidanceBtnText, { color: ctaInk }]}>
                     {voiceDetecting ? t('voice.detecting') : isSubmitting ? 'Finding...' : 'Find Guidance'}
                   </Text>
                 </LinearGradient>
               </TouchableOpacity>
             </View>
-          </LinearGradient>
+          </Hero>
         </Animated.View>
 
         <View style={styles.body}>
 
           {/* ═══════════════ STATS STRIP ═══════════════ */}
-          <Animated.View style={[styles.statsStrip, { backgroundColor: theme.surfaceElevated, shadowColor: theme.shadowColor }, sectionAnims[0]]}>
+          <Animated.View style={[styles.statsStrip, { backgroundColor: theme.surfaceElevated, shadowColor: theme.shadowColor }, isDark && { borderWidth: 1, borderColor: theme.border }, sectionAnims[0]]}>
             {/* Next Prayer — tap for the full schedule */}
             <TouchableOpacity
               style={styles.statItem}
@@ -520,7 +533,7 @@ export default function HomeScreen() {
                   : t('prayer.title')
               }
             >
-              <View style={[styles.statIconWrap, { backgroundColor: theme.primaryMuted + '20' }]}>
+              <View style={[styles.statIconWrap, { backgroundColor: theme.primaryMuted + wellAlpha('20', '33') }]}>
                 <Ionicons name="moon-outline" size={16} color={theme.primary} />
               </View>
               <View style={styles.statTextWrap}>
@@ -543,8 +556,8 @@ export default function HomeScreen() {
 
             {/* Streak */}
             <View style={styles.statItem}>
-              <View style={[styles.statIconWrap, { backgroundColor: theme.goldLight + '30' }]}>
-                <Ionicons name="flame-outline" size={16} color={theme.gold} />
+              <View style={[styles.statIconWrap, { backgroundColor: theme.accentWarm + '30' }]}>
+                <Ionicons name="flame-outline" size={16} color={theme.accentWarm} />
               </View>
               <View style={styles.statTextWrap}>
                 <Text style={[styles.statLabel, { color: theme.textTertiary }]}>Streak</Text>
@@ -562,7 +575,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/quran')}
               activeOpacity={0.7}
             >
-              <View style={[styles.statIconWrap, { backgroundColor: theme.emotionLost + '20' }]}>
+              <View style={[styles.statIconWrap, { backgroundColor: theme.emotionLost + wellAlpha('20', '33') }]}>
                 <Ionicons name="book-outline" size={16} color={theme.emotionLost} />
               </View>
               <View style={styles.statTextWrap}>
@@ -582,7 +595,7 @@ export default function HomeScreen() {
                 style={[styles.resumeCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}
               >
                 <View style={styles.resumeLeft}>
-                  <View style={[styles.resumeIconWrap, { backgroundColor: theme.primaryMuted + '20' }]}>
+                  <View style={[styles.resumeIconWrap, { backgroundColor: theme.primaryMuted + wellAlpha('20', '33') }]}>
                     <Ionicons name="bookmark" size={18} color={theme.primary} />
                   </View>
                   <View style={styles.resumeTextWrap}>
@@ -590,7 +603,7 @@ export default function HomeScreen() {
                     <Text style={[styles.resumeSub, { color: theme.textSecondary }]}>{lastSeen.surahName ? `${lastSeen.surahName}` : `Surah ${lastSeen.surah}`} · Ayah {lastSeen.ayah}</Text>
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+                <DirChevron dir="forward" size={18} color={theme.textTertiary} />
               </TouchableOpacity>
             </Animated.View>
           )}
@@ -609,7 +622,7 @@ export default function HomeScreen() {
                   activeOpacity={0.75}
                   style={[styles.emotionCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}
                 >
-                  <View style={[styles.emotionIconWrap, { backgroundColor: em.color + '14' }]}>
+                  <View style={[styles.emotionIconWrap, { backgroundColor: em.color + wellAlpha('14', '26') }]}>
                     <Ionicons name={em.icon} size={22} color={em.color} />
                   </View>
                   <Text style={[styles.emotionLabel, { color: theme.text }]}>{em.name}</Text>
@@ -629,16 +642,16 @@ export default function HomeScreen() {
                   {dailyAyah.surahName} ({dailyAyah.surah}:{dailyAyah.ayah})
                 </Text>
               </View>
-              <View style={styles.ayahCard}>
+              <View style={[styles.ayahCard, isDark && { borderWidth: 1, borderColor: theme.border }]}>
                 <LinearGradient
-                  colors={[theme.headerGradient[0], theme.headerGradient[1]]}
+                  colors={isDark ? reversedHeader : [theme.headerGradient[0], theme.headerGradient[1]]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.ayahGradient}
                 >
                   {/* Decorative corner */}
                   <View style={styles.ayahCornerDecor}>
-                    <Ionicons name="sparkles" size={14} color={theme.gold + '80'} />
+                    <Ionicons name="sparkles" size={14} color={theme.onHeroWarm + '80'} />
                   </View>
 
                   <Text style={[styles.ayahEnglish, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{dailyAyah.english}</Text>
@@ -649,8 +662,8 @@ export default function HomeScreen() {
 
                   <View style={styles.ayahFooter}>
                     <View style={styles.ayahRefPill}>
-                      <Ionicons name="book-outline" size={12} color={theme.gold} />
-                      <Text style={[styles.ayahRefText, { color: theme.gold + 'D9' }]}>
+                      <Ionicons name="book-outline" size={12} color={theme.onHeroWarm} />
+                      <Text style={[styles.ayahRefText, { color: theme.onHeroWarm + 'D9' }]}>
                         {dailyAyah.surahName} · {dailyAyah.surah}:{dailyAyah.ayah}
                       </Text>
                     </View>
@@ -717,10 +730,10 @@ export default function HomeScreen() {
 
           {/* ═══════════════ GUIDANCE TIPS ═══════════════ */}
           <Animated.View style={[styles.section, sectionAnims[5]]}>
-            <View style={[styles.tipsCard, { backgroundColor: theme.surfaceWarm, borderColor: theme.gold + '26' }]}>
+            <View style={[styles.tipsCard, { backgroundColor: theme.surfaceWarm, borderColor: theme.accentWarm + '26' }]}>
               <View style={styles.tipsIconRow}>
-                <View style={[styles.tipsIconWrap, { backgroundColor: theme.gold + '1F' }]}>
-                  <Ionicons name="bulb-outline" size={18} color={theme.gold} />
+                <View style={[styles.tipsIconWrap, { backgroundColor: theme.accentWarm + wellAlpha('1F', '2E') }]}>
+                  <Ionicons name="bulb-outline" size={18} color={theme.accentWarm} />
                 </View>
                 <Text style={[styles.tipsTitle, { color: theme.text }]}>Tips for Better Guidance</Text>
               </View>
@@ -730,7 +743,7 @@ export default function HomeScreen() {
                 'Express what kind of guidance you seek',
               ].map((tip, i) => (
                 <View key={i} style={styles.tipRow}>
-                  <View style={[styles.tipDot, { backgroundColor: theme.gold }]} />
+                  <View style={[styles.tipDot, { backgroundColor: theme.accentWarm }]} />
                   <Text style={[styles.tipText, { color: theme.textSecondary }]}>{tip}</Text>
                 </View>
               ))}
@@ -739,27 +752,27 @@ export default function HomeScreen() {
 
           {/* ═══════════════ CLOSING VERSE ═══════════════ */}
           <Animated.View style={[styles.section, sectionAnims[6]]}>
-            <View style={styles.closingCard}>
+            <View style={[styles.closingCard, isDark && { borderWidth: 1, borderColor: theme.border }]}>
               <LinearGradient
-                colors={theme.headerGradient as [string, string, string]}
+                colors={(isDark ? reversedHeader : theme.headerGradient) as unknown as [string, string, string]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.closingGradient}
               >
                 <View style={styles.closingDecoTop}>
-                  <Text style={[styles.closingDecoChar, { color: theme.gold }]}>﷽</Text>
+                  <Text style={[styles.closingDecoChar, { color: theme.onHeroWarm }]}>﷽</Text>
                 </View>
 
                 <Text style={styles.closingArabic}>
                   أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
                 </Text>
 
-                <View style={[styles.closingQuoteLine, { backgroundColor: theme.gold + '59' }]} />
+                <View style={[styles.closingQuoteLine, { backgroundColor: theme.onHeroWarm + '59' }]} />
 
                 <Text style={styles.closingEnglish}>
                   "Verily, in the remembrance of Allah{'\n'}do hearts find rest."
                 </Text>
-                <Text style={styles.closingRef}>Surah Ar-Ra'd · 13:28</Text>
+                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }]}>Surah Ar-Ra'd · 13:28</Text>
               </LinearGradient>
             </View>
           </Animated.View>
@@ -779,7 +792,7 @@ export default function HomeScreen() {
           style={styles.voiceDockBtn}
         >
           <LinearGradient
-            colors={['#1B4332', '#2D6A4F', '#52B788']}
+            colors={theme.actionGradient1}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.voiceDockGradient}
@@ -806,9 +819,6 @@ const styles = StyleSheet.create({
   heroGradient: {
     paddingHorizontal: 22,
     paddingBottom: 30,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
   },
 
   heroTopBar: {
@@ -819,21 +829,12 @@ const styles = StyleSheet.create({
   },
   heroDate: {
     fontSize: 13,
-    color: 'rgba(255,255,255,0.6)',
     fontWeight: '500',
     letterSpacing: 0.3,
   },
   heroTopRight: {
     flexDirection: 'row',
     gap: 6,
-  },
-  heroIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   heroGreeting: {
     marginBottom: 24,
@@ -847,7 +848,6 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     fontSize: 14.5,
-    color: 'rgba(255,255,255,0.65)',
     fontWeight: '400',
     letterSpacing: 0.3,
   },
@@ -866,6 +866,16 @@ const styles = StyleSheet.create({
       android: { elevation: 8 },
     }),
   },
+  // Dark: no outer card (a box inside a box inside the hero read heavy). The field is a ghost
+  // panel on the hero and the button sits directly under it.
+  guidanceCardDark: {
+    padding: 0,
+    backgroundColor: 'transparent',
+    ...Platform.select({
+      ios: { shadowOpacity: 0 },
+      android: { elevation: 0 },
+    }),
+  },
   guidanceInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -873,6 +883,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
     marginBottom: 10,
+  },
+  guidanceInputRowDark: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    borderRadius: 16,
+    marginBottom: 12,
   },
   guidanceInput: {
     flex: 1,
@@ -1185,7 +1202,7 @@ const styles = StyleSheet.create({
   },
   ayahRefText: {
     fontSize: 12,
-    color: 'rgba(212,163,115,0.85)',
+    color: withAlpha(BRAND.cream, 0.85),
     fontWeight: '500',
   },
 
@@ -1299,7 +1316,6 @@ const styles = StyleSheet.create({
   },
   closingRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },
@@ -1315,7 +1331,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#1B4332',
+        shadowColor: BRAND.forest,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.45,
         shadowRadius: 18,

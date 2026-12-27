@@ -22,6 +22,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { EmotionService } from '@/lib/emotionService';
@@ -234,8 +235,8 @@ export default function EmotionResultScreen() {
               </LinearGradient>
             </View>
             <Text style={s.loadingTitle}>{slow ? t('emotion.slow.title') : t('emotion.loading.title')}</Text>
-            <Text style={s.loadingSub}>{slow ? t('emotion.slow.body') : t('emotion.loading.sub')}</Text>
-            <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" style={{ marginTop: 20 }} />
+            <Text style={[s.loadingSub, { color: theme.textOnDarkMuted }]}>{slow ? t('emotion.slow.body') : t('emotion.loading.sub')}</Text>
+            <ActivityIndicator size="small" color={theme.textOnDarkMuted} style={{ marginTop: 20 }} />
 
             {slow && !staticEmotion && (
               <View style={s.slowActions}>
@@ -270,12 +271,7 @@ export default function EmotionResultScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[s.header, { paddingTop: insets.top + 10 }]}
-        >
+        <Hero style={[s.header, { paddingTop: insets.top + 10 }]}>
           {/* Pattern */}
           <View style={s.headerPat}>
             {[...Array(5)].map((_, i) => (
@@ -297,9 +293,7 @@ export default function EmotionResultScreen() {
 
           {/* Back row */}
           <View style={s.headerBar}>
-            <TouchableOpacity style={s.headerBtn} onPress={() => goBack()} activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
-            </TouchableOpacity>
+            <HeroBackButton onPress={() => goBack()} />
             <Text style={s.headerBarTitle}>Guidance</Text>
             <View style={{ width: 36 }} />
           </View>
@@ -310,11 +304,11 @@ export default function EmotionResultScreen() {
               <Ionicons name="chatbubble-ellipses-outline" size={16} color={theme.accent} />
             </View>
             <View style={s.quoteContent}>
-              <Text style={s.quoteLabel}>You expressed</Text>
+              <Text style={[s.quoteLabel, { color: theme.textOnDarkMuted }]}>You expressed</Text>
               <Text style={s.quoteText}>"{text}"</Text>
             </View>
           </View>
-        </LinearGradient>
+        </Hero>
 
         {/* ═══════════════ BODY ═══════════════ */}
         <Animated.View
@@ -341,8 +335,8 @@ export default function EmotionResultScreen() {
                   style={[s.noticeBtn, { backgroundColor: theme.primary }]}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="refresh" size={14} color="#fff" />
-                  <Text style={s.noticeBtnText}>{t('emotion.retry')}</Text>
+                  <Ionicons name="refresh" size={14} color={theme.textOnPrimary} />
+                  <Text style={[s.noticeBtnText, { color: theme.textOnPrimary }]}>{t('emotion.retry')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -354,8 +348,8 @@ export default function EmotionResultScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[s.sectionTitle, { color: theme.text }]}>Detected Emotions</Text>
                 {analysisSource === 'api' && (
-                  <View style={{ backgroundColor: '#2D6A4F18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
-                    <Text style={{ fontSize: 10, fontWeight: '700', color: '#2D6A4F' }}>AI</Text>
+                  <View style={{ backgroundColor: `${theme.accent}18`, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                    <Text style={{ fontSize: 10, fontWeight: '700', color: theme.accent }}>AI</Text>
                   </View>
                 )}
               </View>
@@ -410,7 +404,7 @@ export default function EmotionResultScreen() {
                     <View style={s.verseTopRow}>
                       <View style={s.verseRefRow}>
                         <LinearGradient
-                          colors={['#143D2B', '#2D6A4F']}
+                          colors={theme.accentGradient}
                           style={s.verseRefBadge}
                         >
                           <Text style={s.verseRefBadgeText}>
@@ -447,7 +441,7 @@ export default function EmotionResultScreen() {
                     </View>
 
                     {/* Gold divider */}
-                    <View style={[s.goldLine, { backgroundColor: theme.goldLight }]} />
+                    <View style={[s.goldLine, { backgroundColor: theme.accentWarm }]} />
 
                     {/* English */}
                     <Text style={[s.englishText, { color: theme.textSecondary, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{verse.english}</Text>
@@ -499,7 +493,7 @@ export default function EmotionResultScreen() {
             style={s.newSearchWrap}
           >
             <LinearGradient
-              colors={['#143D2B', '#2D6A4F']}
+              colors={theme.accentGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={s.newSearchBtn}
@@ -585,16 +579,12 @@ const s = StyleSheet.create({
   },
   loadingSub: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.65)',
   },
 
   /* ─── Header ─── */
   header: {
     paddingHorizontal: 20,
     paddingBottom: 20,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
   },
   headerPat: {
     ...StyleSheet.absoluteFillObject,
@@ -611,14 +601,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 16,
-  },
-  headerBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   headerBarTitle: {
     fontSize: 16,
@@ -653,7 +635,6 @@ const s = StyleSheet.create({
   quoteLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: 'rgba(255,255,255,0.5)',
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     marginBottom: 4,

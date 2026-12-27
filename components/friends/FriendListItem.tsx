@@ -111,7 +111,7 @@ const STATUS_LABEL: Record<StatusKind, string> = {
 };
 
 const STATUS_BG: Record<StatusKind, (t: any) => string> = {
-  milestone: t => `${t.gold}25`,
+  milestone: t => `${t.accentWarm}25`,
   broken: t => `${t.error}1A`,
   active: t => `${t.primary}18`,
   atRisk: t => `${t.warning}1F`,

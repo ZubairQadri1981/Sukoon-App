@@ -28,6 +28,10 @@ import Constants from 'expo-constants';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import TabHero from '@/components/TabHero';
+import DirChevron from '@/components/DirChevron';
+import { BRAND } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { QuranService } from '@/lib/quranService';
 import { DataSyncService } from '@/lib/dataSyncService';
@@ -191,41 +195,12 @@ export default function SettingsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
-        >
-          {/* Decorative circles */}
-          <View style={styles.headerPattern}>
-            {[...Array(5)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.patternCircle,
-                  {
-                    width: 100 + i * 50,
-                    height: 100 + i * 50,
-                    top: -10 + i * 8,
-                    right: -30 + i * 12,
-                    opacity: 0.03 + i * 0.008,
-                  },
-                ]}
-              />
-            ))}
-          </View>
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="settings-outline" size={18} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>Settings</Text>
-            <Text style={styles.headerSub}>Customize your Sukoon experience</Text>
-          </Animated.View>
-        </LinearGradient>
+        <TabHero
+          title="Settings"
+          subtitle="Customize your Sukoon experience"
+          icon="settings-outline"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
+        />
 
         <View style={styles.body}>
 
@@ -297,7 +272,7 @@ export default function SettingsScreen() {
                 >
                   بِسۡمِ اللّٰهِ الرَّحۡمٰنِ الرَّحِيۡمِ
                 </Text>
-                <View style={styles.previewDivider} />
+                <View style={[styles.previewDivider, { backgroundColor: `${theme.accentWarm}4D` }]} />
                 <Text
                   style={[
                     styles.previewEnglish,
@@ -434,7 +409,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -457,7 +432,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -479,7 +454,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
             </View>
@@ -511,7 +486,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -524,8 +499,8 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
               >
                 <View style={styles.rowLeft}>
-                  <View style={[styles.iconWrap, { backgroundColor: theme.gold + '14' }]}>
-                    <Ionicons name="star-outline" size={18} color={theme.gold} />
+                  <View style={[styles.iconWrap, { backgroundColor: theme.accentWarm + '14' }]}>
+                    <Ionicons name="star-outline" size={18} color={theme.accentWarm} />
                   </View>
                   <View style={styles.rowTextWrap}>
                     <Text style={[styles.rowTitle, { color: theme.text }]}>Rate the App</Text>
@@ -533,7 +508,7 @@ export default function SettingsScreen() {
                   </View>
                 </View>
                 <View style={[styles.rowArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={14} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
 
@@ -591,7 +566,7 @@ export default function SettingsScreen() {
                 style={styles.closingGradient}
               >
                 <View style={styles.closingDecoTop}>
-                  <Text style={styles.closingDecoChar}>﷽</Text>
+                  <Text style={[styles.closingDecoChar, { color: theme.onHeroWarm }]}>﷽</Text>
                 </View>
                 <Text style={styles.closingArabic}>
                   وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ
@@ -600,7 +575,7 @@ export default function SettingsScreen() {
                 <Text style={styles.closingEnglish}>
                   "And whoever relies upon Allah,{'\n'}then He is sufficient for him."
                 </Text>
-                <Text style={styles.closingRef}>Surah At-Talaq · 65:3</Text>
+                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }]}>Surah At-Talaq · 65:3</Text>
               </LinearGradient>
             </View>
           </Animated.View>
@@ -671,8 +646,8 @@ export default function SettingsScreen() {
                   activeOpacity={0.8}
                 >
                   {savingName
-                    ? <ActivityIndicator color="#fff" />
-                    : <Text style={[styles.modalButtonText, { color: '#fff' }]}>Save</Text>}
+                    ? <ActivityIndicator color={theme.textOnPrimary} />
+                    : <Text style={[styles.modalButtonText, { color: nameDraft.trim() ? theme.textOnPrimary : theme.textTertiary }]}>Save</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -692,32 +667,7 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
-  },
-  headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
 
-  headerIconRow: { marginBottom: 14 },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-    letterSpacing: 0.2,
-  },
 
   /* ─── Body ─── */
   body: {
@@ -834,7 +784,6 @@ const styles = StyleSheet.create({
   previewDivider: {
     width: 24,
     height: 1.5,
-    backgroundColor: 'rgba(212,163,115,0.3)',
     marginVertical: 8,
   },
   previewEnglish: {
@@ -897,7 +846,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: '#1F3621', // the logo's own background
+    backgroundColor: BRAND.forest, // the logo's own background
   },
   creditsLogoMark: {
     width: 46,
@@ -929,7 +878,6 @@ const styles = StyleSheet.create({
   },
   closingDecoChar: {
     fontSize: 28,
-    color: '#D4A373', // accent color, visible on gradient
   },
   closingArabic: {
     fontSize: 22,
@@ -943,7 +891,7 @@ const styles = StyleSheet.create({
   closingDivider: {
     width: 32,
     height: 2,
-    backgroundColor: 'rgba(212,163,115,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
     borderRadius: 1,
     marginBottom: 14,
   },
@@ -957,7 +905,6 @@ const styles = StyleSheet.create({
   },
   closingRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },

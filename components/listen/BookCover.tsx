@@ -39,18 +39,16 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
     );
   }
 
-  // Typographic cover: gold-framed gradient, serif-feel title block —
-  // reads as a designed book cover, not an empty state.
-  const isRecitation = book.narrationType === 'recitation';
+  // Typographic cover: cream-framed gradient, serif-feel title block —
+  // reads as a designed book cover, not an empty state. Every fallback cover is the
+  // forest hero gradient (a gradient built from `primary` is a fill, never a hero),
+  // so cream ink reads on it in both modes; narration type is told by the badge.
+  const ink = theme.onHeroWarm;
   const frameInset = Math.max(4, size * 0.045);
 
   return (
     <LinearGradient
-      colors={
-        isRecitation
-          ? ([theme.primary, theme.primaryLight] as [string, string])
-          : (theme.headerGradient as unknown as [string, string, ...string[]])
-      }
+      colors={theme.headerGradient as unknown as [string, string, ...string[]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.fallback, { width: size, height: h, borderRadius: radius }]}
@@ -63,24 +61,27 @@ export default function BookCover({ book, size, height, borderRadius }: BookCove
             bottom: frameInset,
             left: frameInset,
             right: frameInset,
-            borderColor: `${theme.goldLight}66`,
+            borderColor: `${ink}66`,
             borderRadius: Math.max(4, radius - frameInset),
           },
         ]}
       />
-      <View style={[styles.rule, { backgroundColor: theme.goldLight, width: size * 0.22 }]} />
+      <View style={[styles.rule, { backgroundColor: ink, width: size * 0.22 }]} />
       <Text
         numberOfLines={3}
-        style={[styles.fallbackTitle, { fontSize: Math.max(11, size * 0.095) }]}
+        style={[
+          styles.fallbackTitle,
+          { fontSize: Math.max(11, size * 0.095), color: theme.textOnDark },
+        ]}
       >
         {book.title}
       </Text>
-      <View style={[styles.rule, { backgroundColor: theme.goldLight, width: size * 0.22 }]} />
+      <View style={[styles.rule, { backgroundColor: ink, width: size * 0.22 }]} />
       <Text
         numberOfLines={1}
         style={[
           styles.fallbackAuthor,
-          { fontSize: Math.max(9, size * 0.062), color: `${theme.goldLight}CC` },
+          { fontSize: Math.max(9, size * 0.062), color: `${ink}CC` },
         ]}
       >
         {book.author}
@@ -107,7 +108,6 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   fallbackTitle: {
-    color: '#FFFFFF',
     fontWeight: '700',
     textAlign: 'center',
     letterSpacing: 0.2,

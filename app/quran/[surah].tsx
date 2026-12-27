@@ -27,6 +27,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroOrnament } from '@/components/Hero';
+import DirChevron from '@/components/DirChevron';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import QuranService, { Ayah, SurahData } from '@/lib/quranService';
 import audioPlayer, { PlayerState, RepeatMode } from '@/lib/audioPlayer';
@@ -34,6 +37,8 @@ import { ReadingProgress } from '@/lib/readingProgress';
 import TafseerService, { TafseerSource } from '@/lib/tafseerService';
 import { useShare } from '@/contexts/ShareContext';
 import { t } from '@/lib/i18n';
+import { BRAND } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -102,22 +107,6 @@ function pageGlobalOffset(pages: Ayah[][], pageIdx: number): number {
   return off;
 }
 
-/* ─── Ornament ─── */
-const Ornament = React.memo(function Ornament({ variant = 'diamond' }: { variant?: 'diamond' | 'dot' }) {
-  const { theme } = useTheme();
-  return (
-    <View style={s.ornRow}>
-      <View style={[s.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-      {variant === 'diamond' ? (
-        <View style={[s.ornDiamond, { backgroundColor: `${theme.gold}80` }]} />
-      ) : (
-        <View style={[s.ornDot, { backgroundColor: `${theme.gold}66` }]} />
-      )}
-      <View style={[s.ornLine, { backgroundColor: `${theme.gold}4D` }]} />
-    </View>
-  );
-});
-
 /* ═══════════════════════════════════════════════
    HEADER
    ═══════════════════════════════════════════════ */
@@ -131,40 +120,33 @@ const SurahHeader = React.memo(function SurahHeader({
   const { theme } = useTheme();
 
   return (
-    <LinearGradient
-      colors={theme.headerGradient}
-      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={[s.header, { paddingTop: insets.top + 6 }]}
-    >
-
+    <Hero style={[s.header, { paddingTop: insets.top + 6 }]}>
       <View style={s.headerBar}>
-        <TouchableOpacity style={s.headerBtn} onPress={onBack} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={20} color="#fff" />
-        </TouchableOpacity>
+        <HeroBackButton onPress={onBack} />
       </View>
       <View style={s.headerCenter}>
-        <Ornament variant="diamond" />
+        <HeroOrnament style={s.orn} />
         <Text style={s.headerArabic}>{arabicName}</Text>
         <Text style={s.headerEnglish}>{englishName}</Text>
         {(ayahCount || revelationType) && (
           <View style={s.headerMeta}>
             {revelationType && (
               <View style={s.metaPill}>
-                <Ionicons name={revelationType === 'Meccan' ? 'sunny-outline' : 'moon-outline'} size={11} color="rgba(255,255,255,0.6)" />
+                <Ionicons name={revelationType === 'Meccan' ? 'sunny-outline' : 'moon-outline'} size={11} color={theme.textOnDarkMuted} />
                 <Text style={s.metaPillText}>{revelationType}</Text>
               </View>
             )}
             {ayahCount && (
               <View style={s.metaPill}>
-                <Ionicons name="layers-outline" size={11} color="rgba(255,255,255,0.6)" />
+                <Ionicons name="layers-outline" size={11} color={theme.textOnDarkMuted} />
                 <Text style={s.metaPillText}>{ayahCount} Verses</Text>
               </View>
             )}
           </View>
         )}
-        <Ornament variant="dot" />
+        <HeroOrnament variant="dot" style={s.orn} />
       </View>
-    </LinearGradient>
+    </Hero>
   );
 });
 
@@ -229,17 +211,17 @@ const SurahIntro = React.memo(function SurahIntro({ isPageMode, bismillahText }:
     return (
       <View style={s.bisPageWrap}>
         <View style={s.bisPageOrnRow}>
-          <View style={[s.bisPageLine, { backgroundColor: `${theme.gold}35` }]} />
-          <View style={[s.bisPageDm, { backgroundColor: `${theme.gold}50` }]} />
-          <View style={[s.bisPageLine, { backgroundColor: `${theme.gold}35` }]} />
+          <View style={[s.bisPageLine, { backgroundColor: `${theme.accentWarm}35` }]} />
+          <View style={[s.bisPageDm, { backgroundColor: `${theme.accentWarm}50` }]} />
+          <View style={[s.bisPageLine, { backgroundColor: `${theme.accentWarm}35` }]} />
         </View>
         <Text style={[s.bisPageBismillah, { color: theme.arabicText, fontSize: sizes.arabicLarge + 2 }]}>
           {displayText}
         </Text>
         <View style={s.bisPageOrnRow}>
-          <View style={[s.bisPageLine, { backgroundColor: `${theme.gold}35` }]} />
-          <View style={[s.bisPageDotSmall, { backgroundColor: `${theme.gold}40` }]} />
-          <View style={[s.bisPageLine, { backgroundColor: `${theme.gold}35` }]} />
+          <View style={[s.bisPageLine, { backgroundColor: `${theme.accentWarm}35` }]} />
+          <View style={[s.bisPageDotSmall, { backgroundColor: `${theme.accentWarm}40` }]} />
+          <View style={[s.bisPageLine, { backgroundColor: `${theme.accentWarm}35` }]} />
         </View>
       </View>
     );
@@ -250,15 +232,15 @@ const SurahIntro = React.memo(function SurahIntro({ isPageMode, bismillahText }:
       <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bisGrad}>
         <View style={[s.bisCr, s.bisCrTL]} /><View style={[s.bisCr, s.bisCrTR]} />
         <View style={[s.bisCr, s.bisCrBL]} /><View style={[s.bisCr, s.bisCrBR]} />
-        <Ornament variant="diamond" />
+        <HeroOrnament style={s.orn} />
         <Text style={[s.bisBismillahText, { fontSize: sizes.arabicLarge + 2 }]}>
           {displayText}
         </Text>
-        <View style={[s.bisDiv, { backgroundColor: `${theme.gold}4D` }]} />
-        <Text style={[s.bisTrans, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>
+        <View style={[s.bisDiv, { backgroundColor: `${theme.onHeroWarm}4D` }]} />
+        <Text style={[s.bisTrans, { color: theme.textOnDarkMuted, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>
           In the name of Allah, the Most Gracious, the Most Merciful
         </Text>
-        <Ornament variant="dot" />
+        <HeroOrnament variant="dot" style={s.orn} />
       </LinearGradient>
     </View>
   );
@@ -305,12 +287,12 @@ const PageFrame = React.memo(function PageFrame({
 
   return (
     <View style={s.frameWrap}>
-      <View style={[s.pageFrame, { backgroundColor: theme.surfaceElevated, borderColor: `${theme.gold}22`, shadowColor: theme.shadowColor }]}>
+      <View style={[s.pageFrame, { backgroundColor: theme.surfaceElevated, borderColor: `${theme.accentWarm}22`, shadowColor: theme.shadowColor }]}>
         {/* Top edge */}
         <View style={s.pageEdge}>
-          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.gold}25` }]} />
-          <View style={[s.pageEdgeDm, { backgroundColor: `${theme.gold}40` }]} />
-          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.gold}25` }]} />
+          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.accentWarm}25` }]} />
+          <View style={[s.pageEdgeDm, { backgroundColor: `${theme.accentWarm}40` }]} />
+          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.accentWarm}25` }]} />
         </View>
 
         {/* Flowing Arabic — FULL WIDTH, no sidebar */}
@@ -336,7 +318,7 @@ const PageFrame = React.memo(function PageFrame({
                     }}
                     style={[
                       playing && { fontWeight: '700', color: theme.primary },
-                      sel && { backgroundColor: `${theme.gold}14` },
+                      sel && { backgroundColor: `${theme.accentWarm}14` },
                       saved && !playing && !sel && { color: theme.primary },
                     ]}
                   >{ay.text}</Text>
@@ -354,13 +336,13 @@ const PageFrame = React.memo(function PageFrame({
           <View style={[s.pageActBar, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
             <View style={s.pageActLeft}>
               <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.pageActBadge}>
-                <Text style={s.pageActBadgeT}>{ayahs[selected].numberInSurah}</Text>
+                <Text style={[s.pageActBadgeT, { color: theme.textOnPrimary }]}>{ayahs[selected].numberInSurah}</Text>
               </LinearGradient>
               <Text style={[s.pageActLabel, { color: theme.textSecondary }]}>Ayah {ayahs[selected].numberInSurah}</Text>
             </View>
             <View style={s.pageActBtns}>
-              <TouchableOpacity style={[s.pageActBtn, { backgroundColor: `${theme.gold}12` }]} onPress={() => onBookmark(ayahs[selected])} activeOpacity={0.7}>
-                <Ionicons name={isVerseSaved(surahNumber, ayahs[selected].numberInSurah) ? 'bookmark' : 'bookmark-outline'} size={14} color={isVerseSaved(surahNumber, ayahs[selected].numberInSurah) ? theme.gold : theme.textTertiary} />
+              <TouchableOpacity style={[s.pageActBtn, { backgroundColor: `${theme.accentWarm}12` }]} onPress={() => onBookmark(ayahs[selected])} activeOpacity={0.7}>
+                <Ionicons name={isVerseSaved(surahNumber, ayahs[selected].numberInSurah) ? 'bookmark' : 'bookmark-outline'} size={14} color={isVerseSaved(surahNumber, ayahs[selected].numberInSurah) ? theme.accentWarm : theme.textTertiary} />
               </TouchableOpacity>
               <TouchableOpacity style={[s.pageActBtn, { backgroundColor: theme.surfaceMuted }]} onPress={() => shareAyah({ surahName, surahNumber, ayahNumber: ayahs[selected].numberInSurah, arabic: ayahs[selected].text, english: ayahs[selected].translation, urdu: ayahs[selected].urduTranslation })} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('share.a11y.shareAyah')}>
                 <Ionicons name="share-outline" size={14} color={theme.textTertiary} />
@@ -374,13 +356,13 @@ const PageFrame = React.memo(function PageFrame({
 
         {/* Bottom edge with page number indicator */}
         <View style={s.pageEdge}>
-          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.gold}25` }]} />
-          <View style={[s.pageNumPill, { backgroundColor: `${theme.gold}10` }]}>
+          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.accentWarm}25` }]} />
+          <View style={[s.pageNumPill, { backgroundColor: `${theme.accentWarm}10` }]}>
             <Text style={[s.pageEdgeNum, { color: theme.primaryMuted }]}>{pageNumber}</Text>
-            <Text style={[s.pageSep, { color: `${theme.gold}40` }]}>/</Text>
-            <Text style={[s.pageTotalNum, { color: `${theme.gold}70` }]}>{totalPages}</Text>
+            <Text style={[s.pageSep, { color: `${theme.accentWarm}40` }]}>/</Text>
+            <Text style={[s.pageTotalNum, { color: `${theme.accentWarm}70` }]}>{totalPages}</Text>
           </View>
-          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.gold}25` }]} />
+          <View style={[s.pageEdgeLine, { backgroundColor: `${theme.accentWarm}25` }]} />
         </View>
       </View>
     </View>
@@ -453,7 +435,7 @@ const VerseCard = React.memo(function VerseCard({
             colors={isPlaying ? [theme.primaryLight, theme.primary] : [theme.surfaceMuted, theme.surfaceMuted]} 
             style={s.vBadge}
           >
-            <Text style={[s.vBadgeT, { color: theme.textSecondary }, isPlaying && { color: '#fff' }]}>{ayahNumber}</Text>
+            <Text style={[s.vBadgeT, { color: theme.textSecondary }, isPlaying && { color: theme.textOnPrimary }]}>{ayahNumber}</Text>
           </LinearGradient>
           <View style={s.vActions}>
             <TouchableOpacity 
@@ -461,10 +443,10 @@ const VerseCard = React.memo(function VerseCard({
               onPress={onPlay} 
               activeOpacity={0.7}
             >
-              <Ionicons name={isPlaying ? 'pause' : 'play'} size={14} color={isPlaying ? '#fff' : theme.textTertiary} />
+              <Ionicons name={isPlaying ? 'pause' : 'play'} size={14} color={isPlaying ? theme.textOnPrimary : theme.textTertiary} />
             </TouchableOpacity>
             <TouchableOpacity style={s.vActBtn} onPress={onBookmark} activeOpacity={0.7}>
-              <Ionicons name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size={16} color={isBookmarked ? theme.gold : theme.textTertiary} />
+              <Ionicons name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size={16} color={isBookmarked ? theme.accentWarm : theme.textTertiary} />
             </TouchableOpacity>
             <TouchableOpacity style={s.vActBtn} onPress={onShare} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('share.a11y.shareAyah')}>
               <Ionicons name="share-outline" size={16} color={theme.textTertiary} />
@@ -478,7 +460,7 @@ const VerseCard = React.memo(function VerseCard({
         ]}>{arabicText}</Text>
         {hasTrans && (
           <View style={s.vTransWrap}>
-            <View style={[s.vGoldLine, { backgroundColor: `${theme.gold}4D` }]} />
+            <View style={[s.vGoldLine, { backgroundColor: `${theme.accentWarm}4D` }]} />
             {showEnglish && englishText && <View style={s.vTransBlock}><Text style={[s.vTransLabel, { color: theme.textTertiary }]}>TRANSLATION</Text><Text style={[s.vEnglish, { color: theme.textSecondary, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{englishText}</Text></View>}
             {showUrdu && urduText && <View style={s.vTransBlock}><Text style={[s.vUrduLabel, { color: theme.textTertiary }]}>اردو ترجمہ</Text><Text style={[s.vUrdu, { color: theme.textSecondary, fontSize: sizes.urdu, lineHeight: sizes.urduLine }]}>{urduText}</Text></View>}
             {showTafseer && tafseerLoading && !tafseerText && <View style={s.vTransBlock}><Text style={[isRtlTafseer ? s.vUrduLabel : s.vTransLabel, { color: theme.textTertiary }]}>{tafseerLabel}</Text><ActivityIndicator size="small" color={theme.primaryMuted} style={{ marginTop: 8 }} /></View>}
@@ -541,7 +523,7 @@ const PersistentPlayer = React.memo(function PersistentPlayer({
           {/* Left: tappable info → expand */}
           <TouchableOpacity onPress={toggleExpand} activeOpacity={0.7} style={s.ppLeft}>
             <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.ppBadge}>
-              <Ionicons name={isActive ? 'musical-notes' : 'book-outline'} size={14} color="#fff" />
+              <Ionicons name={isActive ? 'musical-notes' : 'book-outline'} size={14} color={theme.textOnPrimary} />
             </LinearGradient>
             <View style={s.ppInf}>
               <Text style={[s.ppTitle, { color: theme.text }]} numberOfLines={1}>
@@ -576,8 +558,8 @@ const PersistentPlayer = React.memo(function PersistentPlayer({
                 colors={[theme.primaryLight, theme.primary]} 
                 style={s.ppPlayBtn}
               >
-                {ps.isBuffering ? <ActivityIndicator size="small" color="#fff" /> : (
-                  <Ionicons name={ps.isPlaying ? 'pause' : 'play'} size={18} color="#fff" style={!ps.isPlaying ? { marginLeft: 2 } : undefined} />
+                {ps.isBuffering ? <ActivityIndicator size="small" color={theme.textOnPrimary} /> : (
+                  <Ionicons name={ps.isPlaying ? 'pause' : 'play'} size={18} color={theme.textOnPrimary} style={!ps.isPlaying ? { marginLeft: 2 } : undefined} />
                 )}
               </LinearGradient>
             </TouchableOpacity>
@@ -699,8 +681,8 @@ const AutoScrollBar = React.memo(function AutoScrollBar({
           </Animated.View>
           <TouchableOpacity onPress={onStop} activeOpacity={0.8}>
             <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.asCenter}>
-              <Ionicons name="pause" size={13} color="#fff" />
-              <Animated.Text style={[s.asLabel, { transform: [{ scale: scaleAnim }] }]}>{SPEED_MAP[speed]?.label || '1.0×'}</Animated.Text>
+              <Ionicons name="pause" size={13} color={theme.textOnPrimary} />
+              <Animated.Text style={[s.asLabel, { color: theme.textOnPrimary, transform: [{ scale: scaleAnim }] }]}>{SPEED_MAP[speed]?.label || '1.0×'}</Animated.Text>
             </LinearGradient>
           </TouchableOpacity>
           <Animated.View style={{ opacity: op }}>
@@ -1357,7 +1339,7 @@ export default function SurahScreen() {
       <View style={[s.loadWrap, { backgroundColor: theme.surface }]}>
         {/* Skeleton loading with animated placeholders */}
         <View style={s.skeletonHeader}>
-          <LinearGradient colors={theme.headerGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.skeletonHeaderBg} />
+          <Hero style={s.skeletonHeaderBg} />
         </View>
         <View style={[s.skeletonSegment, { backgroundColor: theme.surfaceMuted }]} />
         <View style={s.skeletonContent}>
@@ -1381,13 +1363,12 @@ export default function SurahScreen() {
     return (
       <View style={[s.container, { backgroundColor: theme.surface }]}>
         <View style={[s.loadWrap, { paddingBottom: 0 }]}>
-          <TouchableOpacity 
-            onPress={() => goBack()} 
-            style={[s.headerBtn, { marginTop: insets.top + 6, marginHorizontal: 20 }]} 
-            activeOpacity={0.7}
-          >
-            <Ionicons name="chevron-back" size={24} color={theme.text} />
-          </TouchableOpacity>
+          <ScreenStatusBar overHero={false} />
+          <HeroBackButton
+            onPress={() => goBack()}
+            overHero={false}
+            style={{ marginTop: insets.top + 6, marginHorizontal: 20 }}
+          />
           <View style={s.errorContent}>
             <LinearGradient colors={[theme.primaryLight + '40', theme.primary + '20']} style={s.errorIcon}>
               <Ionicons name="alert-circle-outline" size={48} color={theme.primary} />
@@ -1402,8 +1383,8 @@ export default function SurahScreen() {
               style={s.retryBtn}
             >
               <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.retryBtnInner}>
-                <Ionicons name="refresh-outline" size={18} color="#fff" />
-                <Text style={s.retryBtnText}>Try Again</Text>
+                <Ionicons name="refresh-outline" size={18} color={theme.textOnPrimary} />
+                <Text style={[s.retryBtnText, { color: theme.textOnPrimary }]}>Try Again</Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>
@@ -1441,7 +1422,7 @@ export default function SurahScreen() {
             </Text>
           </View>
           {tafseerLoading && <ActivityIndicator size="small" color={theme.primaryMuted} style={{ marginRight: 4 }} />}
-          <Ionicons name="chevron-forward" size={14} color={theme.textTertiary} />
+          <DirChevron dir="forward" size={14} color={theme.textTertiary} />
         </TouchableOpacity>
       )}
 
@@ -1493,7 +1474,7 @@ export default function SurahScreen() {
                 </View>
               ))}
               <View style={s.endWrap}>
-                <Ornament variant="diamond" />
+                <HeroOrnament onSurface style={s.orn} />
                 <Text style={[s.endVerse, { color: theme.primaryMuted }]}>صَدَقَ اللّٰهُ الْعَظِيْمُ</Text>
                 <Text style={[s.endTrans, { color: theme.textTertiary }]}>Allah the Almighty has spoken the truth</Text>
               </View>
@@ -1520,7 +1501,7 @@ export default function SurahScreen() {
                 </View>
               ))}
               <View style={s.endWrap}>
-                <Ornament variant="diamond" />
+                <HeroOrnament onSurface style={s.orn} />
                 <Text style={[s.endLabel, { color: theme.textTertiary }]}>End of {meta?.englishName}</Text>
                 <View style={[s.endDiv, { backgroundColor: theme.border }]} />
                 <Text style={[s.endVerse, { color: theme.primaryMuted }]}>صَدَقَ اللّٰهُ الْعَظِيْمُ</Text>
@@ -1545,7 +1526,7 @@ export default function SurahScreen() {
           style={[s.lsBtn, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}
         >
           <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.lsBtnIcon}>
-            <Ionicons name="bookmark" size={12} color="#fff" />
+            <Ionicons name="bookmark" size={12} color={theme.textOnPrimary} />
           </LinearGradient>
           <Text style={[s.lsBtnText, { color: theme.textSecondary }]} numberOfLines={1}>
             {savedLastSeenAyah ? `Saved Ayah ${savedLastSeenAyah}` : 'Save Last Seen'}
@@ -1638,7 +1619,7 @@ export default function SurahScreen() {
                   </View>
                   {isActive && (
                     <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.tpActiveBadge}>
-                      <Ionicons name="checkmark" size={12} color="#fff" />
+                      <Ionicons name="checkmark" size={12} color={theme.textOnPrimary} />
                     </LinearGradient>
                   )}
                 </TouchableOpacity>
@@ -1687,7 +1668,7 @@ export default function SurahScreen() {
                   </View>
                   {isActive && (
                     <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.tpActiveBadge}>
-                      <Ionicons name="checkmark" size={12} color="#fff" />
+                      <Ionicons name="checkmark" size={12} color={theme.textOnPrimary} />
                     </LinearGradient>
                   )}
                 </TouchableOpacity>
@@ -1698,7 +1679,7 @@ export default function SurahScreen() {
             {tafseerSources.filter((t) => t.language === 'ar').length > 0 && (
               <View style={[s.tpSectionWrap, { marginTop: 20 }]}>
                 <View style={s.tpSectionRow}>
-                  <View style={[s.tpSectionDot, { backgroundColor: theme.gold }]} />
+                  <View style={[s.tpSectionDot, { backgroundColor: theme.accentWarm }]} />
                   <Text style={[s.tpSectionLabel, { color: theme.text }]}>عربي</Text>
                   <View style={[s.tpSectionLine, { backgroundColor: theme.border }]} />
                   <Text style={[s.tpSectionCount, { color: theme.textTertiary }]}>
@@ -1736,7 +1717,7 @@ export default function SurahScreen() {
                   </View>
                   {isActive && (
                     <LinearGradient colors={[theme.primaryLight, theme.primary]} style={s.tpActiveBadge}>
-                      <Ionicons name="checkmark" size={12} color="#fff" />
+                      <Ionicons name="checkmark" size={12} color={theme.textOnPrimary} />
                     </LinearGradient>
                   )}
                 </TouchableOpacity>
@@ -1777,15 +1758,12 @@ const s = StyleSheet.create({
   skeletonCard: { borderRadius: 16, padding: 20, marginBottom: 12, borderWidth: 1 },
   skeletonLine: { height: 16, borderRadius: 8 },
 
-  ornRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 6 },
-  ornLine: { width: 28, height: 1 },
-  ornDiamond: { width: 7, height: 7, borderRadius: 1, transform: [{ rotate: '45deg' }] },
-  ornDot: { width: 4, height: 4, borderRadius: 2 },
+  // Spacing the reader's ornaments have always had (HeroOrnament's default is 4).
+  orn: { marginVertical: 6 },
 
   header: { paddingHorizontal: 20, paddingBottom: 14, overflow: 'hidden' },
 
   headerBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  headerBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   headerCenter: { alignItems: 'center' },
   headerArabic: { fontSize: 30, color: '#fff', marginBottom: 4, fontWeight: '500', fontFamily: 'AlQalamQuran', textAlign: 'right', writingDirection: 'rtl' },
   headerEnglish: { fontSize: 17, fontWeight: '600', color: 'rgba(255,255,255,0.9)', letterSpacing: -0.2, marginBottom: 10 },
@@ -1803,14 +1781,14 @@ const s = StyleSheet.create({
 
   bisWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
   bisGrad: { borderRadius: 22, padding: 28, alignItems: 'center', overflow: 'hidden' },
-  bisCr: { position: 'absolute', width: 24, height: 24, borderColor: 'rgba(212,163,115,0.2)' },
+  bisCr: { position: 'absolute', width: 24, height: 24, borderColor: withAlpha(BRAND.cream, 0.2) },
   bisCrTL: { top: 12, left: 12, borderTopWidth: 1.5, borderLeftWidth: 1.5, borderTopLeftRadius: 6 },
   bisCrTR: { top: 12, right: 12, borderTopWidth: 1.5, borderRightWidth: 1.5, borderTopRightRadius: 6 },
   bisCrBL: { bottom: 12, left: 12, borderBottomWidth: 1.5, borderLeftWidth: 1.5, borderBottomLeftRadius: 6 },
   bisCrBR: { bottom: 12, right: 12, borderBottomWidth: 1.5, borderRightWidth: 1.5, borderBottomRightRadius: 6 },
   bisArabic: { fontSize: 28, color: 'rgba(255,255,255,0.95)', marginVertical: 12, fontWeight: '500', fontFamily: 'AlQalamQuran', textAlign: 'right', writingDirection: 'rtl' },
   bisDiv: { width: 32, height: 1.5, marginVertical: 8 },
-  bisTrans: { fontSize: 13, color: 'rgba(255,255,255,0.65)', textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
+  bisTrans: { fontSize: 13, textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
 
   bisPageWrap: { alignItems: 'center', paddingVertical: 14, paddingHorizontal: 24 },
   bisPageOrnRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

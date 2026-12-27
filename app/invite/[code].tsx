@@ -23,6 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { t, useLocale } from '@/lib/i18n';
 import { InviteService, InviteError, InviteFailure } from '@/lib/inviteService';
 import { UserProfileService, PublicUserProfile } from '@/lib/userProfileService';
@@ -133,6 +134,7 @@ export default function AcceptInviteScreen() {
 
   return (
     <View style={[st.root, { backgroundColor: theme.surface, paddingTop: insets.top }]}>
+      <ScreenStatusBar overHero={false} />
       <View style={st.closeRow}>
         <TouchableOpacity
           onPress={onDecline}
@@ -151,7 +153,7 @@ export default function AcceptInviteScreen() {
 
         {state.kind === 'resolved' && (
           <>
-            <View style={[st.avatarHalo, { borderColor: `${theme.gold}40` }]}>
+            <View style={[st.avatarHalo, { borderColor: `${theme.accentWarm}40` }]}>
               {state.inviter.photoURL ? (
                 <Image source={{ uri: state.inviter.photoURL }} style={st.avatar} />
               ) : (
@@ -172,7 +174,7 @@ export default function AcceptInviteScreen() {
                 accessibilityLabel={t('accept.acceptCta')}
                 style={[st.primaryBtn, { backgroundColor: theme.primary }]}
               >
-                <Text style={st.primaryBtnText}>{t('accept.acceptCta')}</Text>
+                <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t('accept.acceptCta')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={onDecline}
@@ -225,7 +227,7 @@ export default function AcceptInviteScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('common.retry')}
               >
-                <Text style={st.primaryBtnText}>{t('common.retry')}</Text>
+                <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t('common.retry')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={onDecline}
@@ -309,7 +311,7 @@ export default function AcceptInviteScreen() {
                   disabled={savingName || !nameDraft.trim()}
                   activeOpacity={0.85}
                 >
-                  <Text style={[st.nameBtnText, { color: '#fff' }]}>{savingName ? t('accept.savingCta') : t('accept.continueCta')}</Text>
+                  <Text style={[st.nameBtnText, { color: nameDraft.trim() ? theme.textOnPrimary : theme.textTertiary }]}>{savingName ? t('accept.savingCta') : t('accept.continueCta')}</Text>
                 </TouchableOpacity>
               </View>
             </View>

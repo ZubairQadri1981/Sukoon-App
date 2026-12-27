@@ -18,11 +18,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import TabHero from '@/components/TabHero';
 import { useFontSize } from '@/contexts/FontSizeContext';
 import { useSavedVerses } from '@/contexts/SavedVersesContext';
 import { useSavedHadiths } from '@/contexts/SavedHadithsContext';
 import { useShare } from '@/contexts/ShareContext';
 import { t } from '@/lib/i18n';
+import { BRAND } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 
 type Tab = 'verses' | 'hadees';
 
@@ -109,51 +112,22 @@ export default function SavedScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
+        <TabHero
+          title="Saved"
+          subtitle="Your personal Quran & Hadith collection"
+          icon="bookmark"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
         >
-          {/* Decorative circles */}
-          <View style={styles.headerPattern}>
-            {[...Array(5)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.patternCircle,
-                  {
-                    width: 100 + i * 50,
-                    height: 100 + i * 50,
-                    top: -10 + i * 8,
-                    right: -30 + i * 12,
-                    opacity: 0.03 + i * 0.008,
-                  },
-                ]}
-              />
-            ))}
+          {/* Stats pill */}
+          <View style={styles.headerStats}>
+            <View style={styles.statPill}>
+              <Ionicons name="layers-outline" size={14} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.statPillText}>
+                {savedVerses.length} {savedVerses.length === 1 ? 'verse' : 'verses'} · {savedHadiths.length} {savedHadiths.length === 1 ? 'hadith' : 'hadees'}
+              </Text>
+            </View>
           </View>
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="bookmark" size={18} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>Saved</Text>
-            <Text style={styles.headerSub}>Your personal Quran & Hadith collection</Text>
-
-            {/* Stats pill */}
-            <View style={styles.headerStats}>
-              <View style={styles.statPill}>
-                <Ionicons name="layers-outline" size={14} color="rgba(255,255,255,0.8)" />
-                <Text style={styles.statPillText}>
-                  {savedVerses.length} {savedVerses.length === 1 ? 'verse' : 'verses'} · {savedHadiths.length} {savedHadiths.length === 1 ? 'hadith' : 'hadees'}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
-        </LinearGradient>
+        </TabHero>
 
         {/* ═══════════════ TAB TOGGLE ═══════════════ */}
         <View style={styles.tabRow}>
@@ -163,16 +137,16 @@ export default function SavedScreen() {
               activeOpacity={0.85}
               style={[styles.tabBtn, tab === 'verses' && { backgroundColor: theme.primary }]}
             >
-              <Ionicons name="book-outline" size={15} color={tab === 'verses' ? '#fff' : theme.textSecondary} />
-              <Text style={[styles.tabText, { color: tab === 'verses' ? '#fff' : theme.textSecondary }]}>Verses</Text>
+              <Ionicons name="book-outline" size={15} color={tab === 'verses' ? theme.textOnPrimary : theme.textSecondary} />
+              <Text style={[styles.tabText, { color: tab === 'verses' ? theme.textOnPrimary : theme.textSecondary }]}>Verses</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setTab('hadees')}
               activeOpacity={0.85}
               style={[styles.tabBtn, tab === 'hadees' && { backgroundColor: theme.primary }]}
             >
-              <Ionicons name="bookmarks-outline" size={15} color={tab === 'hadees' ? '#fff' : theme.textSecondary} />
-              <Text style={[styles.tabText, { color: tab === 'hadees' ? '#fff' : theme.textSecondary }]}>Hadees</Text>
+              <Ionicons name="bookmarks-outline" size={15} color={tab === 'hadees' ? theme.textOnPrimary : theme.textSecondary} />
+              <Text style={[styles.tabText, { color: tab === 'hadees' ? theme.textOnPrimary : theme.textSecondary }]}>Hadees</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -196,9 +170,9 @@ export default function SavedScreen() {
               </Text>
 
               {/* Decorative hint card */}
-              <View style={[styles.emptyHintCard, { backgroundColor: theme.surfaceWarm }]}>
-                <View style={styles.emptyHintIcon}>
-                  <Ionicons name="bulb-outline" size={16} color={theme.gold} />
+              <View style={[styles.emptyHintCard, { backgroundColor: theme.surfaceWarm, borderColor: `${theme.accentWarm}26` }]}>
+                <View style={[styles.emptyHintIcon, { backgroundColor: `${theme.accentWarm}1F` }]}>
+                  <Ionicons name="bulb-outline" size={16} color={theme.accentWarm} />
                 </View>
                 <Text style={[styles.emptyHintText, { color: theme.textSecondary }]}>
                   Save verses that comfort you during difficult times so you can revisit them easily.
@@ -235,7 +209,7 @@ export default function SavedScreen() {
                         colors={[theme.primaryLight, theme.primary]}
                         style={styles.verseRefBadge}
                       >
-                        <Text style={styles.verseRefBadgeText}>
+                        <Text style={[styles.verseRefBadgeText, { color: theme.textOnPrimary }]}>
                           {verse.surah}:{verse.ayah}
                         </Text>
                       </LinearGradient>
@@ -269,7 +243,7 @@ export default function SavedScreen() {
                   </View>
 
                   {/* Divider accent */}
-                  <View style={[styles.verseDivider, { backgroundColor: theme.gold + '30' }]} />
+                  <View style={[styles.verseDivider, { backgroundColor: theme.accentWarm + '30' }]} />
 
                   {/* English */}
                   <Text style={[styles.englishText, { color: theme.text, fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{verse.english}</Text>
@@ -304,7 +278,7 @@ export default function SavedScreen() {
                   style={styles.bottomGradient}
                 >
                   <View style={styles.bottomDecoTop}>
-                    <Text style={[styles.bottomDecoChar, { color: theme.gold }]}>﷽</Text>
+                    <Text style={[styles.bottomDecoChar, { color: theme.onHeroWarm }]}>﷽</Text>
                   </View>
                   <Text style={styles.bottomArabic}>
                     فَاذْكُرُونِي أَذْكُرْكُمْ
@@ -313,7 +287,7 @@ export default function SavedScreen() {
                   <Text style={styles.bottomEnglish}>
                     "So remember Me; I will remember you."
                   </Text>
-                  <Text style={styles.bottomRef}>Surah Al-Baqarah · 2:152</Text>
+                  <Text style={[styles.bottomRef, { color: theme.textOnDarkMuted }]}>Surah Al-Baqarah · 2:152</Text>
                 </LinearGradient>
               </View>
             </>
@@ -331,9 +305,9 @@ export default function SavedScreen() {
                 Tap the bookmark icon on any hadith{'\n'}to add it to your collection
               </Text>
 
-              <View style={[styles.emptyHintCard, { backgroundColor: theme.surfaceWarm }]}>
-                <View style={styles.emptyHintIcon}>
-                  <Ionicons name="bulb-outline" size={16} color={theme.gold} />
+              <View style={[styles.emptyHintCard, { backgroundColor: theme.surfaceWarm, borderColor: `${theme.accentWarm}26` }]}>
+                <View style={[styles.emptyHintIcon, { backgroundColor: `${theme.accentWarm}1F` }]}>
+                  <Ionicons name="bulb-outline" size={16} color={theme.accentWarm} />
                 </View>
                 <Text style={[styles.emptyHintText, { color: theme.textSecondary }]}>
                   Save the sayings of the Prophet ﷺ that inspire you so you can revisit them anytime.
@@ -370,7 +344,7 @@ export default function SavedScreen() {
                         colors={[theme.primaryLight, theme.primary]}
                         style={styles.verseRefBadge}
                       >
-                        <Text style={styles.verseRefBadgeText}>#{hadith.hadithNumber}</Text>
+                        <Text style={[styles.verseRefBadgeText, { color: theme.textOnPrimary }]}>#{hadith.hadithNumber}</Text>
                       </LinearGradient>
                       <Text style={[styles.verseRefName, { color: theme.text }]} numberOfLines={1}>
                         {hadith.bookName || 'Hadith'}
@@ -404,7 +378,7 @@ export default function SavedScreen() {
                   )}
 
                   {/* Divider accent */}
-                  <View style={[styles.verseDivider, { backgroundColor: theme.gold + '30' }]} />
+                  <View style={[styles.verseDivider, { backgroundColor: theme.accentWarm + '30' }]} />
 
                   {/* English */}
                   {!!hadith.english && (
@@ -443,44 +417,9 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
-  },
-  headerPattern: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-  },
-  patternCircle: {
-    position: 'absolute',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#fff',
-  },
-  headerIconRow: {
-    marginBottom: 14,
-  },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-    letterSpacing: 0.2,
-    marginBottom: 16,
-  },
   headerStats: {
     flexDirection: 'row',
+    marginTop: 16,
   },
   statPill: {
     flexDirection: 'row',
@@ -559,14 +498,12 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
     borderWidth: 1,
-    borderColor: 'rgba(212,163,115,0.15)',
     marginHorizontal: 10,
   },
   emptyHintIcon: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: 'rgba(212,163,115,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -737,7 +674,7 @@ const styles = StyleSheet.create({
   bottomDividerLine: {
     width: 32,
     height: 2,
-    backgroundColor: 'rgba(212,163,115,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
     borderRadius: 1,
     marginBottom: 14,
   },
@@ -751,7 +688,6 @@ const styles = StyleSheet.create({
   },
   bottomRef: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },

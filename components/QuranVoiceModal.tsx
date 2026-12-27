@@ -242,7 +242,7 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
           {/* Mic orb */}
           <Animated.View style={[styles.orbWrap, { transform: [{ scale: isRecording ? pulse : 1 }] }]}>
             <LinearGradient
-              colors={phase === 'error' ? ['#9B2226', '#BB3E03'] : ['#1B4332', '#2D6A4F', '#52B788']}
+              colors={phase === 'error' ? ['#9B2226', '#BB3E03'] : theme.actionGradient1}
               start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
               style={styles.orb}
             >
@@ -275,8 +275,8 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
               style={[styles.retryBtn, { backgroundColor: theme.primary }]}
               activeOpacity={0.88}
             >
-              <Ionicons name={permissionBlocked ? 'settings-outline' : 'mic'} size={18} color="#fff" />
-              <Text style={styles.retryText}>{permissionBlocked ? 'Open Settings' : 'Try again'}</Text>
+              <Ionicons name={permissionBlocked ? 'settings-outline' : 'mic'} size={18} color={theme.textOnPrimary} />
+              <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>{permissionBlocked ? 'Open Settings' : 'Try again'}</Text>
             </TouchableOpacity>
           )}
         </View>

@@ -3,7 +3,7 @@
  *
  *   header   back · title · recalibrate
  *   status   "Turn right 42°"  →  "You're facing the Qibla"
- *   dial     one compass: tick ring, gold Kaaba marker, fixed pointer, live heading
+ *   dial     one compass: tick ring, warm Kaaba marker, fixed pointer, live heading
  *   hint     one line of advice
  *
  * Sensors: raw magnetometer first (smooth, phone held flat), the OS heading as a
@@ -44,7 +44,7 @@ import {
   normalizeAngleDiff,
   turnGuidance,
 } from '@/lib/qiblahService';
-import ToolHero, { HeroIconButton } from '@/components/ToolHero';
+import Hero, { HeroIconButton } from '@/components/Hero';
 import ToolStateCard from '@/components/ToolStateCard';
 import CompassDial from '@/components/qibla/CompassDial';
 
@@ -390,7 +390,7 @@ export default function QiblahScreen() {
   if (!place && (loading || !error)) {
     return (
       <View style={[s.root, { backgroundColor: theme.surface }]}>
-        <ToolHero title={t('qibla.title')} onBack={goBack} />
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} />
         <View style={s.center}>
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[s.loadingText, { color: theme.textSecondary }]}>{t('qibla.loading')}</Text>
@@ -403,7 +403,7 @@ export default function QiblahScreen() {
     const denied = error === 'permission_denied';
     return (
       <View style={[s.root, { backgroundColor: theme.surface }]}>
-        <ToolHero title={t('qibla.title')} onBack={goBack} />
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} />
         <View style={s.body}>
           <ToolStateCard
             icon={denied ? 'location-outline' : error === 'gps_unavailable' ? 'navigate-circle-outline' : 'alert-circle-outline'}
@@ -425,17 +425,17 @@ export default function QiblahScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}
       >
-        <ToolHero title={t('qibla.title')} onBack={goBack} right={headerAction}>
+        <Hero variant="bar" title={t('qibla.title')} onBack={goBack} right={headerAction}>
           <View style={s.status}>
             <View style={s.statusRow} accessibilityLiveRegion={aligned ? 'polite' : 'none'}>
-              {aligned && <Ionicons name="checkmark-circle" size={24} color="#F6E27A" />}
-              <Text style={[s.statusTitle, aligned && s.statusAligned]} numberOfLines={2}>
+              {aligned && <Ionicons name="checkmark-circle" size={24} color={theme.onHeroWarm} />}
+              <Text style={[s.statusTitle, aligned && { color: theme.onHeroWarm }]} numberOfLines={2}>
                 {statusTitle}
               </Text>
             </View>
             <Text style={s.statusSub}>{info}</Text>
           </View>
-        </ToolHero>
+        </Hero>
 
         <View style={s.dialWrap}>
           <CompassDial
@@ -470,7 +470,6 @@ const s = StyleSheet.create({
   status: { alignItems: 'center', marginTop: 18 },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   statusTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.3, color: '#FFFFFF', textAlign: 'center', marginHorizontal: 6 },
-  statusAligned: { color: '#F6E27A' },
   statusSub: { marginTop: 6, fontSize: 14, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
 
   dialWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 28, paddingHorizontal: 24 },

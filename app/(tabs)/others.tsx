@@ -21,7 +21,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useTheme } from '@/contexts/ThemeContext';
-import { RADIUS } from '@/constants/theme';
+import TabHero from '@/components/TabHero';
+import DirChevron from '@/components/DirChevron';
+import { BRAND, RADIUS } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 
 const { width } = Dimensions.get('window');
 
@@ -31,7 +34,6 @@ const TOOLS = [
     label: 'Salah Tracker',
     route: '/tools/salah-tracker',
     icon: 'checkmark-circle-outline' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Track and log your daily prayers',
   },
   {
@@ -39,7 +41,6 @@ const TOOLS = [
     label: 'Tasbeeh Counter',
     route: '/tools/tasbeeh',
     icon: 'ellipse-outline' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Digital dhikr counter with presets',
   },
   {
@@ -48,7 +49,6 @@ const TOOLS = [
     route: '/tools/qiblah',
     icon: 'kaaba',
     family: 'fa6' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Find the direction of prayer',
   },
   {
@@ -57,7 +57,6 @@ const TOOLS = [
     route: '/tools/prayer',
     icon: 'mosque',
     family: 'mci' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'Accurate local prayer schedule',
   },
   {
@@ -66,7 +65,6 @@ const TOOLS = [
     route: '/insights',
     icon: 'bar-chart-outline',
     family: 'ionicons' as const,
-    gradient: ['#143D2B', '#2D6A4F'],
     desc: 'View your reading stats & achievements',
   },
 ];
@@ -124,24 +122,12 @@ export default function OthersScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >
         {/* ═══════════════ HEADER ═══════════════ */}
-        <LinearGradient
-          colors={theme.headerGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + 16 }]}
-        >
-
-
-          <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-            <View style={styles.headerIconRow}>
-              <View style={styles.headerIconWrap}>
-                <Ionicons name="grid-outline" size={20} color="#fff" />
-              </View>
-            </View>
-            <Text style={styles.headerTitle}>More Tools</Text>
-            <Text style={styles.headerSub}>Enhance your spiritual journey</Text>
-          </Animated.View>
-        </LinearGradient>
+        <TabHero
+          title="More Tools"
+          subtitle="Enhance your spiritual journey"
+          icon="grid-outline"
+          contentStyle={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}
+        />
 
         {/* ═══════════════ TOOLS LIST ═══════════════ */}
         <View style={styles.body}>
@@ -153,7 +139,7 @@ export default function OthersScreen() {
                 activeOpacity={0.75}
               >
                 <LinearGradient
-                  colors={tool.gradient as [string, string]}
+                  colors={theme.actionGradient1}
                   style={styles.cardIconWrap}
                 >
                   {tool.family === 'fa6' ? (
@@ -171,7 +157,7 @@ export default function OthersScreen() {
                 </View>
 
                 <View style={[styles.cardArrow, { backgroundColor: theme.surfaceMuted }]}>
-                  <Ionicons name="chevron-forward" size={16} color={theme.textTertiary} />
+                  <DirChevron dir="forward" size={16} color={theme.textTertiary} />
                 </View>
               </TouchableOpacity>
             </Animated.View>
@@ -226,32 +212,6 @@ const styles = StyleSheet.create({
   },
 
   /* ─── Header ─── */
-  header: {
-    paddingHorizontal: 22,
-    paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
-  },
-  headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
-  headerIconRow: {
-    marginBottom: 16,
-  },
-  headerIconWrap: {
-    width: 40, height: 40, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 28, fontWeight: '700', color: '#fff',
-    letterSpacing: -0.5, marginBottom: 6,
-  },
-  headerSub: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '400',
-  },
 
   /* ─── Body ─── */
   body: {
@@ -350,7 +310,7 @@ const styles = StyleSheet.create({
   bannerDividerLine: {
     width: 32,
     height: 2,
-    backgroundColor: 'rgba(212,163,115,0.35)',
+    backgroundColor: withAlpha(BRAND.cream, 0.35),
     borderRadius: 1,
     marginBottom: 14,
   },
@@ -375,7 +335,7 @@ const styles = StyleSheet.create({
   },
   bannerPillText: {
     fontSize: 12,
-    color: 'rgba(212,163,115,0.85)',
+    color: withAlpha(BRAND.cream, 0.85),
     fontWeight: '500',
   },
 });

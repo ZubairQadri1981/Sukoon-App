@@ -22,13 +22,15 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { BRAND } from '@/constants/theme';
+import { withAlpha } from '@/lib/color';
 
 /** Must match expo-splash-screen `backgroundColor` in app.json (the logo's own green). */
-const BACKGROUND = '#1F3621';
+const BACKGROUND = BRAND.forest;
 /** Must match expo-splash-screen `imageWidth` in app.json. */
 const MARK_SIZE = 150;
 /** The heart's cream, sampled from the logo. */
-const CREAM = '#EFD7B3';
+const CREAM = BRAND.cream;
 const GAP = 26;
 const WORDMARK_LINE = 20;
 const TAGLINE_GAP = 10;
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
     lineHeight: TAGLINE_LINE,
     fontWeight: '400',
     letterSpacing: 0.3,
-    color: 'rgba(239,215,179,0.62)',
+    color: withAlpha(BRAND.cream, 0.62),
     includeFontPadding: false,
   },
 });

@@ -17,14 +17,13 @@ import {
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
-  I18nManager,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton, HeroIconButton } from '@/components/Hero';
 import { RADIUS, SPACING, TYPOGRAPHY } from '@/constants/theme';
 import { t } from '@/lib/i18n';
 import { useLocale } from '@/lib/i18n';
@@ -157,33 +156,20 @@ export default function ListenScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <LinearGradient
-        colors={theme.headerGradient as unknown as [string, string, ...string[]]}
-        style={[styles.header, { paddingTop: insets.top + SPACING.lg }]}
-      >
+      <Hero style={[styles.header, { paddingTop: insets.top + SPACING.lg }]}>
         <View style={styles.headerRow}>
-          <TouchableOpacity
-            onPress={() => goBack()}
-            style={[styles.searchBtn, styles.backBtn]}
-            accessibilityRole="button"
-            accessibilityLabel={t('listen.back')}
-          >
-            <Ionicons name={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'} size={22} color="#FFF" />
-          </TouchableOpacity>
+          <HeroBackButton onPress={() => goBack()} label={t('listen.back')} style={styles.backBtn} />
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{t('listen.title')}</Text>
             <Text style={styles.headerSubtitle}>{t('listen.subtitle')}</Text>
           </View>
-          <TouchableOpacity
+          <HeroIconButton
+            icon="search"
             onPress={() => router.push('/listen/search')}
-            style={styles.searchBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t('listen.search.title')}
-          >
-            <Ionicons name="search" size={20} color="#FFF" />
-          </TouchableOpacity>
+            label={t('listen.search.title')}
+          />
         </View>
-      </LinearGradient>
+      </Hero>
 
       {error && (
         <TouchableOpacity
@@ -285,8 +271,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING['2xl'],
-    borderBottomLeftRadius: RADIUS['2xl'],
-    borderBottomRightRadius: RADIUS['2xl'],
   },
   headerRow: {
     flexDirection: 'row',
@@ -305,14 +289,6 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     marginEnd: SPACING.md,
-  },
-  searchBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   errorBanner: {
     flexDirection: 'row',

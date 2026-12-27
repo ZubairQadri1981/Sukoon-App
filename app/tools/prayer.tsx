@@ -34,7 +34,8 @@ import { prayerNameKey } from '@/lib/prayerFormat';
 import { authorityKeyOf, highLatRuleKey, toOfferedRule } from '@/lib/highLatOptions';
 import { NotificationService, NotificationPreferences } from '@/lib/notificationService';
 import { PrayerTimesService } from '@/lib/prayerTimes';
-import PrayerHeader, { AuthorityLine } from '@/components/prayer/PrayerHeader';
+import Hero, { HeroIconButton } from '@/components/Hero';
+import { AuthorityLine } from '@/components/prayer/AuthorityLine';
 import NextPrayerPanel, { NextPrayerPanelSkeleton } from '@/components/prayer/NextPrayerPanel';
 import PrayerRow, { RamadanRole, RowState } from '@/components/prayer/PrayerRow';
 import { prayerArabicName } from '@/components/prayer/prayerStyle';
@@ -142,21 +143,26 @@ export default function PrayerTimesScreen() {
         }
       >
         {/* ═══ HEADER ═══ */}
-        <PrayerHeader
+        <Hero
+          variant="bar"
+          compact
+          ornament
           title={t('prayer.title')}
           onBack={goBack}
-          right={{
-            icon: 'notifications-outline',
-            label: t('prayer.notifSettings'),
-            onPress: () => router.push('/tools/salah-settings'),
-          }}
+          right={
+            <HeroIconButton
+              icon="notifications-outline"
+              label={t('prayer.notifSettings')}
+              onPress={() => router.push('/tools/salah-settings')}
+            />
+          }
         >
           <View style={s.location} accessible accessibilityLabel={locationText}>
-            <Ionicons name="location" size={13} color={theme.goldLight} />
+            <Ionicons name="location" size={13} color={theme.onHeroWarm} />
             <Text style={s.locationText} numberOfLines={1}>{locationText}</Text>
           </View>
           {!!dateLine && (
-            <Text style={s.dateLine} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text style={[s.dateLine, { color: theme.textOnDarkMuted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {dateLine}
             </Text>
           )}
@@ -172,7 +178,7 @@ export default function PrayerTimesScreen() {
 
           {status === 'loading' && <NextPrayerPanelSkeleton />}
           {status === 'ready' && next && <NextPrayerPanel next={next} tz={p.tz} />}
-        </PrayerHeader>
+        </Hero>
 
         {/* ═══ BODY ═══ */}
         <View style={s.list}>
@@ -223,7 +229,7 @@ const s = StyleSheet.create({
   },
   locationText: { marginStart: 5, fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)', flexShrink: 1 },
 
-  dateLine: { marginTop: 4, textAlign: 'center', fontSize: 12, fontWeight: '500', color: 'rgba(255,255,255,0.62)' },
+  dateLine: { marginTop: 4, textAlign: 'center', fontSize: 12, fontWeight: '500' },
 
   // Tracker's pList, with the gap the Tracker leaves below its header.
   list: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },

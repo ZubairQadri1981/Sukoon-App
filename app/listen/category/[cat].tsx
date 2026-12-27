@@ -1,18 +1,19 @@
 /**
  * Category listing — grid of books for one category.
- * The Kids category doubles as the Kids section: brighter on-brand header,
+ * The Kids category doubles as the Kids section: same forest hero as every other
+ * category (a gradient built from `primary` is a fill, never a hero), with a smiley,
  * only isKids content (no ads/tracking — Play Families friendly).
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
-import { RADIUS, SPACING } from '@/constants/theme';
+import Hero, { HeroBackButton } from '@/components/Hero';
+import { SPACING } from '@/constants/theme';
 import { t, useLocale } from '@/lib/i18n';
 import { Book, BookCategory, CATEGORY_LABEL_KEYS } from '@/lib/audiobooks/types';
 import { CatalogService } from '@/lib/audiobooks/catalog';
@@ -36,27 +37,16 @@ export default function CategoryScreen() {
 
   const tileWidth = useMemo(() => (width - SPACING.lg * 2 - SPACING.md) / 2, [width]);
 
-  const gradientColors = isKidsSection
-    ? ([theme.primaryLight, theme.primary] as [string, string])
-    : (theme.headerGradient as unknown as [string, string, ...string[]]);
-
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <LinearGradient colors={gradientColors} style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity
-          onPress={() => goBack()}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-        >
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
-        </TouchableOpacity>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {isKidsSection && <Ionicons name="happy" size={24} color={theme.goldLight} />}
-          <Text style={styles.headerTitle}>{t(CATEGORY_LABEL_KEYS[category] ?? 'listen.title')}</Text>
+      <Hero style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <HeroBackButton onPress={() => goBack()} label={t('common.back')} style={styles.backBtn} />
+        <View style={styles.titleRow}>
+          {isKidsSection && <Ionicons name="happy" size={24} color={theme.onHeroWarm} style={styles.smiley} />}
+          <Text style={[styles.headerTitle, { color: theme.textOnDark }]}>{t(CATEGORY_LABEL_KEYS[category] ?? 'listen.title')}</Text>
         </View>
-        {isKidsSection && <Text style={styles.kidsSubtitle}>{t('listen.kids.subtitle')}</Text>}
-      </LinearGradient>
+        {isKidsSection && <Text style={[styles.kidsSubtitle, { color: theme.textOnDarkMuted }]}>{t('listen.kids.subtitle')}</Text>}
+      </Hero>
 
       {books === null ? (
         <ActivityIndicator style={{ marginTop: SPACING['3xl'] }} size="large" color={theme.primary} />
@@ -83,25 +73,23 @@ const styles = StyleSheet.create({
   header: {
     paddingBottom: SPACING.xl,
     paddingHorizontal: SPACING.sm,
-    borderBottomLeftRadius: RADIUS['2xl'],
-    borderBottomRightRadius: RADIUS['2xl'],
   },
+  // Aligned with the title text (both inset 8 pt inside the header's own 8 pt).
   backBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginStart: SPACING.sm,
+    marginBottom: SPACING.sm,
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Same 16 pt start inset as the back tile above it.
+  smiley: { marginStart: SPACING.sm },
   headerTitle: {
-    color: '#FFF',
     fontSize: 22,
     fontWeight: '800',
     paddingHorizontal: SPACING.sm,
   },
   kidsSubtitle: {
-    color: 'rgba(255,255,255,0.75)',
     fontSize: 12,
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.sm,
     marginTop: 4,
   },
   empty: {

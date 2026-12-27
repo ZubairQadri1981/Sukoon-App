@@ -21,9 +21,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
+import Hero, { HeroBackButton } from '@/components/Hero';
 import { HadithService, HadithBook } from '@/lib/hadithService';
 
 const { width } = Dimensions.get('window');
@@ -112,12 +112,7 @@ export default function HadithBooksScreen() {
   }, [theme, openBook]);
 
   const listHeader = (
-    <LinearGradient
-      colors={theme.headerGradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.header, { paddingTop: insets.top + 16 }]}
-    >
+    <Hero style={[styles.header, { paddingTop: insets.top + 16 }]}>
       <View style={styles.headerPattern}>
         {[...Array(5)].map((_, i) => (
           <View
@@ -130,20 +125,19 @@ export default function HadithBooksScreen() {
         ))}
       </View>
       <Animated.View style={{ opacity: headerFade, transform: [{ translateY: headerSlide }] }}>
-        <TouchableOpacity onPress={() => goBack()} style={styles.backBtn} activeOpacity={0.7} accessibilityLabel="Back">
-          <Ionicons name="chevron-back" size={20} color="#fff" />
-        </TouchableOpacity>
+        <HeroBackButton onPress={() => goBack()} label="Back" style={styles.backBtn} />
 
-        <View style={styles.headerIconRow}>
+        <View style={styles.headerTitleRow}>
           <View style={styles.headerIconWrap}>
             <Ionicons name="book-outline" size={18} color="#fff" />
           </View>
+          <View style={styles.headerTitleCol}>
+            <Text style={styles.headerTitle}>Ahadees</Text>
+            <Text style={styles.headerSub}>Authentic Hadith collections</Text>
+          </View>
         </View>
-
-        <Text style={styles.headerTitle}>Ahadees</Text>
-        <Text style={styles.headerSub}>Authentic Hadith collections</Text>
       </Animated.View>
-    </LinearGradient>
+    </Hero>
   );
 
   const emptyBody = loading ? (
@@ -159,7 +153,7 @@ export default function HadithBooksScreen() {
       <Text style={[styles.emptyTitle, { color: theme.text }]}>Couldn't load collections</Text>
       <Text style={[styles.centerText, { color: theme.textSecondary }]}>Check your connection and try again.</Text>
       <TouchableOpacity onPress={load} style={[styles.retryBtn, { backgroundColor: theme.primary }]} activeOpacity={0.85}>
-        <Text style={styles.retryText}>Retry</Text>
+        <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>Retry</Text>
       </TouchableOpacity>
     </View>
   ) : null;
@@ -188,20 +182,15 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 22,
     paddingBottom: 28,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
     marginBottom: 16,
   },
   headerPattern: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   patternCircle: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: '#fff' },
 
-  backBtn: {
-    width: 36, height: 36, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 14,
-  },
-  headerIconRow: { marginBottom: 14 },
+  backBtn: { marginBottom: 14 },
+  // The icon tile sits in the title row, beside the title, not stacked under the back button.
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headerTitleCol: { flex: 1 },
   headerIconWrap: {
     width: 40, height: 40, borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.12)',

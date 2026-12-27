@@ -13,19 +13,40 @@ All new UI (including the Listen/audiobooks feature) must consume these tokens v
 
 ## Color
 
+**Light mode is the live app's look and must stay exactly that**: a green hero (`#143D2B → #1B4332 → #2D6A4F`),
+a cream page (`#FEFCF9`), white cards and `#F5F1EB` wells, with the gold accent. It was sampled from the Play
+Store screenshots (2026-12-27) and `__tests__/brandTokens.test.ts` pins the values. **Dark mode** is a true-black
+page with charcoal cards, mint and one soft gold, under a deep emerald-black header. `BRAND` (forest, cream,
+terracotta, sage) is the logo's own palette: the splash, the notification colour and the dark warm accents use it.
+Contrast is guarded by `__tests__/themeContrast.test.ts`. History and measurements: `docs/design/brand-theme-pass.md`.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `primary` | `#143D2B` deep Islamic green | `#40916C` emerald | Brand, active states, CTAs |
-| `primaryLight` | `#2D6A4F` | `#52B788` | Gradients, secondary emphasis |
-| `accent` | `#3A7D5C` | `#52B788` | Highlights |
-| `gold` / `goldLight` | `#D4AF37` / `#F6E27A` | `#E8D44D` / `#F6E27A` | Tasteful accents, badges, streaks |
-| `background` | `#F8F9FA` | `#0B0B0C` soft black | Screen background |
-| `surface` / `surfaceElevated` | `#FEFCF9` / `#FFFFFF` | `#121214` / `#1A1A1D` | Cards |
-| `text` / `textSecondary` / `textTertiary` | `#1A1A1A` / `#6B6B6B` / `#9B9B9B` | `#F5F5F5` / `#B8B8C0` / `#8A8A92` | Copy hierarchy |
-| `border` | `rgba(0,0,0,0.06)` | `rgba(255,255,255,0.07)` | Hairlines |
-| `success/error/warning/info` | see theme.ts | see theme.ts | Status |
+| `primary` | `#143D2B` forest | `#6DBF98` mint | Brand, active states, CTAs; in dark it works as text, icon and fill |
+| `primaryLight` / `primaryMuted` | `#2D6A4F` / `#2F7A55` | `#8AD2B0` / `#5FB38C` | Gradients, secondary emphasis; `primaryMuted` carries chip labels (>= 4.5:1 on every surface) |
+| `secondary` / `accent` | `#2D6A4F` / `#3A7D5C` | `#5FB38C` / `#6DBF98` | Highlights |
+| `accentWarm` | `#D4AF37` gold | `#E2C37A` soft gold | Warm icons and marks on theme surfaces: streaks, bookmarks, ornaments. In light it is an accent, not a text colour (about 2:1 on white) |
+| `onHeroWarm` | `#D4AF37` gold | `#EFD7B3` cream | Warm marks and ornaments on the header and on action tiles |
+| `background` / `surface` | `#FEFCF9` / `#FEFCF9` | `#000000` / `#000000` | Pages (the tab screens paint `surface`, the rest `background`: one colour) |
+| `surfaceElevated` | `#FFFFFF` | `#1C1F1D` | Cards (1.26:1 on the black page, plus a hairline border) |
+| `surfaceMuted` | `#F5F1EB` | `#272B28` | Chips, wells |
+| `text` / `textSecondary` / `textTertiary` | `#1A1A1A` / `#6B6B6B` / `#737373` | `#F5F5F2` / `#B5BBB7` / `#8C938F` | Copy hierarchy (>= 4.5:1; light tertiary 4.2:1 on the chip well) |
+| `textOnPrimary` | `#FFFFFF` | `#08130E` | Foreground on any `primary`-family fill (rule R2) |
+| `textOnDark` / `textOnDarkMuted` | `#FFFFFF` / 78 % white | `#F5F5F2` / 78 % | Foreground on the header |
+| `border` | `rgba(0,0,0,0.06)` | `rgba(255,255,255,0.10)` | Hairlines |
+| `success/error/warning/info` | `#059669` / `#DC3545` / `#D97706` / `#0284C7` | `#6BCB8B` / `#F87171` / `#FBBF24` / `#38BDF8` | Status |
+| `tabBarBg` / `tabBarBorder` / `tabBarActive` / `tabBarInactive` / `tabBarPill` | see theme.ts | see theme.ts | Tab bar (tokens only, no per-mode literals) |
 
-Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light), `goldGradient`, `accentGradient` — rendered with `expo-linear-gradient`. Dark mode is deliberately **zero-blue** soft black/charcoal.
+Rules that matter day to day:
+
+- Colour tokens that get an alpha suffix in code (`${theme.primary}14`, `theme.primaryMuted + '18'`) stay 6-digit `#RRGGBB` (guard test).
+- Foreground on a `primary` / `primaryLight` / `primaryMuted` / `accent` / `secondary` fill, including `[primaryLight, primary]` gradients, is `theme.textOnPrimary`, never hard-coded white: in dark those fills are light mint.
+- Foreground on the header or an `actionGradient` tile (green in both modes) stays `textOnDark`.
+- Warm marks: `onHeroWarm` on the header, `accentWarm` on surfaces.
+- Never hard-code the old greens or golds in a screen; use the tokens (`__tests__/noRetiredPalette.test.ts`).
+- Emotion, per-prayer, mushaf/page, reciter and share-card colours are semantic or designed artwork and stay as they are.
+
+Signature gradients (rendered with `expo-linear-gradient`): `headerGradient` (light `#143D2B → #1B4332 → #2D6A4F`; dark `#0D2017 → #112B1E → #163826`, a deep emerald-black that belongs to the black page), `actionGradient1..4` and `accentGradient` (light `#143D2B → #2D6A4F`; dark `#1B6B4B → #237A56`, one step brighter so a button or tile reads on a charcoal card), `cardGradient` (white to near-white in light, `#1C1F1D → #171A18` in dark).
 
 ## Typography (`TYPOGRAPHY`)
 
@@ -43,9 +64,10 @@ Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light),
 
 ## Components & patterns
 
-- **Bottom tab bar:** absolute, 60pt + safe-area, `theme.tabBarBg`, hairline top border, active icon gets a soft pill background (`rgba(116,198,157,0.15)` dark / `rgba(27,67,50,0.08)` light). Icons are Ionicons, filled when focused / `-outline` otherwise, size 22, label 10pt/600.
+- **Bottom tab bar:** absolute, 60pt + safe-area, `theme.tabBarBg`, hairline top border in `theme.tabBarBorder`, iOS shadow in `theme.shadowColor`, active icon gets a soft pill background (`theme.tabBarPill`). All colours come from tokens. Icons are Ionicons, filled when focused / `-outline` otherwise, size 22, label 10pt/600.
+- **Home in dark** (`app/(tabs)/index.tsx`, every change gated by `isDark` so light stays the owner's reference): no outer card around the search (a box inside a box inside the hero read heavy), so the field is a ghost panel (8 % white, hairline) with the button directly under it; the button is a quiet ghost while the field is empty and turns mint (`primaryLight -> primary`, `textOnPrimary` label) once there is text; the icon wells carry a stronger tint (about 16-20 %) so the colours read on charcoal; the Daily Ayah and closing-verse cards reuse the header's colours lit from the top-left (reversed `headerGradient`) with a `border` hairline so they read on the black page; the stats strip gets the same hairline as the other cards.
 - **Cards:** `surfaceElevated` background, `RADIUS.lg+`, hairline border, `SHADOWS.md`.
-- **Headers:** LinearGradient `headerGradient` hero headers with white text (see Home / tools screens).
+- **Headers:** one `Hero` (`components/Hero.tsx`): `headerGradient`, 24 pt bottom corners, one 36 pt button tile (`HeroIconButton` / `HeroBackButton`), one ornament. The five tabs share the Home header: Library, Saved, More and Settings use `TabHero` (`components/TabHero.tsx`): 22 pt sides, `insets.top + 16` above, a 36 pt tile row, the 28 / 700 title and the 14.5 subtitle, no decorative circles (guard: `__tests__/tabHeader.test.ts`).
 - **Chips:** pill (`RADIUS.full`), label typography, primary-tinted background when selected.
 - **Player (Quran):** floating neumorphic card docked at the bottom (`components/quran/AudioPlayer.tsx`) — waveform, big circular play button, prev/next.
 - **Entry animation:** staggered fade+slide (see `useStaggeredEntry` in `app/(tabs)/others.tsx`).
@@ -59,4 +81,4 @@ Signature gradients: `headerGradient` (`['#143D2B','#1B4332','#2D6A4F']` light),
 
 ## Listen (audiobooks) feature adaptation
 
-Chaptrs-inspired UX, Sukoon skin: hero carousel uses `headerGradient` cards with gold accents (never orange/purple); narration badges use `gold` (AI) / `primary` (human) / `accent` (recitation) tints; kids shelf uses brighter emerald/gold pairings but stays within this palette. Cover art fallback = gradient card with title + author in display type.
+Chaptrs-inspired UX, Sukoon skin: hero carousel uses `headerGradient` cards with `onHeroWarm` (cream) accents (never orange/purple); narration badges use `accentWarm` (AI) / `primary` (human) / `accent` (recitation) tints (on the hero carousel they switch to `onHeroWarm` / `textOnDark` so they stay readable on forest); the kids header is a `[primaryLight, primary]` fill with `textOnPrimary` ink, still within this palette. Cover art fallback = gradient card with title + author in display type.
