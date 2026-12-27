@@ -15,6 +15,7 @@ import {
   Platform,
   Keyboard,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -30,7 +31,7 @@ import { useFontSize } from '@/contexts/FontSizeContext';
 import { VoiceInputButton } from '@/components/VoiceInputButton';
 import QuranVoiceModal from '@/components/QuranVoiceModal';
 import { ReadingProgress } from '@/lib/readingProgress';
-import { QuranService } from '@/lib/quranService';
+import { dayNumber, todaysAyah } from '@/lib/dailyAyah';
 import { PrayerTimesService } from '@/lib/prayerTimes';
 import { usePrayerTimes } from '@/lib/usePrayerTimes';
 import { formatHijri } from '@/lib/hijri';
@@ -93,6 +94,21 @@ const SectionDivider = ({ borderColor }: { borderColor: string }) => (
   </View>
 );
 
+/** The Daily Ayah card's verse for `now`'s local day (same shape the card and share sheet read). */
+function homeAyah(now: Date) {
+  const a = todaysAyah(now);
+  if (!a) return null;
+  return {
+    day: dayNumber(now),
+    surah: a.surah,
+    ayah: a.ayah,
+    surahName: a.surahName,
+    arabic: a.arabic,
+    english: a.en,
+    urdu: a.ur,
+  };
+}
+
 /* ═══════════════════════════════════════════════
    MAIN HOME SCREEN COMPONENT
    ═══════════════════════════════════════════════ */
@@ -115,7 +131,9 @@ export default function HomeScreen() {
 
   const [emotionText, setEmotionText] = useState('');
   const [voiceVisible, setVoiceVisible] = useState(false);
-  const [dailyAyah, setDailyAyah] = useState<any>(null);
+  // Today's verse from the bundled list: offline, and the same one the
+  // home-screen widget shows. Re-picked when the app comes back on a new day.
+  const [dailyAyah, setDailyAyah] = useState(() => homeAyah(new Date()));
   const [streak, setStreak] = useState(0);
   const [lastSeen, setLastSeen] = useState<any>(null);
   // Prayer times: computed offline from the last-known location, refreshed from
@@ -221,10 +239,18 @@ export default function HomeScreen() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state !== 'active') return;
+      const now = new Date();
+      setDailyAyah(prev => (prev && prev.day === dayNumber(now) ? prev : homeAyah(now)));
+    });
+    return () => sub.remove();
+  }, []);
+
   const loadData = async () => {
     ReadingProgress.getStreak().then(setStreak).catch(() => {});
     ReadingProgress.getLastSeen().then(setLastSeen).catch(() => {});
-    QuranService.getRandomAyah().then(setDailyAyah).catch(() => {});
     EmotionService.warmUp().catch(() => {}); // Pre-warm ML API
   };
 
