@@ -5,6 +5,8 @@ node_modules/
 # Native builds
 ios/
 android/
+# ...but a local Expo module's native folder is source code
+!/modules/*/android/
 
 # Environment
 .env
