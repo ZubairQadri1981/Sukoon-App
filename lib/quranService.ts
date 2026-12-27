@@ -21,6 +21,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { cleanQuranEncTranslation, cleanUthmaniText, stripHtmlFromTranslation } from './quranText';
 
 // fawazahmed0/quran-api — CDN-hosted Arabic Quran text (Quran Academy Uthmani)
 const FAWAZ_QURAN_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
@@ -59,29 +60,6 @@ const CACHE_VERSION = '3.4';
 
 // Cache TTL (24 hours - but we use stale-while-revalidate)
 const CACHE_TTL = 24 * 60 * 60 * 1000;
-
-/**
- * Strip HTML tags, decode entities, and clean up translation text.
- * The alquran.cloud API sometimes returns translations with HTML tags like:
- *   <span class="h">, <sup foot_note="...">1</sup>, etc.
- * These must be removed before display.
- */
-function stripHtmlFromTranslation(text: string): string {
-  if (!text) return '';
-  return text
-    .replace(/<[^>]+>/g, '')              // Remove all HTML tags
-    .replace(/&nbsp;/g, ' ')              // Non-breaking space
-    .replace(/&amp;/g, '&')               // Ampersand
-    .replace(/&lt;/g, '<')                // Less-than
-    .replace(/&gt;/g, '>')                // Greater-than
-    .replace(/&quot;/g, '"')             // Double quote
-    .replace(/&#39;/g, "'")              // Single quote
-    .replace(/&#x27;/g, "'")             // Single quote (hex)
-    .replace(/&#(\d+);/g, (_, code) =>    // Numeric entities
-      String.fromCharCode(parseInt(code, 10)))
-    .replace(/\s{2,}/g, ' ')              // Collapse multiple spaces
-    .trim();
-}
 
 // Fallback translation API endpoints
 // English: edition 131 (Sahih International), 20 (Pickthall)
@@ -196,87 +174,6 @@ function stripBismillahFromArabic(text: string): string {
     return stripped || trimmed;
   }
   return trimmed;
-}
-
-/**
- * Clean Uthmani text for display by:
- * 1. Stripping Quranic annotation marks that render as visible white/green dots:
- *    - U+0615-U+061A — Tajweed marks (small high tah, small high ligature, etc.)
- *    - U+06D6-U+06DC — Quranic stop signs (small high sad, small high ain, etc.)
- *    - U+06DF (۟) ARABIC SMALL HIGH ROUNDED ZERO — round green/white dots
- *    - U+06E0 (۠) ARABIC SMALL HIGH UPRIGHT RECTANGULAR ZERO — small rectangles
- *    - U+06E1 (ۡ) ARABIC SMALL HIGH DOTLESS HEAD OF KHAH — white spots!
- *    - U+06E2 (ۢ) ARABIC SMALL HIGH MEEM ISOLATED FORM
- *    - U+06E3 (ۣ) ARABIC SMALL LOW SEEN
- *    - U+06E4 (ۤ) ARABIC SMALL HIGH MADDA
- *    - U+06E5 (ۥ) ARABIC SMALL HIGH YEH
- *    - U+06E6 (ۦ) ARABIC SMALL HIGH NOON
- *    - U+06E7 (ۧ) ARABIC SMALL HIGH UTURN
- *    - U+06E8 (ۨ) ARABIC SMALL HIGH DOTTED NOON PLACEHOLDER
- *    - U+06EA (۪) ARABIC EMPTY CENTRE LOW STOP
- *    - U+06EB (۫) ARABIC EMPTY CENTRE HIGH STOP
- *    - U+06EC (۬) ARABIC ROUNDED HIGH STOP WITH FILLED CENTRE
- *    - U+06ED (ۭ) ARABIC SMALL LOW MEEM
- *    - U+08D4-U+08E1 — Extended Arabic supplement annotation marks
- * 2. KEEP normal diacritics: fatha (َ), kasra (ِ), damma (ُ), sukun (ْ), shadda (ّ), etc.
- * 3. Converting Arabic Presentation Forms (U+FB50-U+FDFF) to standard Arabic
- * 4. Normalizing Unicode NFC for consistent rendering
- */
-function cleanUthmaniText(text: string): string {
-  if (!text) return '';
-
-  // Strip ALL unusual annotation marks that cause visible white/green dots
-  // Includes U+06E1 (the main culprit for white spots) and tajweed marks
-  // KEEP normal tashkeel: U+064B-U+065F (fatha, kasra, damma, shadda, sukun, etc.)
-  let cleaned = text.replace(/[\u0615-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u08D4-\u08E1]/g, '');
-
-  // Normalize to NFC
-  cleaned = cleaned.normalize('NFC');
-
-  // Convert Arabic Presentation Forms to standard Arabic for proper joining
-  const presentationToStandard: Record<string, string> = {
-    // Arabic Presentation Forms-A mappings
-    '\uFB50': '\u0671', '\uFB51': '\u0671', // ٱ
-    '\uFB52': '\u067B', '\uFB53': '\u067B', '\uFB54': '\u067B', '\uFB55': '\u067B', // ٻ
-    '\uFB56': '\u067E', '\uFB57': '\u067E', '\uFB58': '\u067E', '\uFB59': '\u067E', // پ
-    '\uFB5A': '\u0680', '\uFB5B': '\u0680', '\uFB5C': '\u0680', '\uFB5D': '\u0680', // ڀ
-    '\uFB5E': '\u067A', '\uFB5F': '\u067A', '\uFB60': '\u067A', '\uFB61': '\u067A', // ښ
-    '\uFB62': '\u067F', '\uFB63': '\u067F', '\uFB64': '\u067F', '\uFB65': '\u067F', // ڟ
-    '\uFB66': '\u0679', '\uFB67': '\u0679', '\uFB68': '\u0679', '\uFB69': '\u0679', // ٹ
-    '\uFB6A': '\u0684', '\uFB6B': '\u0684', '\uFB6C': '\u0684', '\uFB6D': '\u0684', // ڤ
-    '\uFB6E': '\u0683', '\uFB6F': '\u0683', '\uFB70': '\u0683', '\uFB71': '\u0683', // ڣ
-    '\uFB72': '\u0687', '\uFB73': '\u0687', '\uFB74': '\u0687', '\uFB75': '\u0687', // ڧ
-    '\uFB76': '\u068C', '\uFB77': '\u068C', '\uFB78': '\u068C', '\uFB79': '\u068C', // ڬ
-    '\uFB7A': '\u068E', '\uFB7B': '\u068E', '\uFB7C': '\u068E', '\uFB7D': '\u068E', // ڮ
-    '\uFB7E': '\u068D', '\uFB7F': '\u068D', '\uFB80': '\u068D', '\uFB81': '\u068D', // ڭ
-    '\uFB82': '\u068F', '\uFB83': '\u068F', // گ
-    '\uFB84': '\u0691', '\uFB85': '\u0691', // ڱ
-    '\uFB86': '\u06A9', '\uFB87': '\u06A9', // ک
-    '\uFB88': '\u06AF', '\uFB89': '\u06AF', // گ
-    '\uFB8A': '\u06B3', '\uFB8B': '\u06B3', // ڳ
-    '\uFB8C': '\u06B1', '\uFB8D': '\u06B1', // ڱ
-    '\uFB8E': '\u06BA', '\uFB8F': '\u06BA', '\uFB90': '\u06BA', '\uFB91': '\u06BA', // ں
-    '\uFB92': '\u06BB', '\uFB93': '\u06BB', '\uFB94': '\u06BB', '\uFB95': '\u06BB', // ڻ
-    '\uFB96': '\u06C0', '\uFB97': '\u06C0', '\uFB98': '\u06C0', '\uFB99': '\u06C0', // ۀ
-    '\uFB9A': '\u06C1', '\uFB9B': '\u06C1', '\uFB9C': '\u06C1', '\uFB9D': '\u06C1', // ہ
-    '\uFB9E': '\u06C2', '\uFB9F': '\u06C2', // ۂ
-    '\uFBA0': '\u06C3', '\uFBA1': '\u06C3', // ع
-    '\uFBA2': '\u06C5', '\uFBA3': '\u06C5', // ۆ
-    '\uFBA4': '\u06C6', '\uFBA5': '\u06C6', // ۇ
-    '\uFBA6': '\u06C7', '\uFBA7': '\u06C7', // ۈ
-    '\uFBA8': '\u06C8', '\uFBA9': '\u06C8', // ۉ
-    '\uFBAA': '\u06C9', '\uFBAB': '\u06C9', // ۊ
-    '\uFBAC': '\u06CA', '\uFBAD': '\u06CA', // ۋ
-    '\uFBAE': '\u06CB', '\uFBAF': '\u06CB', // ی
-    '\uFBB0': '\u06CC', '\uFBB1': '\u06CC', // ی
-  };
-
-  // Convert Presentation Forms-A
-  for (const [pres, standard] of Object.entries(presentationToStandard)) {
-    cleaned = cleaned.split(pres).join(standard);
-  }
-
-  return cleaned.trim();
 }
 
 /**
@@ -1119,18 +1016,14 @@ export const QuranService = {
       // Get English translation from QuranEnc
       let englishTranslation = '';
       if (englishAyahs.length > 0 && englishAyahs[i]) {
-        englishTranslation = stripHtmlFromTranslation(
-          (englishAyahs[i].translation || '').replace(/\[\d+\]/g, '').trim()
-        );
+        englishTranslation = cleanQuranEncTranslation(englishAyahs[i].translation);
       } else if (englishFallbackMap) {
         englishTranslation = englishFallbackMap.get(ayaNum) || '';
       }
       // Get Urdu translation from QuranEnc
       let urduTranslation = '';
       if (urduAyahs.length > 0 && urduAyahs[i]) {
-        urduTranslation = stripHtmlFromTranslation(
-          (urduAyahs[i].translation || '').replace(/\[\d+\]/g, '').trim()
-        );
+        urduTranslation = cleanQuranEncTranslation(urduAyahs[i].translation);
       } else if (urduFallbackMap) {
         urduTranslation = urduFallbackMap.get(ayaNum) || '';
       }
@@ -1322,8 +1215,8 @@ export const QuranService = {
 
         return {
           arabic: cleanUthmaniText(arabicText),
-          english: stripHtmlFromTranslation((enData?.translation || '').replace(/\[\d+\]/g, '').trim()),
-          urdu: stripHtmlFromTranslation((urData?.translation || '').replace(/\[\d+\]/g, '').trim()),
+          english: cleanQuranEncTranslation(enData?.translation),
+          urdu: cleanQuranEncTranslation(urData?.translation),
           surah: randomSurah.number,
           ayah: randomAyaNum,
           surahName: randomSurah.englishName,
