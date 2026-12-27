@@ -45,6 +45,7 @@ import {
 } from '@/lib/highLatOptions';
 import { HIJRI_OFFSETS, HijriOffset, HijriOffsetStore, useHijriOffset } from '@/lib/hijriOffset';
 import { gregorianToHijriAdjusted, hijriMonthName } from '@/lib/hijri';
+import { getGlanceOngoing, glanceSupported, setGlanceOngoing } from '@/lib/glance';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -735,6 +736,33 @@ export default function SalahTrackerSettingsScreen() {
     }
   }, []);
 
+  /* ── Home screen & notification shade (Android): the next-prayer line and the widget ── */
+  const showGlance = useMemo(() => glanceSupported(), []);
+  const [glanceOngoing, setGlanceOngoingState] = useState(false);
+  useEffect(() => {
+    if (showGlance) getGlanceOngoing().then(setGlanceOngoingState).catch(() => {});
+  }, [showGlance]);
+  const toggleGlanceOngoing = useCallback(async (on: boolean) => {
+    Haptics.selectionAsync().catch(() => {});
+    if (on && !(await NotificationService.ensurePermission())) {
+      Alert.alert(t('glance.settings.blockedTitle'), t('glance.settings.blocked'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('reliability.open'), onPress: () => Linking.openSettings().catch(() => {}) },
+      ]);
+      return;
+    }
+    setGlanceOngoingState(on);
+    await setGlanceOngoing(on);
+  }, []);
+  const addWidget = useCallback(async () => {
+    Haptics.selectionAsync().catch(() => {});
+    let asked = false;
+    try {
+      asked = await require('react-native-android-widget').requestPinWidget({ widgetName: 'PrayerTimes' });
+    } catch {}
+    if (!asked) Alert.alert(t('glance.settings.addTitle'), t('glance.settings.addHint'));
+  }, []);
+
   /* ── Reliability ── */
   const sendTestAzan = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -939,6 +967,26 @@ export default function SalahTrackerSettingsScreen() {
                 })}
               </View>
             </Section>
+
+            {/* ═══ HOME SCREEN & NOTIFICATION SHADE (Android) ═══ */}
+            {showGlance && (
+              <Section title={t('glance.settings.title').toUpperCase()} localized>
+                <Row icon="time-outline" bg={theme.accentGradient[1]}
+                  label={t('glance.settings.ongoing')}
+                  sub={t('glance.settings.ongoingSub')}
+                  right={
+                    <Switch
+                      {...sw(glanceOngoing, toggleGlanceOngoing)}
+                      accessibilityLabel={t('glance.settings.ongoing')}
+                    />
+                  } />
+                <Row icon="apps-outline" bg={theme.accentGradient[1]}
+                  label={t('glance.settings.add')}
+                  sub={t('glance.settings.addSub')}
+                  onPress={addWidget}
+                  last />
+              </Section>
+            )}
 
             {/* ═══ RELIABILITY ═══ */}
             <View onLayout={(e) => { reliabilityY.current = e.nativeEvent.layout.y; scrollToFocus(); }}>
