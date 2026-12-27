@@ -31,15 +31,25 @@ import { usePrayerTimes } from '@/lib/usePrayerTimes';
 import { formatCoords } from '@/lib/locationName';
 import { PrayerKey } from '@/lib/prayerEngine';
 import { prayerNameKey } from '@/lib/prayerFormat';
+import { authorityKeyOf, highLatRuleKey, toOfferedRule } from '@/lib/highLatOptions';
 import { NotificationService, NotificationPreferences } from '@/lib/notificationService';
 import { PrayerTimesService } from '@/lib/prayerTimes';
-import PrayerHeader from '@/components/prayer/PrayerHeader';
+import PrayerHeader, { AuthorityLine } from '@/components/prayer/PrayerHeader';
 import NextPrayerPanel, { NextPrayerPanelSkeleton } from '@/components/prayer/NextPrayerPanel';
-import PrayerRow, { RowState } from '@/components/prayer/PrayerRow';
+import PrayerRow, { RamadanRole, RowState } from '@/components/prayer/PrayerRow';
 import { prayerArabicName } from '@/components/prayer/prayerStyle';
 import ToolStateCard from '@/components/ToolStateCard';
 
 const ORDER: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+/** Ramadan (Hijri month 9) captions: only these two rows get one. */
+const RAMADAN_ROLE: Partial<Record<PrayerKey, RamadanRole>> = { fajr: 'sehri', maghrib: 'iftar' };
+
+/** A translation, or null when the key has no string at all (never show a raw key). */
+function tryT(key: string): string | null {
+  const v = t(key);
+  return v === key ? null : v;
+}
 
 function openSystemSettings() {
   if (Platform.OS === 'android') Linking.openSettings().catch(() => {});
@@ -98,6 +108,15 @@ export default function PrayerTimesScreen() {
     return times.ts[key] <= nowMs ? 'past' : 'upcoming';
   };
 
+  const isRamadan = times?.hijriDate?.monthNumber === 9;
+
+  // Which authority the times follow. Ready + a known authority with both strings, else no line.
+  const authName = status === 'ready' && times && p.authorityKey ? tryT(authorityKeyOf(p.authorityKey)) : null;
+  const authFull = authName && p.authorityKey ? tryT(authorityKeyOf(p.authorityKey, true)) : null;
+  const savedRule = toOfferedRule(p.highLatRule);
+  const ruleShort = tryT(highLatRuleKey(savedRule, 'short'));
+  const ruleFull = tryT(highLatRuleKey(savedRule, 'name'));
+
   const locationText = p.locationName
     || (p.coords ? formatCoords(p.coords.lat, p.coords.lng) : t('prayer.locating'));
   const dateLine = times
@@ -141,9 +160,18 @@ export default function PrayerTimesScreen() {
               {dateLine}
             </Text>
           )}
+          {!!authName && !!authFull && (
+            <AuthorityLine
+              name={authName}
+              fullName={authFull}
+              // Above ±48° the line is a pill into the picker; it names the rule only once a non-Auto one is saved.
+              rule={p.isHighLat && ruleShort && ruleFull ? { label: ruleShort, fullLabel: ruleFull, inText: savedRule !== 'auto' } : undefined}
+              onPress={p.isHighLat ? () => router.push({ pathname: '/tools/salah-settings', params: { focus: 'highlat' } }) : undefined}
+            />
+          )}
 
           {status === 'loading' && <NextPrayerPanelSkeleton />}
-          {status === 'ready' && next && <NextPrayerPanel next={next} />}
+          {status === 'ready' && next && <NextPrayerPanel next={next} tz={p.tz} />}
         </PrayerHeader>
 
         {/* ═══ BODY ═══ */}
@@ -172,10 +200,11 @@ export default function PrayerTimesScreen() {
                 prayerKey={key}
                 label={t(prayerNameKey(key, at))}
                 arabic={prayerArabicName(key, at)}
-                time={PrayerTimesService.formatInstant(times.ts[key])}
+                time={PrayerTimesService.formatInstant(times.ts[key], p.tz)}
                 state={rowState(key)}
                 alertOn={key === 'sunrise' ? null : !!(prefs?.enabled && prefs.prayerAlerts[key])}
                 onToggleAlert={() => toggleAlert(key)}
+                ramadan={isRamadan ? RAMADAN_ROLE[key] : undefined}
               />
             );
           })}

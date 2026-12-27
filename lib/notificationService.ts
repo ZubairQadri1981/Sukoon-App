@@ -4,7 +4,12 @@
  * Architecture (why alerts keep firing without opening the app)
  * ─────────────────────────────────────────────────────────────
  *  • Prayer times are computed OFFLINE (lib/prayerEngine.ts) from the last-known
- *    coordinates, so there is nothing to fetch and nothing that can fail.
+ *    coordinates, so there is nothing to fetch and nothing that can fail. The
+ *    high-latitude preference (lib/prayerPrefs.ts) and the saved location's country /
+ *    zone are read inside PrayerTimesService.getUpcomingDays, so this path and the
+ *    background task always agree with the screens. After changing that preference,
+ *    call syncSchedule(): the changed fire times change each item's signature, so the
+ *    diff re-lays exactly the azans that moved.
  *  • lib/prayerSchedule.ts (pure, unit-tested) decides WHAT to schedule: up to
  *    30 days of date-triggered azans on Android, as many whole days as fit under
  *    iOS's 64-notification cap, plus repeating DAILY reminders.

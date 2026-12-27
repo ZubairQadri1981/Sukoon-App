@@ -516,7 +516,7 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={
                 nextPrayer
-                  ? `${t('prayer.nextPrayer')}: ${t(prayerNameKey(nextPrayer.key, nextPrayer.time))}, ${PrayerTimesService.formatInstant(nextPrayer.time.getTime())}`
+                  ? `${t('prayer.nextPrayer')}: ${t(prayerNameKey(nextPrayer.key, nextPrayer.time))}, ${PrayerTimesService.formatInstant(nextPrayer.time.getTime(), prayer.tz)}`
                   : t('prayer.title')
               }
             >
@@ -532,7 +532,7 @@ export default function HomeScreen() {
                 </Text>
                 {nextPrayer && (
                   <Text style={[styles.statSub, { color: theme.textSecondary }]} numberOfLines={1}>
-                    {PrayerTimesService.formatInstant(nextPrayer.time.getTime())}
+                    {PrayerTimesService.formatInstant(nextPrayer.time.getTime(), prayer.tz)}
                     {nextPrayer.isTomorrow ? ` · ${t('prayer.tomorrow')}` : ''}
                   </Text>
                 )}

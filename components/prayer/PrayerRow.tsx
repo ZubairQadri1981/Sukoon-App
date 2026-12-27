@@ -7,6 +7,10 @@
  * pill. The bell toggles the azan alert for that
  * prayer; sunrise passes `alertOn={null}` because it is not a prayer and has no
  * alert. The Arabic name is hidden in Urdu, where the name is already in script.
+ *
+ * During Ramadan the screen passes `ramadan` to Fajr ("Sehri ends") and Maghrib
+ * ("Iftar"): plain caption text in the same meta slot as the "Up next" pill, never a
+ * chip, so a row without a caption is exactly as tall as before.
  */
 
 import React from 'react';
@@ -20,6 +24,10 @@ import { PRAYER_STYLE, HIT } from './prayerStyle';
 
 export type RowState = 'past' | 'next' | 'upcoming';
 
+/** Ramadan caption role — Fajr is where sehri ends, Maghrib is iftar. No other row has one. */
+export type RamadanRole = 'sehri' | 'iftar';
+const RAMADAN_KEY: Partial<Record<PrayerKey, RamadanRole>> = { fajr: 'sehri', maghrib: 'iftar' };
+
 export default function PrayerRow({
   prayerKey,
   label,
@@ -28,6 +36,7 @@ export default function PrayerRow({
   state,
   alertOn,
   onToggleAlert,
+  ramadan,
 }: {
   prayerKey: PrayerKey;
   label: string;
@@ -37,6 +46,11 @@ export default function PrayerRow({
   /** null = no bell (sunrise). */
   alertOn: boolean | null;
   onToggleAlert?: () => void;
+  /**
+   * Ramadan only (Hijri month 9): a small caption beside the name — "Sehri ends" on Fajr,
+   * "Iftar" on Maghrib. Ignored on every other row, and when it does not match the row.
+   */
+  ramadan?: RamadanRole;
 }) {
   const { theme } = useTheme();
   const locale = useLocale();
@@ -44,6 +58,11 @@ export default function PrayerRow({
   const accent = v.grad[0];
   const isNext = state === 'next';
   const isPast = state === 'past';
+  const caption = ramadan && RAMADAN_KEY[prayerKey] === ramadan ? ramadan : undefined;
+  const ur = locale === 'ur';
+  const a11yName = caption
+    ? t(caption === 'sehri' ? 'prayer.ramadan.a11ySehri' : 'prayer.ramadan.a11yIftar', { name: label, time })
+    : `${label}, ${time}`;
 
   return (
     <View
@@ -56,7 +75,7 @@ export default function PrayerRow({
       <View
         style={[s.main, isPast && s.dim]}
         accessible
-        accessibilityLabel={`${label}, ${time}${isNext ? `, ${t('prayer.upNext')}` : ''}`}
+        accessibilityLabel={`${a11yName}${isNext ? `, ${t('prayer.upNext')}` : ''}`}
       >
         <LinearGradient colors={[...v.grad]} style={s.badge}>
           <Ionicons name={v.icon as any} size={18} color="#FFFFFF" />
@@ -73,10 +92,26 @@ export default function PrayerRow({
               </Text>
             )}
           </View>
-          {isNext && (
-            <View style={[s.pill, { backgroundColor: `${theme.primary}12` }]}>
-              <Ionicons name="time-outline" size={13} color={theme.primary} />
-              <Text style={[s.pillText, { color: theme.primary }]}>{t('prayer.upNext')}</Text>
+          {(caption || isNext) && (
+            // One wrapping meta row: the static caption first, the transient pill second.
+            // If both do not fit (large font, Urdu, small phone) the pill drops under the caption.
+            <View style={s.meta}>
+              {caption && (
+                <Text
+                  testID={`ramadan-caption-${prayerKey}`}
+                  style={[s.caption, { color: theme.textSecondary }, ur && s.captionUr]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.4}
+                >
+                  {t(caption === 'sehri' ? 'prayer.ramadan.sehriEnds' : 'prayer.ramadan.iftar')}
+                </Text>
+              )}
+              {isNext && (
+                <View style={[s.pill, { backgroundColor: `${theme.primary}12` }]}>
+                  <Ionicons name="time-outline" size={13} color={theme.primary} />
+                  <Text style={[s.pillText, { color: theme.primary }]}>{t('prayer.upNext')}</Text>
+                </View>
+              )}
             </View>
           )}
         </View>
@@ -130,7 +165,10 @@ const s = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   name: { flexShrink: 1, fontSize: 16, fontWeight: '700' },
   arabic: { flexShrink: 1, fontSize: 15, fontFamily: 'AlQalamQuran', writingDirection: 'rtl' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, alignSelf: 'flex-start' },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 },
+  caption: { fontSize: 11, fontWeight: '600', letterSpacing: 0 },
+  captionUr: { lineHeight: 20 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   pillText: { fontSize: 10, fontWeight: '600' },
   time: { marginStart: 8, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
   bell: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center', marginStart: 2 },
