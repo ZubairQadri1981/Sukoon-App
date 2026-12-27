@@ -6,7 +6,7 @@
  *            as a sun path, the token moving with the clock) and a stats-style
  *            panel: next prayer · begins · time left
  *   cards    the six times as Tracker-style cards; a bell per prayer toggles
- *            its azan alert
+ *            its azan alert; then one card into the monthly timetable
  *
  * Nothing else — and no calculation settings: the method and Asr school are
  * worked out from the user's location (lib/prayerEngine), so the times shown are
@@ -19,7 +19,7 @@
 
 import React, { useCallback, useState } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, RefreshControl, Alert, Linking, Platform,
+  View, Text, ScrollView, StyleSheet, RefreshControl, Alert, Linking, Platform, TouchableOpacity,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
@@ -45,6 +45,7 @@ import LiveSunArc, { SunArcSkeleton } from '@/components/prayer/SunArc';
 import PrayerRow, { RamadanRole, RowState } from '@/components/prayer/PrayerRow';
 import { prayerArabicName } from '@/components/prayer/prayerStyle';
 import ToolStateCard from '@/components/ToolStateCard';
+import DirChevron from '@/components/DirChevron';
 
 const ORDER: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -226,6 +227,26 @@ export default function PrayerTimesScreen() {
               />
             );
           })}
+
+          {status === 'ready' && times && (
+            <TouchableOpacity
+              onPress={() => router.push('/tools/prayer-timetable')}
+              activeOpacity={0.75}
+              style={[s.monthCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('timetable.open')}
+              accessibilityHint={t('timetable.openSub')}
+            >
+              <View style={[s.monthIcon, { backgroundColor: `${theme.primary}14` }]}>
+                <Ionicons name="calendar-outline" size={20} color={theme.primary} />
+              </View>
+              <View style={s.monthBody}>
+                <Text style={[s.monthTitle, { color: theme.text }]} numberOfLines={1}>{t('timetable.open')}</Text>
+                <Text style={[s.monthSub, { color: theme.textSecondary }]} numberOfLines={1}>{t('timetable.openSub')}</Text>
+              </View>
+              <DirChevron dir="forward" size={18} color={theme.textTertiary} />
+            </TouchableOpacity>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -246,4 +267,14 @@ const s = StyleSheet.create({
   // Tracker's pList, with the gap the Tracker leaves below its header.
   list: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
   skeletonCard: { height: 68, borderRadius: 16 },
+
+  // Same card geometry as the rows above it (PrayerRow).
+  monthCard: {
+    flexDirection: 'row', alignItems: 'center', minHeight: 68, marginTop: 6,
+    borderRadius: 16, borderWidth: 1, paddingStart: 14, paddingEnd: 14,
+  },
+  monthIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginEnd: 12 },
+  monthBody: { flex: 1, gap: 3 },
+  monthTitle: { fontSize: 15, fontWeight: '700' },
+  monthSub: { fontSize: 12 },
 });
