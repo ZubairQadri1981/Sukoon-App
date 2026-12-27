@@ -46,7 +46,7 @@ export type WidgetView =
 
 export function widgetView(d: WidgetData | null, now: number): WidgetView {
   const rtl = i18n.isRTL();
-  const g = glanceAt(d, now);
+  const g = glanceAt(d?.prayer, now);
   if (!g) {
     const heading = t('glance.widget.setLocation');
     const hint = t('glance.widget.tapToOpen');

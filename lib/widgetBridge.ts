@@ -1,20 +1,26 @@
 /**
- * widgetBridge — the only thing the home-screen widgets and the next-prayer
- * notification read.
+ * widgetBridge — the one snapshot the home-screen widgets (Prayer Times and
+ * Daily Ayah) and the next-prayer notification read.
  *
- * The app writes a small snapshot of the engine's own times (today and the next
- * few days, as absolute instants) under `sukoon_widget_v1`. Everything a glance
- * shows is derived from it AT THE MOMENT IT IS DRAWN (`glanceAt`), so nothing
- * stored can go stale between redraws: "next" is always the first salah instant
- * after now. No prayer time is ever calculated here; `buildWidgetData` asks
- * PrayerTimesService, the same engine, prefs, country and zone as Prayer Times.
+ *   prayer  the engine's own instants for today and the next few days, for
+ *           the saved place. Everything a prayer glance shows is derived from
+ *           it AT THE MOMENT IT IS DRAWN (`glanceAt`), so nothing stored goes
+ *           stale between redraws: "next" is always the first salah after now.
+ *           No prayer time is ever calculated here; `buildWidgetData` asks
+ *           PrayerTimesService (the same engine, prefs, country and zone as
+ *           Prayer Times). Null until the app has a location.
+ *   ayah    today's verse from the bundled list (lib/dailyAyah), for the
+ *           device's local day; `ayahAt` re-picks if the day has turned.
+ *   locale  the app language when it was built ('en' | 'ur').
  *
- * Pure parts (`widgetDataFrom`, `glanceAt`, `needsRebuild`, `redrawTicks`) are
- * tested in __tests__/widgetBridge.test.ts. Storage is AsyncStorage, which the
- * headless widget task can read without the app being open.
+ * Pure parts are tested in __tests__/widgetBridge.test.ts. Storage is
+ * AsyncStorage, which the headless widget task reads without the app open.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { dailyAyahs, dayNumber, nextLocalMidnight, pickForDate } from './dailyAyah';
+import type { DailyAyah } from './dailyAyah';
+import type { LocaleCode } from './i18n';
 import { PRAYER_ORDER, SALAH_KEYS } from './prayerEngine';
 import type { PrayerKey } from './prayerEngine';
 import { dayKeyIn, msUntilNextMidnightIn } from './prayerZone';
@@ -32,18 +38,26 @@ export interface WidgetDay {
   ts: Record<PrayerKey, number>;
 }
 
-export interface WidgetData {
-  v: 1;
+export interface PrayerSnapshot {
   /** Place name as saved ('' when the app has coordinates only). */
   place: string;
   /** IANA zone of the location ('' = the device's zone). */
   tz: string;
   /** Today and the following days, in order. */
   days: WidgetDay[];
-  updatedAt: number;
 }
 
-/** What a glance shows at one instant. */
+export interface WidgetData {
+  v: 2;
+  locale: LocaleCode;
+  updatedAt: number;
+  prayer: PrayerSnapshot | null;
+  ayah: DailyAyah | null;
+  /** `dayNumber` of the local day `ayah` was picked for. */
+  ayahDay: number;
+}
+
+/** What a prayer glance shows at one instant. */
 export interface Glance {
   nextKey: PrayerKey;
   nextAt: number;
@@ -66,8 +80,8 @@ function validTs(ts: unknown): ts is Record<PrayerKey, number> {
   return PRAYER_ORDER.every((k) => Number.isFinite((ts as Record<string, unknown>)[k]));
 }
 
-/** Snapshot from engine days. Days with a missing or broken instant are dropped. */
-export function widgetDataFrom(days: EngineDay[], place: string, tz: string | null | undefined, now: number): WidgetData {
+/** Prayer snapshot from engine days; days with a missing or broken instant are dropped. Null if none survive. */
+export function prayerSnapshotFrom(days: EngineDay[], place: string, tz: string | null | undefined): PrayerSnapshot | null {
   const out: WidgetDay[] = [];
   for (const d of days) {
     if (!d || typeof d.dateKey !== 'string' || !validTs(d.times?.ts)) continue;
@@ -75,22 +89,54 @@ export function widgetDataFrom(days: EngineDay[], place: string, tz: string | nu
     for (const k of PRAYER_ORDER) ts[k] = d.times.ts[k];
     out.push({ dateKey: d.dateKey, ts });
   }
-  return { v: 1, place: place ?? '', tz: tz ?? '', days: out, updatedAt: now };
+  return out.length ? { place: place ?? '', tz: tz ?? '', days: out } : null;
 }
 
-/** Stored JSON back to data; anything unexpected is null (the caller rebuilds). */
+/** The full snapshot at `now`: the prayer part (or null) plus today's verse. */
+export function widgetDataFrom(
+  prayer: PrayerSnapshot | null,
+  now: number,
+  locale: LocaleCode,
+  list: readonly DailyAyah[] = dailyAyahs(),
+): WidgetData {
+  const today = new Date(now);
+  return { v: 2, locale, updatedAt: now, prayer, ayah: pickForDate(today, list), ayahDay: dayNumber(today) };
+}
+
+function parsePrayer(o: any): PrayerSnapshot | null {
+  if (!o || !Array.isArray(o.days)) return null;
+  const days: WidgetDay[] = o.days.filter((d: any) => d && typeof d.dateKey === 'string' && validTs(d.ts));
+  if (!days.length) return null;
+  return { place: typeof o.place === 'string' ? o.place : '', tz: typeof o.tz === 'string' ? o.tz : '', days };
+}
+
+function parseAyah(o: any): DailyAyah | null {
+  if (!o || !Number.isInteger(o.surah) || !Number.isInteger(o.ayah)) return null;
+  for (const k of ['surahName', 'arabic', 'en', 'ur']) if (typeof o[k] !== 'string') return null;
+  return { surah: o.surah, ayah: o.ayah, surahName: o.surahName, arabic: o.arabic, en: o.en, ur: o.ur };
+}
+
+/**
+ * Stored JSON back to data; anything unexpected is null (the caller rebuilds).
+ * A v1 snapshot (prayer only) is read as v2 with no verse, which is rebuilt.
+ */
 export function parseWidgetData(raw: string | null): WidgetData | null {
   if (!raw) return null;
   try {
     const o = JSON.parse(raw);
-    if (!o || o.v !== 1 || !Array.isArray(o.days) || !Number.isFinite(o.updatedAt)) return null;
-    const days: WidgetDay[] = o.days.filter((d: any) => d && typeof d.dateKey === 'string' && validTs(d.ts));
+    if (!o || !Number.isFinite(o.updatedAt)) return null;
+    if (o.v === 1) {
+      if (!Array.isArray(o.days)) return null;
+      return { v: 2, locale: 'en', updatedAt: o.updatedAt, prayer: parsePrayer(o), ayah: null, ayahDay: -1 };
+    }
+    if (o.v !== 2) return null;
     return {
-      v: 1,
-      place: typeof o.place === 'string' ? o.place : '',
-      tz: typeof o.tz === 'string' ? o.tz : '',
-      days,
+      v: 2,
+      locale: o.locale === 'ur' ? 'ur' : 'en',
       updatedAt: o.updatedAt,
+      prayer: parsePrayer(o.prayer),
+      ayah: parseAyah(o.ayah),
+      ayahDay: Number.isInteger(o.ayahDay) ? o.ayahDay : -1,
     };
   } catch {
     return null;
@@ -98,13 +144,13 @@ export function parseWidgetData(raw: string | null): WidgetData | null {
 }
 
 /**
- * The glance at `now`: the first salah instant after now (sunrise is not a
- * prayer), and the day it falls on. After Isha that is tomorrow's Fajr, with
- * tomorrow's five times. Null when the snapshot has no prayer left after now.
+ * The prayer glance at `now`: the first salah instant after now (sunrise is not
+ * a prayer), and the day it falls on. After Isha that is tomorrow's Fajr, with
+ * tomorrow's five times. Null with no prayer part or none left after now.
  */
-export function glanceAt(d: WidgetData | null, now: number): Glance | null {
-  if (!d) return null;
-  for (const day of d.days) {
+export function glanceAt(p: PrayerSnapshot | null | undefined, now: number): Glance | null {
+  if (!p) return null;
+  for (const day of p.days) {
     for (const key of SALAH_KEYS) {
       const at = day.ts[key];
       if (at > now) {
@@ -112,9 +158,9 @@ export function glanceAt(d: WidgetData | null, now: number): Glance | null {
           nextKey: key,
           nextAt: at,
           dayTimes: day.ts,
-          isTomorrow: day.dateKey !== dayKeyIn(d.tz || null, now),
-          tz: d.tz,
-          place: d.place,
+          isTomorrow: day.dateKey !== dayKeyIn(p.tz || null, now),
+          tz: p.tz,
+          place: p.place,
         };
       }
     }
@@ -122,28 +168,51 @@ export function glanceAt(d: WidgetData | null, now: number): Glance | null {
   return null;
 }
 
-/** Rebuild from the engine when there is no snapshot, it is old, or it is about to run out. */
-export function needsRebuild(d: WidgetData | null, now: number): boolean {
-  if (!d || !d.days.length) return true;
+/** The verse for `now`'s local day: the stored one if it is still that day, else a fresh pick. */
+export function ayahAt(d: WidgetData | null, now: number, list: readonly DailyAyah[] = dailyAyahs()): DailyAyah | null {
+  const today = new Date(now);
+  if (d?.ayah && d.ayahDay === dayNumber(today)) return d.ayah;
+  return pickForDate(today, list);
+}
+
+/**
+ * Rebuild when there is no snapshot, it is old or from the future, the language
+ * or the local day has changed, there is no prayer part yet (a location may
+ * have been set since), or the prayers are about to run out.
+ */
+export function needsRebuild(d: WidgetData | null, now: number, locale: LocaleCode): boolean {
+  if (!d) return true;
   if (now - d.updatedAt > WIDGET_MAX_AGE_MS || d.updatedAt > now + 60_000) return true;
+  if (d.locale !== locale || d.ayahDay !== dayNumber(new Date(now))) return true;
+  if (!d.prayer) return true;
   // Fewer than two days of prayers left after now.
-  const last = d.days[d.days.length - 1];
+  const last = d.prayer.days[d.prayer.days.length - 1];
   return !(last.ts.isha > now + 24 * 60 * 60 * 1000);
 }
 
 /**
- * The instants at which what a glance shows changes, after `now`, in order:
- * every salah time, and each midnight in the location's zone (when "Tomorrow"
- * becomes "Today"). The native side wakes once at the first of them.
+ * The instants at which what a widget shows changes, after `now`, in order:
+ * every salah time, each midnight in the location's zone (when "Tomorrow"
+ * becomes "Today"), and each midnight on the device (a new verse). The native
+ * side wakes at the first of them; the countdown's 5-minute steps are its own
+ * non-waking alarm.
  */
 export function redrawTicks(d: WidgetData | null, now: number, max = 24): number[] {
   if (!d) return [];
   const ticks = new Set<number>();
-  for (const day of d.days) for (const key of SALAH_KEYS) if (day.ts[key] > now) ticks.add(day.ts[key]);
-  let t = now;
-  for (let i = 0; i < d.days.length; i++) {
-    t += msUntilNextMidnightIn(d.tz || null, t);
-    ticks.add(t);
+  const p = d.prayer;
+  if (p) {
+    for (const day of p.days) for (const key of SALAH_KEYS) if (day.ts[key] > now) ticks.add(day.ts[key]);
+    let t = now;
+    for (let i = 0; i < p.days.length; i++) {
+      t += msUntilNextMidnightIn(p.tz || null, t);
+      ticks.add(t);
+    }
+  }
+  let m = now;
+  for (let i = 0; i < WIDGET_DAYS; i++) {
+    m = nextLocalMidnight(m);
+    ticks.add(m);
   }
   return [...ticks].sort((a, b) => a - b).slice(0, max);
 }
@@ -158,7 +227,7 @@ export async function readWidgetData(): Promise<WidgetData | null> {
   }
 }
 
-/** Saves the snapshot (null clears it: no location yet). */
+/** Saves the snapshot (null clears it). */
 export async function writeWidgetData(d: WidgetData | null): Promise<void> {
   try {
     if (d) await AsyncStorage.setItem(WIDGET_DATA_KEY, JSON.stringify(d));
@@ -167,15 +236,31 @@ export async function writeWidgetData(d: WidgetData | null): Promise<void> {
 }
 
 /**
- * A fresh snapshot from the saved location through the one engine. Null when
- * the app has no location yet (the widget then says "Set location in Sukoon").
+ * A fresh snapshot: the saved location through the one engine (prayer is null
+ * when the app has no location yet: the Prayer widget then asks for one) and
+ * today's verse, in the current app language. Never null: the Daily Ayah
+ * widget needs no location.
  */
-export async function buildWidgetData(now: number = Date.now()): Promise<WidgetData | null> {
+export async function buildWidgetData(now: number = Date.now()): Promise<WidgetData> {
   // Required lazily: the engine pulls in prefs and profiles, which the pure helpers above don't need.
   const { PrayerTimesService } = require('./prayerTimes') as typeof import('./prayerTimes');
-  const loc = await PrayerTimesService.getSavedLocation();
-  if (!loc) return null;
-  const days = await PrayerTimesService.getUpcomingDays(loc.lat, loc.lng, WIDGET_DAYS, new Date(now));
-  const data = widgetDataFrom(days, loc.name, loc.tz, now);
-  return data.days.length ? data : null;
+  const { i18n } = require('./i18n') as typeof import('./i18n');
+  let prayer: PrayerSnapshot | null = null;
+  try {
+    const loc = await PrayerTimesService.getSavedLocation();
+    if (loc) {
+      const days = await PrayerTimesService.getUpcomingDays(loc.lat, loc.lng, WIDGET_DAYS, new Date(now));
+      prayer = prayerSnapshotFrom(days, loc.name, loc.tz);
+    }
+  } catch {
+    prayer = null;
+  }
+  return widgetDataFrom(prayer, now, i18n.getLocale());
+}
+
+/** Fire-and-forget: rebuild the snapshot and redraw every widget (no-op off Android). */
+export function requestWidgetRefresh(): void {
+  try {
+    (require('./glance') as typeof import('./glance')).requestGlanceRefresh();
+  } catch {}
 }

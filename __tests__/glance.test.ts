@@ -11,7 +11,7 @@ import { SALAH_KEYS } from '../lib/prayerEngine';
 import type { PrayerKey } from '../lib/prayerEngine';
 import { formatInstantIn } from '../lib/prayerZone';
 import { i18n } from '../lib/i18n';
-import { buildWidgetData, widgetDataFrom } from '../lib/widgetBridge';
+import { buildWidgetData, prayerSnapshotFrom, widgetDataFrom } from '../lib/widgetBridge';
 import type { WidgetData } from '../lib/widgetBridge';
 import { widgetView } from '../lib/widgetView';
 import { glancePayload, PRAYER_URI, refreshGlanceNow, requestGlanceRefresh } from '../lib/glance';
@@ -40,7 +40,8 @@ function day(y: number, mo: number, d: number): { dateKey: string; times: { ts: 
 
 // Mon 28, Tue 29, Wed 30 Dec 2026 and Fri 1 Jan 2027 (for Jumu'ah).
 const DAYS = [day(2026, 12, 28), day(2026, 12, 29), day(2026, 12, 30)];
-const snap = (now: number, days = DAYS, place = 'Karachi'): WidgetData => widgetDataFrom(days, place, TZ, now);
+const snap = (now: number, days = DAYS, place = 'Karachi'): WidgetData =>
+  widgetDataFrom(prayerSnapshotFrom(days, place, TZ), now, 'en');
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -110,6 +111,15 @@ describe('glancePayload — what the native side gets', () => {
   it('no snapshot: nothing to show and nothing to wake for', () => {
     const p = glancePayload(null, Date.now(), true);
     expect([p.entries, p.ticks, p.text]).toEqual([[], [], 'Next prayer']);
+  });
+
+  it('no location yet: no prayers, but it still wakes at midnight for the new verse', () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const p = glancePayload(widgetDataFrom(null, now, 'en'), now, false);
+    expect([p.entries, p.text]).toEqual([[], 'Next prayer']);
+    expect(p.ticks.length).toBeGreaterThan(0);
+    const first = new Date(p.ticks[0]);
+    expect([first.getHours(), first.getMinutes()]).toEqual([0, 0]);
   });
 
   it('a week ahead is capped at 35 prayers', async () => {

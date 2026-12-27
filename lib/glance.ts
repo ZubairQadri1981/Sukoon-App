@@ -45,12 +45,13 @@ export function prayerLabel(key: PrayerKey, at: number): string {
 /** The native payload for a snapshot at `now` (pure; strings in the current locale). */
 export function glancePayload(d: WidgetData | null, now: number, ongoing: boolean): GlancePayload {
   const entries: GlancePayload['entries'] = [];
-  if (d) {
-    for (const day of d.days) {
+  const p = d?.prayer;
+  if (p) {
+    for (const day of p.days) {
       for (const key of SALAH_KEYS) {
         const at = day.ts[key];
         if (at > now && entries.length < MAX_ENTRIES) {
-          entries.push({ at, title: t('glance.title', { name: prayerLabel(key, at), time: formatInstantIn(at, d.tz || null) }) });
+          entries.push({ at, title: t('glance.title', { name: prayerLabel(key, at), time: formatInstantIn(at, p.tz || null) }) });
         }
       }
     }
@@ -59,7 +60,7 @@ export function glancePayload(d: WidgetData | null, now: number, ongoing: boolea
     ticks: redrawTicks(d, now),
     entries,
     ongoing,
-    text: d?.place ? t('glance.text', { place: d.place }) : t('glance.textNoPlace'),
+    text: p?.place ? t('glance.text', { place: p.place }) : t('glance.textNoPlace'),
     channelName: t('glance.channel'),
     tileLabel: t('glance.tile'),
     uri: PRAYER_URI,
@@ -118,7 +119,7 @@ async function redrawWidgets(data: WidgetData | null, now: number): Promise<void
 export async function refreshGlanceNow(now: number = Date.now()): Promise<WidgetData | null> {
   if (!glanceSupported()) return null;
   const data = await buildWidgetData(now).catch(() => null);
-  await writeWidgetData(data);
+  if (data) await writeWidgetData(data);
   await syncGlanceNative(data, now);
   await redrawWidgets(data, now);
   return data;

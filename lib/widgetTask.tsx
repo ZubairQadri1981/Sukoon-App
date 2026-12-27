@@ -24,9 +24,12 @@ export async function widgetTaskHandler({ widgetInfo, widgetAction, renderWidget
   const now = Date.now();
   await i18n.load(); // the payload's titles and the widget's words are in the user's language
   let data = await readWidgetData();
-  if (needsRebuild(data, now)) {
-    data = await buildWidgetData(now).catch(() => null);
-    await writeWidgetData(data);
+  if (needsRebuild(data, now, i18n.getLocale())) {
+    const fresh = await buildWidgetData(now).catch(() => null);
+    if (fresh) {
+      data = fresh;
+      await writeWidgetData(fresh);
+    }
   }
   if (widgetAction === 'WIDGET_DELETED') {
     // The last widget may be gone: the native side drops its alarm if nothing needs it.
