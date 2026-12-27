@@ -19,6 +19,9 @@ module.exports = {
       '<rootDir>/node_modules/@react-native-async-storage/async-storage/jest/async-storage-mock',
     '^\\.\\./firebaseConfig$': '<rootDir>/__tests__/stubs/firebaseConfig.ts',
     '^\\.\\./dataSyncService$': '<rootDir>/__tests__/stubs/dataSyncService.ts',
+    // The widgets (widgets/*.tsx) build their trees with the real components.
+    '^react-native-android-widget$': '<rootDir>/__tests__/stubs/android-widget.ts',
+    '^@/(.*)$': '<rootDir>/$1',
   },
   transform: {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: { jsx: 'react', esModuleInterop: true } }],

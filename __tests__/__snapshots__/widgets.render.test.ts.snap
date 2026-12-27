@@ -1,0 +1,1891 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Daily Ayah widget draws with no snapshot at all, and dark uses the dark tokens 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#F5F5F2",
+            "fontFamily": "UthmanicHafs",
+            "fontSize": 18,
+            "maxLines": 1,
+            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+            "textAlign": "center",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0f5f5f2",
+            "fontSize": 13,
+            "margin": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "maxLines": 2,
+            "text": "For indeed, with hardship [will be] ease [i.e., relief].",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "VERTICAL",
+        "weight": 1,
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#EFD7B3",
+            "fontSize": 11,
+            "maxLines": 1,
+            "text": "Ash-Sharh 94:5",
+            "truncate": "END",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#bdf5f5f2",
+            "fontSize": 10,
+            "fontWeight": "600",
+            "letterSpacing": 0.4,
+            "maxLines": 1,
+            "text": "Sukoon",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Daily Ayah, Ash-Sharh 94:5. For indeed, with hardship [will be] ease [i.e., relief].",
+    "backgroundGradient": {
+      "from": "#0D2017",
+      "orientation": "TL_BR",
+      "to": "#163826",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///quran/94?startAyah=5",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 12,
+      "left": 16,
+      "right": 16,
+      "top": 12,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Daily Ayah widget long verse (Ayat al-Kursi), English: trimmed with … to the line budget 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#FFFFFF",
+            "fontFamily": "UthmanicHafs",
+            "fontSize": 18,
+            "maxLines": 1,
+            "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+            "textAlign": "center",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0ffffff",
+            "fontSize": 13,
+            "margin": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "maxLines": 2,
+            "text": "Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "VERTICAL",
+        "weight": 1,
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 11,
+            "maxLines": 1,
+            "text": "Al-Baqara 2:255",
+            "truncate": "END",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#bdffffff",
+            "fontSize": 10,
+            "fontWeight": "600",
+            "letterSpacing": 0.4,
+            "maxLines": 1,
+            "text": "Sukoon",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Daily Ayah, Al-Baqara 2:255. Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///quran/2?startAyah=255",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 12,
+      "left": 16,
+      "right": 16,
+      "top": 12,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Daily Ayah widget long verse, Urdu 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#FFFFFF",
+            "fontFamily": "UthmanicHafs",
+            "fontSize": 18,
+            "maxLines": 3,
+            "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+            "textAlign": "center",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0ffffff",
+            "fontFamily": "JameelNooriNastaleeq",
+            "fontSize": 14,
+            "margin": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "maxLines": 4,
+            "text": "اللہ تعالیٰ ہی معبود برحق ہے جس کے سوا کوئی معبود نہیں جو زنده اور سب کا تھامنے واﻻ ہے، جسے نہ اونگھ آئے نہ نیند، اس کی ملکیت میں زمین اور آسمانوں کی تمام چیزیں ہیں۔ کون ہے جو اس کی اجازت کے بغیر اس کے سامنے شفاعت کرسکے، وه جانتا ہے جو ان کے سامنے ہے اور جو ان کے پیچھے ہے اور وه اس کے علم میں سے کسی چیز کا احاطہ نہیں کرسکتے مگر جتنا وه چاہے ، اس کی کرسی کی وسعت نے زمین و آسمان کو گھیر رکھا ہے اور اللہ تعالیٰ ان کی حفاﻇت سے نہ تھکتا اور نہ اکتاتا ہے، وه تو بہت بلند اور بہت بڑا ہے۔",
+            "textAlign": "right",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "VERTICAL",
+        "weight": 1,
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#bdffffff",
+            "fontSize": 10,
+            "fontWeight": "600",
+            "letterSpacing": 0.4,
+            "maxLines": 1,
+            "text": "سکون",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 11,
+            "maxLines": 1,
+            "text": "Al-Baqara 2:255",
+            "truncate": "END",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "آج کی آیت, Al-Baqara 2:255. اللہ تعالیٰ ہی معبود برحق ہے جس کے سوا کوئی معبود نہیں جو زنده اور سب کا تھامنے واﻻ ہے، جسے نہ اونگھ آئے نہ نیند، اس کی ملکیت میں زمین اور آسمانوں کی تمام چیزیں ہیں۔ کون ہے جو اس کی اجازت کے بغیر اس کے سامنے شفاعت کرسکے، وه جانتا ہے جو ان کے سامنے ہے اور جو ان کے پیچھے ہے اور وه اس کے علم میں سے کسی چیز کا احاطہ نہیں کرسکتے مگر جتنا وه چاہے ، اس کی کرسی کی وسعت نے زمین و آسمان کو گھیر رکھا ہے اور اللہ تعالیٰ ان کی حفاﻇت سے نہ تھکتا اور نہ اکتاتا ہے، وه تو بہت بلند اور بہت بڑا ہے۔",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///quran/2?startAyah=255",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 12,
+      "left": 16,
+      "right": 16,
+      "top": 12,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Daily Ayah widget short verse (94:5), English 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#FFFFFF",
+            "fontFamily": "UthmanicHafs",
+            "fontSize": 18,
+            "maxLines": 1,
+            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+            "textAlign": "center",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0ffffff",
+            "fontSize": 13,
+            "margin": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "maxLines": 2,
+            "text": "For indeed, with hardship [will be] ease [i.e., relief].",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "VERTICAL",
+        "weight": 1,
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 11,
+            "maxLines": 1,
+            "text": "Ash-Sharh 94:5",
+            "truncate": "END",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#bdffffff",
+            "fontSize": 10,
+            "fontWeight": "600",
+            "letterSpacing": 0.4,
+            "maxLines": 1,
+            "text": "Sukoon",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Daily Ayah, Ash-Sharh 94:5. For indeed, with hardship [will be] ease [i.e., relief].",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///quran/94?startAyah=5",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 12,
+      "left": 16,
+      "right": 16,
+      "top": 12,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Daily Ayah widget short verse, Urdu: Junagarhi in Nastaliq, right to left, mark and reference mirrored 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#FFFFFF",
+            "fontFamily": "UthmanicHafs",
+            "fontSize": 18,
+            "maxLines": 1,
+            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+            "textAlign": "center",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0ffffff",
+            "fontFamily": "JameelNooriNastaleeq",
+            "fontSize": 14,
+            "margin": {
+              "bottom": 0,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "maxLines": 1,
+            "text": "پس یقیناً مشکل کے ساتھ آسانی ہے.",
+            "textAlign": "right",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "VERTICAL",
+        "weight": 1,
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#bdffffff",
+            "fontSize": 10,
+            "fontWeight": "600",
+            "letterSpacing": 0.4,
+            "maxLines": 1,
+            "text": "سکون",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 11,
+            "maxLines": 1,
+            "text": "Ash-Sharh 94:5",
+            "truncate": "END",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "آج کی آیت, Ash-Sharh 94:5. پس یقیناً مشکل کے ساتھ آسانی ہے.",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///quran/94?startAyah=5",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 12,
+      "left": 16,
+      "right": 16,
+      "top": 12,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget dark uses the dark tokens 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#bdf5f5f2",
+        "fontSize": 12,
+        "maxLines": 1,
+        "text": "Next prayer",
+        "textAlign": "left",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#F5F5F2",
+            "fontSize": 24,
+            "fontWeight": "700",
+            "maxLines": 1,
+            "text": "Asr",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#EFD7B3",
+            "fontSize": 16,
+            "fontWeight": "600",
+            "maxLines": 1,
+            "text": "3:35 PM",
+            "textAlign": "left",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0f5f5f2",
+            "fontSize": 12,
+            "maxLines": 1,
+            "text": "in 1 h 35 m",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
+    "backgroundGradient": {
+      "from": "#0D2017",
+      "orientation": "TL_BR",
+      "to": "#163826",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget medium (4×2), English: one line, then the five with Asr highlighted 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 19,
+                "fontWeight": "700",
+                "maxLines": 1,
+                "text": "Asr · 3:35 PM",
+                "textAlign": "left",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "margin": {
+              "bottom": 0,
+              "left": 8,
+              "right": 8,
+              "top": 0,
+            },
+            "maxLines": 1,
+            "text": "in 1 h 35 m",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "Fajr",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "5:40",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "Dhuhr",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "12:25",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#D4AF37",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "Asr",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#D4AF37",
+                "fontSize": 14,
+                "fontWeight": "700",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "3:35",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#33d4af37",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "Maghrib",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "5:50",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "Isha",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "7:15",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget medium, Urdu: right to left, the five reversed 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "margin": {
+              "bottom": 0,
+              "left": 8,
+              "right": 8,
+              "top": 0,
+            },
+            "maxLines": 1,
+            "text": "1 گھنٹے 35 منٹ میں",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 19,
+                "fontWeight": "700",
+                "maxLines": 1,
+                "text": "عصر · 3:35 PM",
+                "textAlign": "right",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388627,
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "عشاء",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "7:15",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "مغرب",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "5:50",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#D4AF37",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "عصر",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#D4AF37",
+                "fontSize": 14,
+                "fontWeight": "700",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "3:35",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#33d4af37",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "ظہر",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "12:25",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#bdffffff",
+                "fontSize": 11,
+                "maxLines": 1,
+                "text": "فجر",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": true,
+                "color": "#FFFFFF",
+                "fontSize": 14,
+                "fontWeight": "500",
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 2,
+                },
+                "maxLines": 1,
+                "text": "5:40",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "backgroundColor": "#00000000",
+            "borderRadius": {
+              "bottomLeft": 12,
+              "bottomRight": 12,
+              "topLeft": 12,
+              "topRight": 12,
+            },
+            "gravity": 1,
+            "margin": {
+              "bottom": 0,
+              "left": 2,
+              "right": 2,
+              "top": 0,
+            },
+            "orientation": "VERTICAL",
+            "padding": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 6,
+            },
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "margin": {
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "top": 6,
+        },
+        "orientation": "HORIZONTAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "اگلی نماز: عصر، 3:35 PM, 1 گھنٹے 35 منٹ میں · Karachi",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget no location yet: asks for one, in both languages 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#FFFFFF",
+        "fontSize": 15,
+        "fontWeight": "600",
+        "maxLines": 3,
+        "text": "Open Sukoon to set your location",
+        "textAlign": "left",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#D4AF37",
+        "fontSize": 12,
+        "maxLines": 1,
+        "text": "Tap to open",
+        "textAlign": "left",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Open Sukoon to set your location. Tap to open",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget no location yet: asks for one, in both languages 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#FFFFFF",
+        "fontSize": 15,
+        "fontWeight": "600",
+        "maxLines": 3,
+        "text": "اپنا مقام منتخب کرنے کے لیے سکون کھولیں",
+        "textAlign": "right",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#D4AF37",
+        "fontSize": 12,
+        "maxLines": 1,
+        "text": "کھولنے کے لیے ٹیپ کریں",
+        "textAlign": "right",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "اپنا مقام منتخب کرنے کے لیے سکون کھولیں. کھولنے کے لیے ٹیپ کریں",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
+
+exports[`Prayer widget small (2×2), English 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "allowFontScaling": true,
+        "color": "#bdffffff",
+        "fontSize": 12,
+        "maxLines": 1,
+        "text": "Next prayer",
+        "textAlign": "left",
+        "truncate": "END",
+        "width": "match_parent",
+      },
+      "type": "TextWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#FFFFFF",
+            "fontSize": 24,
+            "fontWeight": "700",
+            "maxLines": 1,
+            "text": "Asr",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#D4AF37",
+            "fontSize": 16,
+            "fontWeight": "600",
+            "maxLines": 1,
+            "text": "3:35 PM",
+            "textAlign": "left",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "weight": 1,
+      },
+      "type": "LinearLayoutWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "allowFontScaling": true,
+            "color": "#e0ffffff",
+            "fontSize": 12,
+            "maxLines": 1,
+            "text": "in 1 h 35 m",
+            "textAlign": "left",
+            "truncate": "END",
+            "width": "match_parent",
+          },
+          "type": "TextWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "orientation": "VERTICAL",
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 22,
+      "bottomRight": 22,
+      "topLeft": 22,
+      "topRight": 22,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "gravity": 8388611,
+    "height": "match_parent",
+    "orientation": "VERTICAL",
+    "padding": {
+      "bottom": 14,
+      "left": 14,
+      "right": 14,
+      "top": 14,
+    },
+    "width": "match_parent",
+  },
+  "type": "LinearLayoutWidget",
+}
+`;
