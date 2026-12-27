@@ -253,6 +253,8 @@
   "glance.span.hm": "{h} گھنٹے {m} منٹ",
   "glance.span.h": "{h} گھنٹے",
   "glance.span.m": "{m} منٹ",
+  "glance.ayah.brand": "سکون",
+  "glance.ayah.a11y": "آج کی آیت",
   "glance.widget.a11y": "اگلی نماز: {name}، {time}",
   "glance.settings.title": "ہوم اسکرین اور اطلاعات",
   "glance.settings.ongoing": "اطلاعات میں اگلی نماز",

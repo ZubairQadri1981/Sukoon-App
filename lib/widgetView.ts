@@ -1,8 +1,9 @@
 /**
- * What the Prayer Times widget says, as plain strings (pure; tested in
- * __tests__/glance.test.ts). widgets/PrayerWidget only lays this out, so the
- * wording, the countdown, the RTL order and the "next" highlight are decided
- * here, where they can be tested without Android.
+ * What the home-screen widgets say, as plain strings (pure; tested in
+ * __tests__/glance.test.ts and __tests__/widgets.render.test.ts).
+ * widgets/PrayerWidget and widgets/AyahWidget only lay this out, so the
+ * wording, the countdown, the RTL order, the "next" highlight and the verse's
+ * line budget are decided here, where they can be tested without Android.
  */
 
 import { i18n, t } from './i18n';
@@ -11,7 +12,8 @@ import type { PrayerKey } from './prayerEngine';
 import { prayerNameKey } from './prayerFormat';
 import { formatInstantIn } from './prayerZone';
 import { columnClock } from './timetable';
-import { glanceAt } from './widgetBridge';
+import { ayahDeepLink, ayahReference } from './dailyAyah';
+import { ayahAt, glanceAt } from './widgetBridge';
 import type { WidgetData } from './widgetBridge';
 
 export interface WidgetCell {
@@ -90,4 +92,67 @@ export function widgetView(d: WidgetData | null, now: number): WidgetView {
   if (rtl) cells.reverse();
   const a11y = `${t('glance.widget.a11y', { name, time })}, ${countdown}` + (g.place ? ` · ${g.place}` : '');
   return { state: 'ok', heading, name, time, countdown, place: g.place, cells, rtl, a11y };
+}
+
+// ── Daily Ayah ──────────────────────────────────────────────────────────
+
+/** Font names the widget library looks up in android assets/fonts (app.json plugin `fonts`). */
+export const AYAH_ARABIC_FONT = 'UthmanicHafs';
+export const AYAH_URDU_FONT = 'JameelNooriNastaleeq';
+
+/** Approximate line heights (dp) at the widget's sizes, for the line budget. */
+const ARABIC_LINE = 28;
+const LATIN_LINE = 17;
+const NASTALIQ_LINE = 26;
+/** Padding top+bottom plus the reference row and its gap. */
+const AYAH_CHROME = 24 + 18;
+
+/**
+ * How many lines the verse and its translation get in a widget `height` dp
+ * tall: about half the room for the Arabic (at least one line), the rest for
+ * the translation (at least one). Longer text ends in "…"; a tap opens the
+ * reader at the verse.
+ */
+export function ayahLines(height: number, urdu: boolean): { arabic: number; translation: number } {
+  const room = Math.max(0, height - AYAH_CHROME);
+  const arabic = Math.min(5, Math.max(1, Math.floor((room * 0.5) / ARABIC_LINE)));
+  const line = urdu ? NASTALIQ_LINE : LATIN_LINE;
+  const translation = Math.max(1, Math.floor((room - arabic * ARABIC_LINE) / line));
+  return { arabic, translation };
+}
+
+export interface AyahView {
+  arabic: string;
+  /** In the app language: Saheeh International or Muhammad Junagarhi. */
+  translation: string;
+  /** "Ash-Sharh 94:5". */
+  reference: string;
+  brand: string;
+  rtl: boolean;
+  /** Font for the translation (null = the system font). */
+  translationFont: string | null;
+  lines: { arabic: number; translation: number };
+  /** Opens the reader at the verse. */
+  uri: string;
+  a11y: string;
+}
+
+/** What the Daily Ayah widget says at `now` in a widget `height` dp tall. Null only if the bundled list is empty. */
+export function ayahView(d: WidgetData | null, now: number, height: number): AyahView | null {
+  const a = ayahAt(d, now);
+  if (!a) return null;
+  const urdu = i18n.getLocale() === 'ur';
+  const translation = urdu ? a.ur : a.en;
+  const reference = ayahReference(a);
+  return {
+    arabic: a.arabic,
+    translation,
+    reference,
+    brand: t('glance.ayah.brand'),
+    rtl: i18n.isRTL(),
+    translationFont: urdu ? AYAH_URDU_FONT : null,
+    lines: ayahLines(height, urdu),
+    uri: ayahDeepLink(a),
+    a11y: `${t('glance.ayah.a11y')}, ${reference}. ${translation}`,
+  };
 }

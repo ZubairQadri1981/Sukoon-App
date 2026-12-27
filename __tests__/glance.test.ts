@@ -13,7 +13,8 @@ import { formatInstantIn } from '../lib/prayerZone';
 import { i18n } from '../lib/i18n';
 import { buildWidgetData, prayerSnapshotFrom, widgetDataFrom } from '../lib/widgetBridge';
 import type { WidgetData } from '../lib/widgetBridge';
-import { countdownSpan, countdownText, widgetView } from '../lib/widgetView';
+import { AYAH_URDU_FONT, ayahLines, ayahView, countdownSpan, countdownText, widgetView } from '../lib/widgetView';
+import { dailyAyahs, pickForDate } from '../lib/dailyAyah';
 import { glancePayload, PRAYER_URI, refreshGlanceNow, requestGlanceRefresh } from '../lib/glance';
 
 const TZ = 'Asia/Karachi'; // UTC+5, no DST
@@ -163,5 +164,45 @@ describe('glancePayload — what the native side gets', () => {
   it('refresh is a no-op where the native module is missing (Jest, iOS, web, old binaries)', async () => {
     expect(await refreshGlanceNow()).toBeNull();
     expect(() => requestGlanceRefresh()).not.toThrow();
+  });
+});
+
+describe('ayahView — the Daily Ayah widget\'s words', () => {
+  it('English: Arabic, the Saheeh translation, the reference and a link to the verse', () => {
+    const now = new Date(2027, 2, 14, 9, 0).getTime();
+    const a = pickForDate(new Date(now), dailyAyahs())!;
+    const v = ayahView(widgetDataFrom(null, now, 'en'), now, 110)!;
+    expect([v.arabic, v.translation, v.rtl, v.translationFont]).toEqual([a.arabic, a.en, false, null]);
+    expect(v.reference).toBe(`${a.surahName} ${a.surah}:${a.ayah}`);
+    expect(v.uri).toBe(`sukoon:///quran/${a.surah}?startAyah=${a.ayah}`);
+    expect(v.brand).toBe('Sukoon');
+    expect(v.a11y).toContain(v.reference);
+  });
+
+  it('Urdu: the Junagarhi translation in Nastaliq, right to left', async () => {
+    await i18n.setLocale('ur');
+    const now = new Date(2027, 2, 14, 9, 0).getTime();
+    const v = ayahView(widgetDataFrom(null, now, 'ur'), now, 110)!;
+    expect([v.translation, v.rtl, v.translationFont, v.brand]).toEqual([
+      pickForDate(new Date(now), dailyAyahs())!.ur, true, AYAH_URDU_FONT, 'سکون',
+    ]);
+  });
+
+  it('works from no snapshot at all (the widget was added before the app ever ran)', () => {
+    expect(ayahView(null, Date.now(), 110)).not.toBeNull();
+  });
+
+  it('the line budget grows with the widget and never drops below one line each', () => {
+    for (const urdu of [false, true]) {
+      let prev = { arabic: 0, translation: 0 };
+      for (const h of [40, 110, 180, 250, 320]) {
+        const l = ayahLines(h, urdu);
+        expect(l.arabic).toBeGreaterThanOrEqual(Math.max(1, prev.arabic));
+        expect(l.translation).toBeGreaterThanOrEqual(Math.max(1, prev.translation));
+        prev = l;
+      }
+    }
+    expect(ayahLines(110, false)).toEqual({ arabic: 1, translation: 2 });
+    expect(ayahLines(250, false).arabic).toBeGreaterThanOrEqual(3);
   });
 });

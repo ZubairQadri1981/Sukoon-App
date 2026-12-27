@@ -95,8 +95,21 @@
               "resizeMode": "horizontal|vertical",
               "widgetCategory": "home_screen",
               "updatePeriodMillis": 10800000
+            },
+            {
+              "name": "DailyAyah",
+              "label": "Sukoon · Daily Ayah",
+              "description": "A verse a day in Arabic with its translation. Changes at midnight.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "widgetCategory": "home_screen",
+              "updatePeriodMillis": 10800000
             }
-          ]
+          ],
+          "fonts": ["./assets/fonts/UthmanicHafs.ttf", "./assets/fonts/JameelNooriNastaleeq.ttf"]
         }
       ],
       "./plugins/withAndroidManifestFix"

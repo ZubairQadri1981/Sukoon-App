@@ -4,6 +4,7 @@
  */
 
 import type { WidgetData } from '@/lib/widgetBridge';
+import { renderAyahWidget } from './AyahWidget';
 import { renderPrayerWidget } from './PrayerWidget';
 
 export interface WidgetSize {
@@ -15,5 +16,5 @@ export interface WidgetSize {
 
 /** The widget named `name`, light and dark, from the snapshot at `now`. */
 export function renderWidgetFor(name: string, data: WidgetData | null, now: number, size: WidgetSize) {
-  return renderPrayerWidget(data, now, size);
+  return name === 'DailyAyah' ? renderAyahWidget(data, now, size) : renderPrayerWidget(data, now, size);
 }

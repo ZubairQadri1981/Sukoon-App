@@ -30,7 +30,7 @@ import type { GlancePayload } from '../modules/sukoon-glance';
 
 export const GLANCE_ONGOING_KEY = 'sukoon_glance_ongoing';
 /** The widget names declared in app.json (react-native-android-widget plugin). */
-export const WIDGET_NAMES = ['Prayer'] as const;
+export const WIDGET_NAMES = ['Prayer', 'DailyAyah'] as const;
 export type WidgetName = (typeof WIDGET_NAMES)[number];
 /** Where every glance leads. */
 export const PRAYER_URI = 'sukoon:///tools/prayer';
