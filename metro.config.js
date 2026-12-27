@@ -7,6 +7,8 @@ if (!Array.prototype.toReversed) {
   };
 }
 
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
@@ -37,8 +39,11 @@ config.resolver = {
     // app bundle. Crawling functions/node_modules would add thousands of files to
     // the watcher (ENOSPC risk on Linux, which this config already guards against)
     // and can produce duplicate-package collisions in Metro's haste map.
-    /functions\/.*/,
-    /tests\/rules\/.*/,
+    // Anchored to THIS repo's folders: an unanchored /functions\/.*/ also blocked
+    // every package's own functions/ folder (e.g. semver/functions/*, which
+    // react-native-reanimated requires), so importing Reanimated failed to bundle.
+    new RegExp(`^${escapeRegExp(__dirname)}/functions/.*`),
+    new RegExp(`^${escapeRegExp(__dirname)}/tests/rules/.*`),
   ],
 };
 
