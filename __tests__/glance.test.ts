@@ -1,0 +1,126 @@
+/**
+ * What the glances say (lib/widgetView, lib/glance): the widget's words in
+ * English and Urdu, and the payload the native side gets for the next-prayer
+ * notification, the tile and the redraw alarm.
+ */
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PrayerTimesService } from '../lib/prayerTimes';
+import { PrayerPrefsStore } from '../lib/prayerPrefs';
+import { SALAH_KEYS } from '../lib/prayerEngine';
+import type { PrayerKey } from '../lib/prayerEngine';
+import { formatInstantIn } from '../lib/prayerZone';
+import { i18n } from '../lib/i18n';
+import { buildWidgetData, widgetDataFrom } from '../lib/widgetBridge';
+import type { WidgetData } from '../lib/widgetBridge';
+import { widgetView } from '../lib/widgetView';
+import { glancePayload, PRAYER_URI, refreshGlanceNow, requestGlanceRefresh } from '../lib/glance';
+
+const TZ = 'Asia/Karachi'; // UTC+5, no DST
+
+/** An instant at local clock h:m in Karachi on y-m-d. */
+const pkt = (y: number, mo: number, d: number, h: number, m = 0) => Date.UTC(y, mo - 1, d, h - 5, m);
+
+function day(y: number, mo: number, d: number): { dateKey: string; times: { ts: Record<PrayerKey, number> } } {
+  const dateKey = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return {
+    dateKey,
+    times: {
+      ts: {
+        fajr: pkt(y, mo, d, 5, 40),
+        sunrise: pkt(y, mo, d, 7, 5),
+        dhuhr: pkt(y, mo, d, 12, 25),
+        asr: pkt(y, mo, d, 15, 35),
+        maghrib: pkt(y, mo, d, 17, 50),
+        isha: pkt(y, mo, d, 19, 15),
+      },
+    },
+  };
+}
+
+// Mon 28, Tue 29, Wed 30 Dec 2026 and Fri 1 Jan 2027 (for Jumu'ah).
+const DAYS = [day(2026, 12, 28), day(2026, 12, 29), day(2026, 12, 30)];
+const snap = (now: number, days = DAYS, place = 'Karachi'): WidgetData => widgetDataFrom(days, place, TZ, now);
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  PrayerPrefsStore._resetForTests();
+  await i18n.setLocale('en');
+});
+
+describe('widgetView — the widget\'s words', () => {
+  it('English: next prayer, full clock, the five with the next one marked', () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect([v.heading, v.name, v.time, v.place, v.rtl]).toEqual(['Next prayer', 'Asr', formatInstantIn(DAYS[0].times.ts.asr, TZ), 'Karachi', false]);
+    expect(v.cells.map((c) => c.key)).toEqual(SALAH_KEYS);
+    expect(v.cells.filter((c) => c.isNext).map((c) => c.key)).toEqual(['asr']);
+    expect(v.cells[0].time).toBe('5:40'); // column clock: AM/PM only off-half
+    expect(v.a11y).toContain('Asr');
+  });
+
+  it('after Isha it says Tomorrow and shows tomorrow\'s five', () => {
+    const now = pkt(2026, 12, 28, 22, 0);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect([v.heading, v.name]).toEqual(['Tomorrow', 'Fajr']);
+    expect(v.cells.find((c) => c.isNext)!.key).toBe('fajr');
+  });
+
+  it('Friday\'s Dhuhr is Jumu\'ah', () => {
+    const fri = day(2027, 1, 1);
+    const now = pkt(2027, 1, 1, 9, 0);
+    const v = widgetView(snap(now, [fri, day(2027, 1, 2)]), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect(v.name).not.toBe('Dhuhr');
+    expect(v.cells.find((c) => c.key === 'dhuhr')!.name).toBe(v.name);
+  });
+
+  it('Urdu: Urdu words and the five in right-to-left order', async () => {
+    await i18n.setLocale('ur');
+    const now = pkt(2026, 12, 28, 14, 0);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect(v.rtl).toBe(true);
+    expect(v.cells.map((c) => c.key)).toEqual([...SALAH_KEYS].reverse());
+    expect(/[\u0600-\u06FF]/.test(v.heading + v.name)).toBe(true);
+  });
+
+  it('no location yet: asks for one', () => {
+    const v = widgetView(null, Date.now());
+    expect(v.state).toBe('empty');
+    expect(v.heading).toBe('Set your location in Sukoon');
+  });
+});
+
+describe('glancePayload — what the native side gets', () => {
+  it('the next prayers as ready-made titles, the redraw instants, and the switch', () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const p = glancePayload(snap(now), now, true);
+    expect(p.entries[0]).toEqual({ at: DAYS[0].times.ts.asr, title: `Asr · ${formatInstantIn(DAYS[0].times.ts.asr, TZ)}` });
+    expect(p.entries.map((e) => e.at)).toEqual([...p.entries.map((e) => e.at)].sort((a, b) => a - b));
+    expect(p.entries.every((e) => e.at > now)).toBe(true);
+    expect(p.entries).toHaveLength(3 + 5 + 5); // Asr, Maghrib, Isha + two full days
+    expect(p.ticks[0]).toBe(DAYS[0].times.ts.asr);
+    expect([p.ongoing, p.text, p.uri]).toEqual([true, 'Next prayer · Karachi', PRAYER_URI]);
+    expect(glancePayload(snap(now), now, false).ongoing).toBe(false);
+  });
+
+  it('no snapshot: nothing to show and nothing to wake for', () => {
+    const p = glancePayload(null, Date.now(), true);
+    expect([p.entries, p.ticks, p.text]).toEqual([[], [], 'Next prayer']);
+  });
+
+  it('a week ahead is capped at 35 prayers', async () => {
+    await PrayerTimesService.saveLocation(24.8607, 67.0011, 'Karachi', { country: 'PK', tz: TZ });
+    const now = Date.parse('2026-12-28T00:30:00Z');
+    const p = glancePayload(await buildWidgetData(now), now, false);
+    expect(p.entries.length).toBe(35);
+  });
+
+  it('refresh is a no-op where the native module is missing (Jest, iOS, web, old binaries)', async () => {
+    expect(await refreshGlanceNow()).toBeNull();
+    expect(() => requestGlanceRefresh()).not.toThrow();
+  });
+});
