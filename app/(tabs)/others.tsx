@@ -60,6 +60,14 @@ const TOOLS = [
     desc: 'Accurate local prayer schedule',
   },
   {
+    key: 'fasting',
+    label: 'Fasting Tracker',
+    route: '/tools/fasting',
+    icon: 'moon-outline',
+    family: 'ionicons' as const,
+    desc: 'Ramadan, make-up and voluntary fasts',
+  },
+  {
     key: 'insights',
     label: 'Spiritual Progress',
     route: '/insights',
