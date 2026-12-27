@@ -37,6 +37,9 @@ import { NotificationService, NotificationPreferences } from '@/lib/notification
 import { PrayerTimesService } from '@/lib/prayerTimes';
 import Hero, { HeroIconButton } from '@/components/Hero';
 import { AuthorityLine } from '@/components/prayer/AuthorityLine';
+import { formatHijriParts, gregorianToHijriAdjusted } from '@/lib/hijri';
+import { useHijriOffset } from '@/lib/hijriOffset';
+import { civilDateIn } from '@/lib/prayerZone';
 import NextPrayerPanel, { NextPrayerPanelSkeleton } from '@/components/prayer/NextPrayerPanel';
 import LiveSunArc, { SunArcSkeleton } from '@/components/prayer/SunArc';
 import PrayerRow, { RamadanRole, RowState } from '@/components/prayer/PrayerRow';
@@ -67,6 +70,7 @@ export default function PrayerTimesScreen() {
   useLocale();
 
   const p = usePrayerTimes({ askPermission: 'ifNoLocation' });
+  const hijriOffset = useHijriOffset();
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
 
   useFocusEffect(
@@ -111,7 +115,10 @@ export default function PrayerTimesScreen() {
     return times.ts[key] <= nowMs ? 'past' : 'upcoming';
   };
 
-  const isRamadan = times?.hijriDate?.monthNumber === 9;
+  // The Hijri date with the user's sighting adjustment (Settings → Hijri date); 0 = the engine's own.
+  const adjusted = times && hijriOffset ? gregorianToHijriAdjusted(civilDateIn(p.tz, times.ts.dhuhr), hijriOffset) : null;
+  const hijriText = adjusted ? formatHijriParts(adjusted) : times?.hijriDate?.fullDate;
+  const isRamadan = (adjusted ? adjusted.month : times?.hijriDate?.monthNumber) === 9;
 
   // Which authority the times follow. Ready + a known authority with both strings, else no line.
   const authName = status === 'ready' && times && p.authorityKey ? tryT(authorityKeyOf(p.authorityKey)) : null;
@@ -125,7 +132,7 @@ export default function PrayerTimesScreen() {
   const dateLine = times
     ? [
         `${times.hijriDate?.weekday ? `${times.hijriDate.weekday}, ` : ''}${times.date}`,
-        times.hijriDate?.fullDate,
+        hijriText,
       ].filter(Boolean).join('  ·  ')
     : '';
 

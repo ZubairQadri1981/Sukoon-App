@@ -34,6 +34,7 @@ import { QuranService } from '@/lib/quranService';
 import { PrayerTimesService } from '@/lib/prayerTimes';
 import { usePrayerTimes } from '@/lib/usePrayerTimes';
 import { formatHijri } from '@/lib/hijri';
+import { useHijriOffset } from '@/lib/hijriOffset';
 import { prayerNameKey } from '@/lib/prayerFormat';
 import { shouldAutoSubmitVoice, speechLangForLocale, VOICE_SUBMIT_DELAY_MS } from '@/lib/voiceSubmit';
 import { t, useLocale } from '@/lib/i18n';
@@ -107,6 +108,7 @@ export default function HomeScreen() {
   const { shareAyah } = useShare();
   const router = useRouter();
   const locale = useLocale();
+  const hijriOffset = useHijriOffset();
 
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroSlide = useRef(new Animated.Value(30)).current;
@@ -382,7 +384,7 @@ export default function HomeScreen() {
             <View style={styles.heroTopBar}>
               <View>
                 <Text style={[styles.heroDate, { color: theme.textOnDarkMuted }]}>
-                  {formatHijri(new Date())}
+                  {formatHijri(new Date(), 'en', hijriOffset)}
                 </Text>
               </View>
               <View style={styles.heroTopRight}>

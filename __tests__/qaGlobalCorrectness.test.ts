@@ -451,7 +451,9 @@ describe('UI wiring tripwires', () => {
 
   it('the Ramadan captions are gated on Hijri month 9 exactly, and only Fajr and Maghrib have a role', () => {
     const src = read('app/tools/prayer.tsx');
-    expect(src).toMatch(/const isRamadan = times\?\.hijriDate\?\.monthNumber === 9;/);
+    // Month 9 of the displayed Hijri date: the engine's own, or the user's ±1 day sighting adjustment of it.
+    expect(src).toMatch(/const isRamadan = \(adjusted \? adjusted\.month : times\?\.hijriDate\?\.monthNumber\) === 9;/);
+    expect(src).toMatch(/const adjusted = times && hijriOffset \? gregorianToHijriAdjusted\(civilDateIn\(p\.tz, times\.ts\.dhuhr\), hijriOffset\) : null;/);
     expect(src).toMatch(/RAMADAN_ROLE[^=]*=\s*\{\s*fajr:\s*'sehri',\s*maghrib:\s*'iftar'\s*\}/);
     expect(src).toMatch(/ramadan=\{isRamadan \? RAMADAN_ROLE\[key\] : undefined\}/);
   });
