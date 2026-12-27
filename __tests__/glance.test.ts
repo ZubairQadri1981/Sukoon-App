@@ -10,7 +10,7 @@ import { PrayerPrefsStore } from '../lib/prayerPrefs';
 import { SALAH_KEYS } from '../lib/prayerEngine';
 import type { PrayerKey } from '../lib/prayerEngine';
 import { formatInstantIn } from '../lib/prayerZone';
-import { i18n } from '../lib/i18n';
+import { i18n, onLocaleChange } from '../lib/i18n';
 import { buildWidgetData, prayerSnapshotFrom, widgetDataFrom } from '../lib/widgetBridge';
 import type { WidgetData } from '../lib/widgetBridge';
 import { AYAH_URDU_FONT, ayahLines, ayahView, countdownSpan, countdownText, widgetView } from '../lib/widgetView';
@@ -204,5 +204,16 @@ describe('ayahView — the Daily Ayah widget\'s words', () => {
     }
     expect(ayahLines(110, false)).toEqual({ arabic: 1, translation: 2 });
     expect(ayahLines(250, false).arabic).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('language changes', () => {
+  it('onLocaleChange runs after setLocale (the app redraws the widgets then), and unsubscribes', async () => {
+    const seen: string[] = [];
+    const off = onLocaleChange((loc) => seen.push(loc));
+    await i18n.setLocale('ur');
+    off();
+    await i18n.setLocale('en');
+    expect(seen).toEqual(['ur']);
   });
 });

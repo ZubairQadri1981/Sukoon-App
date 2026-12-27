@@ -18,14 +18,19 @@ import org.json.JSONObject
 
 /**
  * Sukoon's Android "glance" surfaces, driven by one payload the JS side writes
- * (lib/glance.ts): the instants at which a glance changes (each salah time and
- * each midnight in the location's zone), the next prayers as ready-made,
- * localized titles, and whether the next-prayer notification is on.
+ * (lib/glance.ts): the instants at which a glance changes (each salah time,
+ * each midnight in the location's zone, and each midnight on the device for
+ * the Daily Ayah), the next prayers as ready-made, localized titles, and
+ * whether the next-prayer notification is on.
  *
  * Nothing here calculates a prayer time; it only reads the payload.
  *
- *  - Redraws the home-screen widgets at each prayer boundary with ONE exact
- *    alarm at a time (about six a day), re-armed from the payload each time.
+ *  - Redraws the home-screen widgets at each of those instants with ONE exact
+ *    alarm at a time (about seven a day), re-armed from the payload each time.
+ *  - The Prayer widget's countdown ("in 1 h 20 m", in 5-minute steps) gets a
+ *    second, NON-WAKING alarm at the next step: while the screen is off it
+ *    simply waits, so it costs nothing until the phone is in use anyway. Only
+ *    while a Prayer widget is on the home screen, and it redraws only that one.
  *  - The optional next-prayer notification: ongoing, low importance (no sound,
  *    no vibration, no badge), with the system chronometer counting down to the
  *    prayer, so it ticks with no wakeups at all.
@@ -36,6 +41,7 @@ import org.json.JSONObject
  */
 object Glance {
   const val ACTION_TICK = "expo.modules.sukoonglance.TICK"
+  const val ACTION_COUNTDOWN = "expo.modules.sukoonglance.COUNTDOWN"
   const val NOTIFICATION_TAG = "sukoon-glance-next"
   private const val NOTIFICATION_ID = 7302
   private const val CHANNEL_ID = "glance-next"
@@ -43,6 +49,13 @@ object Glance {
   private const val KEY_PAYLOAD = "payload"
   private const val REQUEST_TICK = 7301
   private const val REQUEST_OPEN = 7303
+  private const val REQUEST_COUNTDOWN = 7304
+  /** The countdown's step: the widget says "in 1 h 20 m", rounded up to this. */
+  const val STEP_MS = 5 * 60 * 1000L
+  /** How late a countdown redraw may come (it never wakes the phone anyway). */
+  private const val COUNTDOWN_WINDOW_MS = 60 * 1000L
+  /** Provider class suffix of the Prayer widget (react-native-android-widget: <package>.widget.<Name>). */
+  private const val PRAYER_PROVIDER_SUFFIX = ".widget.Prayer"
   /** Fire just after a boundary, so "next" has already moved on when it is read. */
   private const val AFTER_BOUNDARY_MS = 1500L
   private const val DEFAULT_URI = "sukoon:///tools/prayer"
@@ -106,6 +119,12 @@ object Glance {
     refresh(ctx)
   }
 
+  /** The countdown stepped down: redraw the Prayer widget only, and arm the next step. */
+  fun countdownTick(ctx: Context) {
+    redrawWidgets(ctx, prayerWidgets(ctx))
+    armCountdown(ctx, load(ctx), System.currentTimeMillis())
+  }
+
   /** Re-post or remove the notification, re-arm the next wakeup, refresh the tile. */
   fun refresh(ctx: Context) {
     val p = load(ctx)
@@ -113,6 +132,7 @@ object Glance {
     val next = nextEntry(p, now)
     if (p != null && p.ongoing && next != null) postOngoing(ctx, p, next) else cancelOngoing(ctx)
     arm(ctx, p, now)
+    armCountdown(ctx, p, now)
     try {
       TileService.requestListeningState(ctx, ComponentName(ctx, NextPrayerTileService::class.java))
     } catch (e: Exception) {
@@ -136,9 +156,12 @@ object Glance {
 
   fun hasWidgets(ctx: Context): Boolean = ourWidgets(ctx).isNotEmpty()
 
+  private fun prayerWidgets(ctx: Context): List<Pair<ComponentName, IntArray>> =
+    ourWidgets(ctx).filter { it.first.className.endsWith(PRAYER_PROVIDER_SUFFIX) }
+
   /** The widget providers redraw through react-native-android-widget's own update path. */
-  fun redrawWidgets(ctx: Context) {
-    for ((component, ids) in ourWidgets(ctx)) {
+  fun redrawWidgets(ctx: Context, widgets: List<Pair<ComponentName, IntArray>> = ourWidgets(ctx)) {
+    for ((component, ids) in widgets) {
       val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
         .setComponent(component)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
@@ -173,6 +196,42 @@ object Glance {
     } catch (e: SecurityException) {
       am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt, pi)
     }
+  }
+
+  // ── the countdown's non-waking alarm ─────────────────────────────────────
+
+  /**
+   * The next instant the countdown text changes: the prayer minus a whole
+   * number of steps, after now. Null in the last step (the boundary alarm
+   * redraws at the prayer itself).
+   */
+  fun countdownStep(target: Long, now: Long): Long? {
+    val steps = (target - now) / STEP_MS
+    if (steps < 1) return null
+    var at = target - steps * STEP_MS
+    if (at <= now + 1000L) at += STEP_MS
+    return if (at < target) at else null
+  }
+
+  private fun countdownIntent(ctx: Context): PendingIntent {
+    val intent = Intent(ctx, GlanceReceiver::class.java).setAction(ACTION_COUNTDOWN)
+    return PendingIntent.getBroadcast(
+      ctx, REQUEST_COUNTDOWN, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+  }
+
+  private fun armCountdown(ctx: Context, p: Payload?, now: Long) {
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+    val pi = countdownIntent(ctx)
+    val next = nextEntry(p, now)
+    val at = if (next != null) countdownStep(next.at, now) else null
+    if (at == null || prayerWidgets(ctx).isEmpty()) {
+      am.cancel(pi)
+      return
+    }
+    // RTC, not RTC_WAKEUP: with the screen off this waits for the phone to wake.
+    // A window, not an exact alarm: no exact-alarm permission, batched with others.
+    am.setWindow(AlarmManager.RTC, at, COUNTDOWN_WINDOW_MS, pi)
   }
 
   // ── the next-prayer notification ─────────────────────────────────────────

@@ -99,6 +99,15 @@ export const i18n = {
   },
 };
 
+/**
+ * Run `fn` after every `setLocale`, outside React (e.g. to redraw the
+ * home-screen widgets in the new language). Returns the unsubscribe.
+ */
+export function onLocaleChange(fn: (loc: LocaleCode) => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
 /** React hook — re-renders the consumer when the locale changes. */
 export function useLocale(): LocaleCode {
   const [loc, setLoc] = useState<LocaleCode>(currentLocale);

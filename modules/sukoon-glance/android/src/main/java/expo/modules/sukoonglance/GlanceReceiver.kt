@@ -5,9 +5,10 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Wakes the glance surfaces: at a prayer boundary (our one alarm), after a
- * reboot or an app update (alarms do not survive either), and when the clock or
- * the zone changes. Every case is the same: redraw, re-post, re-arm.
+ * Wakes the glance surfaces: at a prayer boundary or midnight (our one exact
+ * alarm), after a reboot or an app update (alarms do not survive either), and
+ * when the clock or the zone changes. Every case is the same: redraw, re-post,
+ * re-arm. The countdown's non-waking step only redraws the Prayer widget.
  */
 class GlanceReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -17,6 +18,7 @@ class GlanceReceiver : BroadcastReceiver() {
       Intent.ACTION_MY_PACKAGE_REPLACED,
       Intent.ACTION_TIME_CHANGED,
       Intent.ACTION_TIMEZONE_CHANGED -> Glance.tick(context.applicationContext)
+      Glance.ACTION_COUNTDOWN -> Glance.countdownTick(context.applicationContext)
     }
   }
 }

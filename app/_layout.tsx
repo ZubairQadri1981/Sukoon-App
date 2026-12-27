@@ -30,7 +30,8 @@ import { DataSyncService } from '@/lib/dataSyncService';
 import { FCMService } from '@/lib/fcmService';
 import { UserProfileService } from '@/lib/userProfileService';
 import { BranchService } from '@/lib/branchService';
-import { i18n } from '@/lib/i18n';
+import { i18n, onLocaleChange } from '@/lib/i18n';
+import { requestWidgetRefresh } from '@/lib/widgetBridge';
 
 // Lazy-load expo-notifications — not available in Expo Go (SDK 53+)
 let ExpoNotifications: any = null;
@@ -102,6 +103,8 @@ function RootLayoutInner() {
 
         // Initialise localization (English / Urdu) BEFORE rendering any new UI.
         await i18n.init();
+        // The home-screen widgets follow the app language (Android; a no-op elsewhere).
+        onLocaleChange(() => requestWidgetRefresh());
 
         // Initialize DataSync (anonymous auth + cloud sync readiness)
         await DataSyncService.init();
