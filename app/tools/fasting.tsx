@@ -19,8 +19,8 @@
  * Hijri dates follow the user's sighting adjustment (Settings → Hijri date).
  */
 
-import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Switch, Platform, TextInput } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
@@ -39,6 +39,7 @@ import {
   FAST_REASONS,
   FastingLog,
   FastingStore,
+  FastKind,
   FastReason,
   getDay,
   isRamadanDay,
@@ -50,7 +51,10 @@ import {
   RamadanCell,
   ramadanCells,
   setDay,
+  setOwedBefore,
+  MAX_OWED_BEFORE,
   shawwalCount,
+  toggleFast,
   voluntaryCount,
   voluntaryKindOf,
 } from '@/lib/fastingLog';
@@ -59,6 +63,7 @@ import { ReminderResult, syncShawwalReminder } from '@/lib/fastingReminder';
 import { MIN_TOUCH } from '@/constants/theme';
 import Hero from '@/components/Hero';
 import DirChevron from '@/components/DirChevron';
+import FastDaysSheet from '@/components/fasting/FastDaysSheet';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -82,6 +87,10 @@ export default function FastingScreen() {
   const [yearPick, setYearPick] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [remind, setRemind] = useState<ReminderResult | null>(null);
+  /** Which "add on another day" calendar is open, if any. */
+  const [sheet, setSheet] = useState<FastKind | null>(null);
+  // The latest log, so quick taps in a row (the day calendar, the − / + buttons) never save a stale copy.
+  const logRef = useRef<FastingLog | null>(null);
 
   // Load on every visit: the day may have changed, and the reminder is re-aimed at the next 2 Shawwal.
   useFocusEffect(
@@ -90,6 +99,7 @@ export default function FastingScreen() {
       setNow(new Date());
       Promise.all([FastingStore.load(), StreakPauseStore.load()]).then(([l, p]) => {
         if (!live) return;
+        logRef.current = l;
         setLog(l);
         setPauses(p);
         if (l.shawwalReminder) syncShawwalReminder(true, offset).then((r) => live && setRemind(r));
@@ -107,7 +117,12 @@ export default function FastingScreen() {
   const lead = cells.length ? cells[0].date.getDay() : 0; // empty cells before day 1 (weeks start Sunday)
   const sel = selected ? cells.find((c) => c.key === selected) ?? null : null;
 
-  const save = useCallback((next: FastingLog) => {
+  const update = useCallback((change: (l: FastingLog) => FastingLog) => {
+    const cur = logRef.current;
+    if (!cur) return;
+    const next = change(cur);
+    if (next === cur) return;
+    logRef.current = next;
     setLog(next);
     FastingStore.save(next).catch(() => {});
   }, []);
@@ -132,23 +147,29 @@ export default function FastingScreen() {
   };
 
   const markDay = (key: string, reason: FastReason | null) => {
-    if (!log) return;
-    save(setDay(log, key, reason ? { kind: 'missed', reason } : null));
+    update((l) => setDay(l, key, reason ? { kind: 'missed', reason } : null));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setSelected(null);
   };
 
   const today = log ? getDay(log, todayKey) : null;
   const canExtra = canLogExtraFast(now, offset);
-  const logToday = (kind: 'makeup' | 'voluntary') => {
-    if (!log) return;
-    save(setDay(log, todayKey, today?.kind === kind ? null : { kind }));
+  // One fast a day: logging today as one kind replaces the other; a second tap (Undo) clears it.
+  const logToday = (kind: FastKind) => {
+    update((l) => setDay(l, todayKey, getDay(l, todayKey)?.kind === kind ? null : { kind }));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
 
+  const toggleDay = (key: string) => {
+    if (sheet) update((l) => toggleFast(l, key, sheet, todayKey, offset));
+  };
+
+  const changeOwed = (n: number) => {
+    update((l) => setOwedBefore(l, n));
+  };
+
   const toggleReminder = async (on: boolean) => {
-    if (!log) return;
-    save({ ...log, shawwalReminder: on });
+    update((l) => ({ ...l, shawwalReminder: on }));
     Haptics.selectionAsync().catch(() => {});
     setRemind(await syncShawwalReminder(on, offset, { ask: on }));
   };
@@ -166,6 +187,9 @@ export default function FastingScreen() {
   const missed = missedCount(log);
   const madeUp = madeUpCount(log);
   const voluntary = voluntaryCount(log, hijriToday.year, offset);
+  const qadaLine = log.owedBefore
+    ? t('fasting.qada.lineBefore', { before: log.owedBefore, missed, madeUp })
+    : t('fasting.qada.line', { missed, madeUp });
 
   const inShawwal = hijriToday.month === 10;
   const shawwal = inShawwal ? shawwalCount(log, hijriToday.year, offset) : 0;
@@ -313,15 +337,15 @@ export default function FastingScreen() {
         {/* ═══ MAKE-UP (QADA) ═══ */}
         <View style={[s.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}>
           <Text style={[s.cardTitle, { color: theme.text }, textStyleUr]} accessibilityRole="header">{t('fasting.qada.title')}</Text>
-          <View style={s.qadaRow} accessible accessibilityLabel={`${owed} ${t('fasting.stat.owed')}. ${t('fasting.qada.line', { missed, madeUp })}`}>
+          <View style={s.qadaRow} accessible accessibilityLabel={`${owed} ${t('fasting.stat.owed')}. ${qadaLine}`}>
             <Text style={[s.bigNum, { color: theme.text }]}>{owed}</Text>
             <View style={s.flex}>
               <Text style={[s.rowLabel, { color: theme.text }, textStyleUr]}>{owed ? t('fasting.stat.owed') : t('fasting.qada.none')}</Text>
-              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.qada.line', { missed, madeUp })}</Text>
+              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>{qadaLine}</Text>
             </View>
           </View>
           <TodayButton
-            show={canExtra && today?.kind !== 'voluntary'}
+            show={canExtra}
             done={today?.kind === 'makeup'}
             label={t('fasting.qada.log')}
             doneLabel={t('fasting.qada.logged')}
@@ -329,6 +353,16 @@ export default function FastingScreen() {
             ur={ur}
           />
           {!canExtra && <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]}>{t(ramadanNow ? 'fasting.notToday.ramadan' : 'fasting.notToday.eid')}</Text>}
+          <AddDaysButton onPress={() => setSheet('makeup')} ur={ur} />
+
+          <View style={[s.divider, { backgroundColor: theme.border }]} />
+          <View style={s.owedRow}>
+            <View style={s.flex}>
+              <Text style={[s.rowLabel, { color: theme.text }, textStyleUr]}>{t('fasting.before.label')}</Text>
+              <Text style={[s.rowSub, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.before.sub')}</Text>
+            </View>
+            <Stepper value={log.owedBefore} onChange={changeOwed} />
+          </View>
         </View>
 
         {/* ═══ VOLUNTARY ═══ */}
@@ -354,13 +388,14 @@ export default function FastingScreen() {
             last
           />
           <TodayButton
-            show={canExtra && today?.kind !== 'makeup'}
+            show={canExtra}
             done={today?.kind === 'voluntary'}
             label={t('fasting.vol.log')}
             doneLabel={t('fasting.vol.logged')}
             onPress={() => logToday('voluntary')}
             ur={ur}
           />
+          <AddDaysButton onPress={() => setSheet('voluntary')} ur={ur} />
           <View style={[s.divider, { backgroundColor: theme.border }]} />
           <View style={s.switchRow}>
             <View style={s.flex}>
@@ -403,6 +438,74 @@ export default function FastingScreen() {
           <Text style={[s.note, { color: theme.textSecondary }, textStyleUr]}>{t('fasting.pause.note')}</Text>
         </View>
       </ScrollView>
+
+      <FastDaysSheet
+        visible={!!sheet}
+        kind={sheet ?? 'makeup'}
+        log={log}
+        todayKey={todayKey}
+        offset={offset}
+        onToggle={toggleDay}
+        onClose={() => setSheet(null)}
+      />
+    </View>
+  );
+}
+
+/** "Add on another day": opens the day calendar. Always there, even when today can't take a fast. */
+function AddDaysButton({ onPress, ur }: { onPress: () => void; ur: boolean }) {
+  const { theme } = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.75}
+      style={[s.addBtn, { borderColor: theme.border, backgroundColor: theme.surfaceElevated }]}
+      accessibilityRole="button"
+      accessibilityLabel={t('fasting.add.another')}
+      accessibilityHint={t('fasting.add.hint')}
+    >
+      <Ionicons name="calendar-outline" size={18} color={theme.primary} />
+      <Text style={[s.addText, { color: theme.primary }, ur && s.ur]}>{t('fasting.add.another')}</Text>
+    </TouchableOpacity>
+  );
+}
+
+/** − [n] +, with the number typeable for a big count (someone who owes 60 fasts shouldn't tap 60 times). */
+function Stepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const { theme } = useTheme();
+  const bump = (d: number) => {
+    Haptics.selectionAsync().catch(() => {});
+    onChange(value + d);
+  };
+  return (
+    <View style={[s.stepper, { backgroundColor: theme.surfaceMuted }]}>
+      <TouchableOpacity
+        onPress={() => bump(-1)}
+        disabled={value <= 0}
+        style={[s.stepBtn, value <= 0 && s.dim]}
+        accessibilityRole="button"
+        accessibilityLabel={t('fasting.before.minus')}
+      >
+        <Ionicons name="remove" size={20} color={theme.primary} />
+      </TouchableOpacity>
+      <TextInput
+        value={String(value)}
+        onChangeText={(txt) => onChange(Number(txt.replace(/\D/g, '')) || 0)}
+        keyboardType="number-pad"
+        selectTextOnFocus
+        maxLength={3}
+        style={[s.stepValue, { color: theme.text }]}
+        accessibilityLabel={t('fasting.before.input')}
+      />
+      <TouchableOpacity
+        onPress={() => bump(1)}
+        disabled={value >= MAX_OWED_BEFORE}
+        style={[s.stepBtn, value >= MAX_OWED_BEFORE && s.dim]}
+        accessibilityRole="button"
+        accessibilityLabel={t('fasting.before.plus')}
+      >
+        <Ionicons name="add" size={20} color={theme.primary} />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -534,6 +637,17 @@ const s = StyleSheet.create({
   undo: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   undoText: { fontSize: 14, fontWeight: '700' },
 
+  addBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, marginTop: 10, paddingHorizontal: 14,
+  },
+  addText: { fontSize: 15, fontWeight: '700' },
+  owedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 6 },
+  stepper: { flexDirection: 'row', alignItems: 'center', flexShrink: 0, borderRadius: 14, paddingHorizontal: 2 },
+  stepBtn: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  // A fixed width: a TextInput has no content width on web (it defaults to ~20 characters).
+  stepValue: { width: 44, textAlign: 'center', fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'], paddingVertical: 6, paddingHorizontal: 0 },
+  dim: { opacity: 0.35 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   infoIcon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   infoDivider: { height: StyleSheet.hairlineWidth, marginStart: 48 },
