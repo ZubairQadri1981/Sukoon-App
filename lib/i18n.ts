@@ -50,17 +50,25 @@ export const i18n = {
    * Resolve persisted locale, fallback to device locale. Call once on app start.
    */
   async init(): Promise<void> {
-    try {
-      const saved = await AsyncStorage.getItem(LOCALE_KEY);
-      currentLocale = (saved === 'ur' || saved === 'en') ? saved : detectDeviceLocale();
-    } catch {
-      currentLocale = detectDeviceLocale();
-    }
+    await this.load();
     // Surface RTL to RN so layout flips for Urdu. App restart is required for full
     // effect on Android — we accept the trade-off rather than forceful restarts.
     const wantRTL = RTL_LOCALES.has(currentLocale);
     if (I18nManager.isRTL !== wantRTL) {
       try { I18nManager.forceRTL(wantRTL); I18nManager.allowRTL(wantRTL); } catch {}
+    }
+  },
+
+  /**
+   * Only resolve the locale (saved, else the device's), without touching the
+   * layout direction. For background JS such as the home-screen widget task.
+   */
+  async load(): Promise<void> {
+    try {
+      const saved = await AsyncStorage.getItem(LOCALE_KEY);
+      currentLocale = (saved === 'ur' || saved === 'en') ? saved : detectDeviceLocale();
+    } catch {
+      currentLocale = detectDeviceLocale();
     }
   },
 
