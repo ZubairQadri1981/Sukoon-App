@@ -1,0 +1,29 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <application>
+    <!-- Prayer-boundary wakeups; re-armed after a reboot, an update or a clock change. -->
+    <receiver
+      android:name="expo.modules.sukoonglance.GlanceReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- Quick Settings tile: the next prayer; tapping opens Prayer Times. -->
+    <service
+      android:name="expo.modules.sukoonglance.NextPrayerTileService"
+      android:exported="true"
+      android:icon="@drawable/sukoon_glance_tile"
+      android:label="@string/sukoon_glance_tile_label"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

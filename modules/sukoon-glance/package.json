@@ -1,0 +1,7 @@
+{
+  "name": "sukoon-glance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sukoon's Android glance surfaces: prayer-boundary widget redraws, the next-prayer notification and the Quick Settings tile.",
+  "main": "index.ts"
+}
