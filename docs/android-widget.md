@@ -31,7 +31,7 @@ Android only; iOS and web are untouched. Everything works offline, and nothing i
 | `lib/widgetView.ts` | What each widget says, as plain strings: EN/UR, RTL order, Jumu'ah on Fridays, the countdown, and the verse's line budget. |
 | `widgets/PrayerWidget.tsx`, `widgets/AyahWidget.tsx` | The layouts, light and dark, from theme tokens (`widgets/palette.ts`). `widgets/render.ts` draws one by name. |
 | `widgets/widgetTaskHandler.ts` + `index.ts` | The library's headless task: rebuild the snapshot if it is stale, from another day or another language, then draw. It is registered only on builds that have the native module. |
-| `lib/glance.ts` | Rebuilds the snapshot, hands the native side its payload, and redraws the widgets. It runs after every `NotificationService.syncSchedule()` (app start, every foreground, a location or settings change, the background task) and on every language change. |
+| `lib/glance.ts` | Rebuilds the snapshot, hands the native side its payload, and redraws the widgets. It runs after every `NotificationService.syncSchedule()` (app start, every foreground, a location or settings change, the background task) and whenever the app's language is set in code (`onLocaleChange`). |
 | `modules/sukoon-glance` (Kotlin) | Three jobs, described below. |
 
 What the Kotlin module does:
@@ -40,6 +40,8 @@ What the Kotlin module does:
 - **The extras**: it posts the ongoing notification (the system chronometer counts down with no wakeups) and runs the tile.
 
 All of this is re-armed after a reboot, an update or a clock or timezone change. When there is no widget and the notification is off, the module keeps no alarm.
+
+**Language.** The app has no language setting of its own: it follows the phone. When the phone's language changes, Android sends `LOCALE_CHANGED`, and the module redraws both widgets. If the app was not running, which is the usual case, the redraw starts a fresh process that reads the new language, so the widgets switch at once. If the app was running, its process keeps the old language until it restarts, and the widgets stay in step with the app: they switch with it.
 
 ## The verses
 
@@ -101,7 +103,7 @@ Picker previews: `python3 tools/widget-previews.py` redraws `widgets/previews/*.
 **Daily Ayah**
 - The Arabic is shaped correctly in UthmanicHafs: harakat placed and letters joined. If it is not, bundle Noto Naskh Arabic as the fallback.
 - English shows the Saheeh translation.
-- Switch the app to Urdu: the widget redraws with the Junagarhi translation in Nastaliq, right to left, and the reference and mark swap sides.
+- Switch the phone's language to Urdu: the widget redraws with the Junagarhi translation in Nastaliq, right to left, and the reference and mark swap sides. The Prayer widget switches too.
 - A long verse (Ayat al-Kursi) ends in "…". The tall size shows more lines.
 - A tap opens the reader at that verse.
 - It matches the Home card, and both change after midnight. To test, set the phone clock past midnight.
