@@ -37,6 +37,10 @@ import { ReadingProgress } from '@/lib/readingProgress';
 import SalahTopTabs from '@/components/friends/SalahTopTabs';
 import { personalStreak } from '@/lib/salah/personalStreak';
 import { loadPauseChecker } from '@/lib/streakPause';
+import {
+  DayData, EMPTY_DAY, PrayerKey, PrayerStatus, daysIn, dk, readSalahMonth, safeJsonParse, sk, unwrapSalahData, validateDayData,
+} from '@/lib/salah/trackerDays';
+import { salahWarm } from '@/lib/salah/trackerWarm';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -44,20 +48,7 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 const { width: SW } = Dimensions.get('window');
 
-/* ═══ Types & Data ═══ */
-type PrayerStatus = 'none' | 'prayed' | 'jamaah' | 'qasr' | 'missed';
-type PrayerKey = 'fajr' | 'zuhr' | 'asr' | 'maghrib' | 'isha';
-
-interface DayData {
-  fajr: PrayerStatus;
-  zuhr: PrayerStatus;
-  asr: PrayerStatus;
-  maghrib: PrayerStatus;
-  isha: PrayerStatus;
-}
-
-const EMPTY_DAY: DayData = { fajr: 'none', zuhr: 'none', asr: 'none', maghrib: 'none', isha: 'none' };
-
+/* ═══ Types & Data ═══ (the day record and its parsing: lib/salah/trackerDays) */
 const PRAYERS: { key: PrayerKey; name: string; arabic: string; icon: string; gradient: [string, string] }[] = [
   { key: 'fajr', name: 'Fajr', arabic: 'الفجر', icon: 'sunny-outline', gradient: ['#56A8E2', '#3D8FCC'] },
   { key: 'zuhr', name: 'Zuhr', arabic: 'الظُّهر', icon: 'sunny', gradient: ['#F0C146', '#DBA830'] },
@@ -92,10 +83,6 @@ const LAYOUT_ANIM = {
 };
 
 /* ═══ Helpers ═══ */
-const dk = (y: number, m: number, d: number) =>
-  `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const sk = (key: string) => `sukoon_salah_${key}`;
-const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 const firstDow = (y: number, m: number) => new Date(y, m, 1).getDay();
 const countDone = (d: DayData) =>
   Object.values(d).filter((v) => v === 'prayed' || v === 'jamaah' || v === 'qasr').length;
@@ -152,38 +139,6 @@ const isDateInFuture = (year: number, month: number, day: number): boolean => {
   checkDate.setHours(0, 0, 0, 0);
   return checkDate > today;
 };
-
-/** Safe JSON parse — returns null on corrupt data instead of crashing */
-function safeJsonParse<T>(raw: string | null | undefined): T | null {
-  if (!raw) return null;
-  try { return JSON.parse(raw) as T; } catch { return null; }
-}
-
-/** Validate that an object is a valid DayData (all 5 prayer keys present with valid status) */
-const VALID_STATUSES = new Set<string>(['none', 'prayed', 'jamaah', 'qasr', 'missed']);
-function validateDayData(obj: any): DayData {
-  if (!obj || typeof obj !== 'object') return { ...EMPTY_DAY };
-  const result = { ...EMPTY_DAY };
-  for (const key of ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'] as PrayerKey[]) {
-    if (obj[key] && VALID_STATUSES.has(obj[key])) {
-      result[key] = obj[key] as PrayerStatus;
-    }
-  }
-  return result;
-}
-
-/**
- * Unwrap salah data that may be stored in {data: {...}, updatedAt} wrapper
- * from DataSyncService.saveLocal. Handles both wrapped and flat formats.
- */
-function unwrapSalahData(raw: any): any {
-  if (!raw || typeof raw !== 'object') return raw;
-  // DataSyncService.saveLocal wraps as {data: actualPayload, updatedAt: ts}
-  if (raw.data !== undefined && typeof raw.data === 'object' && !('fajr' in raw)) {
-    return raw.data;
-  }
-  return raw;
-}
 
 /* ═══ Completion Ring (pure RN, no SVG) ═══ */
 function CompletionRing({ count, total = 5, size = 54 }: { count: number; total?: number; size?: number }) {
@@ -440,18 +395,26 @@ function SalahTrackerInner() {
   const nowRef = useRef(new Date());
   const now = nowRef.current;
 
+  // Opened from its tile, the month, today's times and the pause were read just before this mount
+  // (lib/salah/trackerWarm): start from them, so the first frame is the finished page, not a
+  // spinner that turns into it. Opened any other way, `warm` is null and it loads as it always did.
+  const warm = useRef(salahWarm(now.getFullYear(), now.getMonth())).current;
+
   const [vYear, setVYear] = useState(now.getFullYear());
   const [vMonth, setVMonth] = useState(now.getMonth());
   const [selDay, setSelDay] = useState(now.getDate());
-  const [dayData, setDayData] = useState<DayData>({ ...EMPTY_DAY });
-  const [cache, setCache] = useState<Record<string, DayData>>({});
+  const [dayData, setDayData] = useState<DayData>(() => {
+    const today = warm?.days[dk(now.getFullYear(), now.getMonth(), now.getDate())];
+    return today ? { ...today } : { ...EMPTY_DAY };
+  });
+  const [cache, setCache] = useState<Record<string, DayData>>(() => (warm ? { ...warm.days } : {}));
   const [pickerPrayer, setPickerPrayer] = useState<typeof PRAYERS[0] | null>(null);
-  const [streak, setStreak] = useState(0);
+  const [streak, setStreak] = useState(() => (warm ? personalStreak(warm.days, new Date(), warm.paused) : 0));
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(!!warm);
   
   // NEW: Prayer times for time-based activation logic
-  const [prayerTimes, setPrayerTimes] = useState<PrayerTimesData | null>(null);
+  const [prayerTimes, setPrayerTimes] = useState<PrayerTimesData | null>(warm?.prayerTimes ?? null);
 
   // Ref to track locally-saved prayer data — survives cache resets from loadMonth/cloud sync
   const savedRef = useRef<Record<string, DayData>>({});
@@ -544,22 +507,9 @@ function SalahTrackerInner() {
   /* ─── Data ─── */
   const loadMonth = async () => {
     try {
-      const days = daysIn(vYear, vMonth);
-      const keys = Array.from({ length: days }, (_, i) => sk(dk(vYear, vMonth, i + 1)));
-      
       // Load from local AsyncStorage first (instant)
-      const res = await AsyncStorage.multiGet(keys);
+      const c = await readSalahMonth(vYear, vMonth);
       if (!isMounted.current) return;
-
-      const c: Record<string, DayData> = {};
-      for (const [k, v] of res) {
-        if (!v) continue;
-        const parsed = safeJsonParse<any>(v);
-        if (parsed) {
-          const dateKey = k.replace('sukoon_salah_', '');
-          c[dateKey] = validateDayData(unwrapSalahData(parsed));
-        }
-      }
       
       // Merge with cloud data in background (handles data restored from another device)
       DataSyncService.loadSalahMonthFromCloud(vYear, vMonth).then((cloudData) => {
@@ -686,7 +636,7 @@ function SalahTrackerInner() {
 
   // Days the personal streak waits instead of breaking (menstruation / post-natal bleeding; set in
   // the fasting screen, on this device only). Friend streaks are never paused.
-  const pausedRef = useRef<(key: string) => boolean>(() => false);
+  const pausedRef = useRef<(key: string) => boolean>(warm?.paused ?? (() => false));
 
   const calcStreak = useCallback(() => {
     // Fresh Date() — not the stale `now` from the initial render. Maths: lib/salah/personalStreak.

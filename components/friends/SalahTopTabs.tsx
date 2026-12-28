@@ -13,11 +13,12 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
-import { useRouter, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
 import { t, useLocale } from '@/lib/i18n';
+import { usePrefetchedOpen } from '@/lib/usePrefetchedOpen';
 
 type TabKey = 'today' | 'friends' | 'invites';
 
@@ -35,7 +36,7 @@ function activeKeyFromPath(pathname: string | null): TabKey {
 
 export default function SalahTopTabs() {
   const { theme } = useTheme();
-  const router = useRouter();
+  const { prepare, open } = usePrefetchedOpen();
   const pathname = usePathname();
   useLocale(); // re-render on locale change
   const active = activeKeyFromPath(pathname);
@@ -43,8 +44,9 @@ export default function SalahTopTabs() {
   const onPress = (key: TabKey, route: string) => {
     if (key === active) return;
     Haptics.selectionAsync().catch(() => {});
-    // replace() — feels like switching tabs rather than stacking three screens deep.
-    router.replace(route as any);
+    // replace() — feels like switching tabs rather than stacking three screens deep. The Tracker's
+    // month is read first, so it opens on the finished page (lib/prefetch).
+    open(route, 'replace');
   };
 
   return (
@@ -60,6 +62,7 @@ export default function SalahTopTabs() {
         return (
           <TouchableOpacity
             key={tab.key}
+            onPressIn={() => { if (!isActive) prepare(tab.route); }}
             onPress={() => onPress(tab.key, tab.route)}
             activeOpacity={0.85}
             accessibilityRole="tab"

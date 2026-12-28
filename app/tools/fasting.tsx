@@ -82,8 +82,10 @@ export default function FastingScreen() {
   const ur = useLocale() === 'ur';
   const offset = useHijriOffset();
 
-  const [log, setLog] = useState<FastingLog | null>(null);
-  const [pauses, setPauses] = useState<PauseRange[]>([]);
+  // Opened from its tile, the log and the pause were read just before this mount (lib/prefetch), so
+  // the first frame is the finished page. Opened any other way they are null here and load first.
+  const [log, setLog] = useState<FastingLog | null>(() => FastingStore.fresh());
+  const [pauses, setPauses] = useState<PauseRange[]>(() => StreakPauseStore.fresh() ?? []);
   const [now, setNow] = useState(() => new Date());
   const [yearPick, setYearPick] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -91,18 +93,27 @@ export default function FastingScreen() {
   /** Which "add on another day" calendar is open, if any. */
   const [sheet, setSheet] = useState<FastKind | null>(null);
   // The latest log, so quick taps in a row (the day calendar, the − / + buttons) never save a stale copy.
-  const logRef = useRef<FastingLog | null>(null);
+  const logRef = useRef<FastingLog | null>(log);
+  // Counts the user's changes: a read that began before one must not undo it.
+  const edits = useRef(0);
 
   // Load on every visit: the day may have changed, and the reminder is re-aimed at the next 2 Shawwal.
+  // Only a difference re-renders: usually the page already shows exactly what this reads.
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      setNow(new Date());
+      const today = new Date();
+      setNow((prev) => (dayKey(prev) === dayKey(today) ? prev : today));
+      const before = edits.current;
       Promise.all([FastingStore.load(), StreakPauseStore.load()]).then(([l, p]) => {
         if (!live) return;
-        logRef.current = l;
-        setLog(l);
-        setPauses(p);
+        if (edits.current === before) {
+          if (JSON.stringify(l) !== JSON.stringify(logRef.current)) {
+            logRef.current = l;
+            setLog(l);
+          }
+          setPauses((cur) => (JSON.stringify(cur) === JSON.stringify(p) ? cur : p));
+        }
         if (l.shawwalReminder) syncShawwalReminder(true, offset).then((r) => live && setRemind(r));
       });
       return () => { live = false; };
@@ -140,12 +151,14 @@ export default function FastingScreen() {
     if (!cur) return;
     const next = change(cur);
     if (next === cur) return;
+    edits.current++;
     logRef.current = next;
     setLog(next);
     FastingStore.save(next).catch(() => {});
   }, []);
 
   const savePauses = useCallback((next: PauseRange[]) => {
+    edits.current++;
     setPauses(next);
     StreakPauseStore.save(next).catch(() => {});
   }, []);

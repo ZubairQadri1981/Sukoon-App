@@ -15,7 +15,6 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
@@ -25,6 +24,7 @@ import TabHero from '@/components/TabHero';
 import DirChevron from '@/components/DirChevron';
 import { BRAND, RADIUS } from '@/constants/theme';
 import { withAlpha } from '@/lib/color';
+import { usePrefetchedOpen } from '@/lib/usePrefetchedOpen';
 
 const { width } = Dimensions.get('window');
 
@@ -108,7 +108,8 @@ function useStaggeredEntry(count: number, baseDelay = 80) {
 export default function OthersScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
-  const router = useRouter();
+  // A tool whose page shows saved data reads it as the finger goes down, so it opens finished.
+  const { prepare, open } = usePrefetchedOpen();
 
   const headerFade = useRef(new Animated.Value(0)).current;
   const headerSlide = useRef(new Animated.Value(24)).current;
@@ -143,7 +144,8 @@ export default function OthersScreen() {
             <Animated.View key={tool.key} style={itemAnims[index]}>
               <TouchableOpacity
                 style={[styles.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border, shadowColor: theme.shadowColor }]}
-                onPress={() => router.push(tool.route as any)}
+                onPressIn={() => prepare(tool.route)}
+                onPress={() => open(tool.route)}
                 activeOpacity={0.75}
               >
                 <LinearGradient

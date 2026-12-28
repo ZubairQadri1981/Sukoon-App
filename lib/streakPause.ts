@@ -15,6 +15,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FastingStore, menstruationKeys } from './fastingLog';
+import { FRESH_MS } from './prefetch';
 
 export interface PauseRange {
   /** First paused day, `YYYY-MM-DD` (device-local). */
@@ -87,16 +88,27 @@ export function startPause(ranges: ReadonlyArray<PauseRange>, today: string): Pa
   return setPause(endPause(ranges, today), today, null);
 }
 
+/** The last read or write, in memory only (see `fresh`). */
+let lastSeen: { at: number; ranges: PauseRange[] } | null = null;
+
 export const StreakPauseStore = {
   async load(): Promise<PauseRange[]> {
     try {
-      return parsePauses(await AsyncStorage.getItem(STREAK_PAUSE_KEY));
+      const ranges = parsePauses(await AsyncStorage.getItem(STREAK_PAUSE_KEY));
+      lastSeen = { at: Date.now(), ranges };
+      return ranges;
     } catch {
       return [];
     }
   },
 
+  /** As FastingStore.fresh: what was read or written in the last `FRESH_MS`, else null. */
+  fresh(now = Date.now()): PauseRange[] | null {
+    return lastSeen && now - lastSeen.at < FRESH_MS ? lastSeen.ranges : null;
+  },
+
   async save(ranges: PauseRange[]): Promise<void> {
+    lastSeen = { at: Date.now(), ranges };
     await AsyncStorage.setItem(STREAK_PAUSE_KEY, JSON.stringify(ranges));
   },
 };

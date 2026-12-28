@@ -22,6 +22,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { gregorianToHijriAdjusted, shiftDays } from './hijri';
+import { FRESH_MS } from './prefetch';
 
 export type FastReason = 'travel' | 'health' | 'menstruation' | 'pregnancy' | 'other';
 export const FAST_REASONS: readonly FastReason[] = ['travel', 'health', 'menstruation', 'pregnancy', 'other'];
@@ -319,16 +320,31 @@ export function voluntaryCount(log: FastingLog, hijriYear: number, offset = 0): 
 
 // ── Storage (this device only) ───────────────────────────────────────────────
 
+/** The last read or write, in memory only (see `fresh`). */
+let lastSeen: { at: number; log: FastingLog } | null = null;
+
 export const FastingStore = {
   async load(): Promise<FastingLog> {
     try {
-      return parseFastingLog(await AsyncStorage.getItem(FASTING_LOG_KEY));
+      const log = parseFastingLog(await AsyncStorage.getItem(FASTING_LOG_KEY));
+      lastSeen = { at: Date.now(), log };
+      return log;
     } catch {
       return emptyLog();
     }
   },
 
+  /**
+   * The log as read or written in the last `FRESH_MS`, or null. The tap that opens the fasting
+   * screen reads it first, so the screen draws it on its first frame (lib/prefetch). Never an
+   * older copy: "Reset all data" deletes the key without telling this module.
+   */
+  fresh(now = Date.now()): FastingLog | null {
+    return lastSeen && now - lastSeen.at < FRESH_MS ? lastSeen.log : null;
+  },
+
   async save(log: FastingLog): Promise<void> {
+    lastSeen = { at: Date.now(), log };
     await AsyncStorage.setItem(FASTING_LOG_KEY, JSON.stringify(log));
   },
 };
