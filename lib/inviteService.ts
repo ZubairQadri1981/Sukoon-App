@@ -147,6 +147,10 @@ export const InviteService = {
     const fromUid = data.fromUid as string | undefined;
     if (!fromUid) throw new InviteError('INVITE_NOT_FOUND');
 
+    // Opening your own link: say so up front instead of offering an Accept
+    // button that can only fail.
+    if (fromUid === (await authReady())) throw new InviteError('INVITE_SELF');
+
     return { code, fromUid };
   },
 

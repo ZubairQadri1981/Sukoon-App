@@ -46,6 +46,9 @@ const ERROR_KEY_FROM_REASON: Record<InviteFailure, string> = {
   UNAVAILABLE: 'accept.errors.network',
 };
 
+/** Errors that are final for this link: retrying cannot help. */
+const ENDED_ERROR_KEYS = new Set(['accept.errors.invalid', 'accept.errors.expired', 'accept.errors.blocked']);
+
 /**
  * Resolve any thrown value to a message key.
  *
@@ -131,6 +134,17 @@ export default function AcceptInviteScreen() {
   }, [doAccept]);
 
   const onDecline = () => router.replace('/' as any);
+  const onInviteFriend = () => router.replace('/tools/salah-invites' as any);
+
+  // Opening your own link is not a failure, and an ended invite cannot be
+  // retried: only network and unknown errors offer Retry.
+  const errorView: 'own' | 'ended' | 'retry' | null = state.kind !== 'error'
+    ? null
+    : state.messageKey === 'accept.errors.self'
+      ? 'own'
+      : ENDED_ERROR_KEYS.has(state.messageKey) ? 'ended' : 'retry';
+  const primaryErrorLabel =
+    errorView === 'own' ? 'accept.inviteFriendCta' : errorView === 'ended' ? 'common.done' : 'common.retry';
 
   return (
     <View style={[st.root, { backgroundColor: theme.surface, paddingTop: insets.top }]}>
@@ -213,32 +227,40 @@ export default function AcceptInviteScreen() {
 
         {state.kind === 'error' && (
           <>
-            <View style={[st.errorIcon, { backgroundColor: `${theme.error}15` }]}>
-              <Ionicons name="alert-circle-outline" size={42} color={theme.error} />
+            <View style={[st.errorIcon, { backgroundColor: `${errorView === 'own' ? theme.primary : theme.error}15` }]}>
+              <Ionicons
+                name={errorView === 'own' ? 'person-outline' : 'alert-circle-outline'}
+                size={42}
+                color={errorView === 'own' ? theme.primary : theme.error}
+              />
             </View>
-            <Text style={[st.title, { color: theme.text }]}>{t('common.error')}</Text>
+            <Text style={[st.title, { color: theme.text }]}>
+              {t(errorView === 'own' ? 'accept.ownTitle' : errorView === 'ended' ? 'accept.endedTitle' : 'common.error')}
+            </Text>
             <Text style={[st.subtitle, { color: theme.textSecondary }]}>
-              {t(state.messageKey)}
+              {t(errorView === 'own' ? 'accept.ownBody' : state.messageKey)}
             </Text>
             <View style={st.actions}>
               <TouchableOpacity
-                onPress={resolveInvite}
+                onPress={errorView === 'own' ? onInviteFriend : errorView === 'ended' ? onDecline : resolveInvite}
                 style={[st.primaryBtn, { backgroundColor: theme.primary }]}
                 accessibilityRole="button"
-                accessibilityLabel={t('common.retry')}
+                accessibilityLabel={t(primaryErrorLabel)}
               >
-                <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t('common.retry')}</Text>
+                <Text style={[st.primaryBtnText, { color: theme.textOnPrimary }]}>{t(primaryErrorLabel)}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={onDecline}
-                style={st.secondaryBtn}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.cancel')}
-              >
-                <Text style={[st.secondaryBtnText, { color: theme.textSecondary }]}>
-                  {t('common.cancel')}
-                </Text>
-              </TouchableOpacity>
+              {errorView !== 'ended' && (
+                <TouchableOpacity
+                  onPress={onDecline}
+                  style={st.secondaryBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(errorView === 'own' ? 'accept.declineCta' : 'common.cancel')}
+                >
+                  <Text style={[st.secondaryBtnText, { color: theme.textSecondary }]}>
+                    {t(errorView === 'own' ? 'accept.declineCta' : 'common.cancel')}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </>
         )}
