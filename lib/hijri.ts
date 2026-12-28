@@ -61,17 +61,42 @@ export function gregorianToHijriTabular(date: Date): HijriParts {
   return { year, month, day };
 }
 
+/**
+ * The Umm al-Qura formatter, built once: constructing an `Intl.DateTimeFormat` is the expensive
+ * part (on Android, Hermes builds it through ICU in Java). Making one per conversion took
+ * seconds on a low-end phone when a screen converted a few hundred days (the fasting tracker).
+ * It works in UTC, on noon of the local calendar day (viaIntl), so a change of the phone's zone
+ * while the app runs can never leave it on another day. `null` remembers that this runtime has
+ * no Islamic calendar.
+ */
+let umalqura: Intl.DateTimeFormat | null | undefined;
+
+function umalquraFormat(): Intl.DateTimeFormat | null {
+  if (umalqura !== undefined) return umalqura;
+  umalqura = null;
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+        timeZone: 'UTC',
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric',
+      });
+      if (String(fmt.resolvedOptions().calendar).startsWith('islamic')) umalqura = fmt;
+    }
+  } catch {
+    umalqura = null;
+  }
+  return umalqura;
+}
+
 /** Umm al-Qura via Intl, or null if the runtime can't do it. */
 function viaIntl(date: Date): HijriParts | null {
   try {
-    if (typeof Intl === 'undefined' || typeof Intl.DateTimeFormat !== 'function') return null;
-    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
-      day: 'numeric',
-      month: 'numeric',
-      year: 'numeric',
-    });
-    if (!String(fmt.resolvedOptions().calendar).startsWith('islamic')) return null;
-    const parts = fmt.formatToParts(date);
+    const fmt = umalquraFormat();
+    if (!fmt) return null;
+    // The local calendar day, as noon UTC: the formatter's day is the one the caller means.
+    const parts = fmt.formatToParts(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)));
     const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
     const year = get('year');
     const month = get('month');
@@ -86,9 +111,24 @@ function viaIntl(date: Date): HijriParts | null {
   }
 }
 
+/**
+ * Conversions already made, by local calendar day (a day's Hijri date never changes). Screens walk
+ * the same days on every render; this keeps the repeats free. Bounded: cleared when full.
+ */
+const byDay = new Map<number, HijriParts>();
+const MAX_CACHED_DAYS = 4000;
+
 /** Best available Hijri date for a Gregorian `Date` (local calendar day). */
 export function gregorianToHijri(date: Date = new Date()): HijriParts {
-  return viaIntl(date) ?? gregorianToHijriTabular(date);
+  const key = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  if (!Number.isFinite(key)) return viaIntl(date) ?? gregorianToHijriTabular(date); // an invalid Date
+  let h = byDay.get(key);
+  if (!h) {
+    h = viaIntl(date) ?? gregorianToHijriTabular(date);
+    if (byDay.size >= MAX_CACHED_DAYS) byDay.clear();
+    byDay.set(key, h);
+  }
+  return { year: h.year, month: h.month, day: h.day }; // a copy: callers may change theirs
 }
 
 export function hijriMonthName(month: number, lang: 'en' | 'ar' = 'en'): string {

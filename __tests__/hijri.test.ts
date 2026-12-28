@@ -112,3 +112,63 @@ describe('sighting adjustment (±1 day)', () => {
     expect(formatHijriParts(gregorianToHijri(d))).toBe(formatHijri(d));
   });
 });
+
+describe('speed: one formatter, and each day converted once', () => {
+  it('builds the Umm al-Qura formatter once, however many days are converted', () => {
+    const Real = Intl.DateTimeFormat;
+    let built = 0;
+    const Counting = function (this: unknown, ...args: any[]) {
+      built++;
+      return new (Real as any)(...args);
+    } as any;
+    Counting.prototype = Real.prototype;
+    Counting.supportedLocalesOf = Real.supportedLocalesOf;
+    (Intl as any).DateTimeFormat = Counting;
+    try {
+      jest.isolateModules(() => {
+        const h = require('../lib/hijri');
+        for (let i = 0; i < 400; i++) h.gregorianToHijri(new Date(2026, 11, 28 + i, 12));
+        for (let i = 0; i < 400; i++) h.gregorianToHijriAdjusted(new Date(2026, 11, 28 + i, 12), 1);
+      });
+    } finally {
+      (Intl as any).DateTimeFormat = Real;
+    }
+    expect(built).toBe(1);
+  });
+
+  it('gives what a fresh formatter in the phone’s zone gives, at any hour, in any zone', () => {
+    const fresh = (d: Date) => {
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(d);
+      const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+      return { year: get('year'), month: get('month'), day: get('day') };
+    };
+    const realTZ = process.env.TZ;
+    try {
+      // The far ends of the clock (+14 h, −11 h) and home; the cache is shared across them all.
+      for (const tz of ['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Asia/Karachi']) {
+        process.env.TZ = tz;
+        for (let i = 0; i < 800; i += 3) {
+          for (const [hh, mm] of [[0, 20], [12, 0], [23, 40]]) {
+            const d = new Date(2026, 0, 1 + i, hh, mm);
+            expect(gregorianToHijri(d)).toEqual(fresh(d));
+          }
+        }
+      }
+    } finally {
+      if (realTZ === undefined) delete process.env.TZ;
+      else process.env.TZ = realTZ;
+    }
+  });
+
+  it('hands out copies: changing a result changes nothing for the next caller', () => {
+    const d = new Date(2027, 2, 14);
+    const a = gregorianToHijri(d);
+    const before = { ...a };
+    a.day = 99;
+    expect(gregorianToHijri(d)).toEqual(before);
+  });
+
+  it('an invalid Date still gives the tabular fallback’s NaN parts, uncached', () => {
+    expect(Number.isNaN(gregorianToHijri(new Date(NaN)).year)).toBe(true);
+  });
+});
