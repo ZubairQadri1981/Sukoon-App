@@ -195,11 +195,11 @@ function RootLayoutInner() {
     }
   }, [appReady]);
 
-  // Salah Buddy deep-link router. Branch surfaces both initial (cold-start) and
-  // subsequent invite links via a single subscribe(). Routing waits until the
-  // splash animation finishes so the user sees the Accept screen, not a flash
-  // of the home tab. Tear down on unmount so we don't double-handle on
-  // hot-reload during development.
+  // Salah Buddy invites opened through a Branch link (only when Branch is
+  // enabled). Plain sukoon://invite/... links are routed by expo-router via
+  // app/+native-intent.tsx. Routing waits until the splash animation finishes
+  // so the user sees the Accept screen, not a flash of the home tab. Tear down
+  // on unmount so we don't double-handle on hot-reload during development.
   useEffect(() => {
     if (!splashDone) return;
     const unsub = BranchService.subscribe(({ code }) => {

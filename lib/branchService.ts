@@ -17,7 +17,7 @@
  *   5. Set `EXPO_PUBLIC_BRANCH_ENABLED=true` at bundle time to turn Branch on.
  */
 
-import { Linking, NativeModules } from 'react-native';
+import { NativeModules } from 'react-native';
 import { INVITE_CARD_IMAGE, INVITE_WEB_BASE, inviteWebUrl } from './inviteLink';
 
 let cachedBranch: any = null;
@@ -52,8 +52,8 @@ function shouldUseBranch(): boolean {
  * `require('react-native-branch')` throws synchronously.
  *
  * We gate on the presence of `NativeModules.RNBranch` BEFORE requiring, so the
- * dev environment never even evaluates the package. The deep-link fallback via
- * the `sukoon://` URL scheme + `Linking` keeps the invite flow fully working.
+ * dev environment never even evaluates the package. Invite links still work
+ * without it: the `sukoon://` scheme is routed by expo-router (app/+native-intent.tsx).
  */
 function loadBranch(): any | null {
   if (cachedBranch) return cachedBranch;
@@ -131,8 +131,12 @@ export const BranchService = {
   },
 
   /**
-   * Subscribe to incoming deep links — both Branch's deferred-link callback and
-   * the system Linking event for the `sukoon://` scheme. Returns teardown.
+   * Subscribe to Branch's deferred-link callback (invites opened through a
+   * Branch link, including on first launch after install). Returns teardown.
+   *
+   * Plain `sukoon://invite/...` links are not handled here: expo-router routes
+   * them itself through app/+native-intent.tsx. Pushing them here as well opened
+   * the Accept screen twice.
    */
   subscribe(listener: DeepLinkListener): () => void {
     const teardowns: (() => void)[] = [];
@@ -154,38 +158,12 @@ export const BranchService = {
         });
         teardowns.push(() => { try { unsub?.(); } catch {} });
       } catch {
-        // Branch failed to subscribe — fall back to plain Linking only.
+        // Branch failed to subscribe; plain sukoon:// links still route through expo-router.
       }
     }
-
-    // Always also listen on the sukoon:// custom scheme as a backup
-    // (handles the case where the user pastes the code or opens via push).
-    const handleUrl = (url: string | null) => {
-      if (!url) return;
-      const code = extractCodeFromUrl(url);
-      if (code) listener({ code });
-    };
-
-    const sub = Linking.addEventListener('url', (e: { url: string }) => handleUrl(e.url));
-    teardowns.push(() => sub.remove());
-
-    Linking.getInitialURL().then(handleUrl).catch(() => {});
 
     return () => teardowns.forEach(fn => fn());
   },
 };
-
-function extractCodeFromUrl(url: string): string | null {
-  try {
-    // Match query param `?code=ABC123` or path `/invite/ABC123`.
-    const codeParam = /[?&]code=([A-Z0-9]{6})/i.exec(url);
-    if (codeParam) return codeParam[1].toUpperCase();
-    const pathParam = /\/invite\/([A-Z0-9]{6})(?:[/?#]|$)/i.exec(url);
-    if (pathParam) return pathParam[1].toUpperCase();
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 export default BranchService;
