@@ -38,7 +38,12 @@ function detectDeviceLocale(): LocaleCode {
         ? (NativeModules.SettingsManager?.settings?.AppleLocale
            ?? NativeModules.SettingsManager?.settings?.AppleLanguages?.[0]
            ?? 'en')
-        : (NativeModules.I18nManager?.localeIdentifier ?? 'en');
+        // getConstants(): on the new architecture the native module no longer
+        // carries its constants as properties, so the old read was always
+        // undefined and an Urdu phone got English. Kept as the fallback.
+        : (I18nManager?.getConstants?.()?.localeIdentifier
+           ?? NativeModules.I18nManager?.localeIdentifier
+           ?? 'en');
     return tag.toLowerCase().startsWith('ur') ? 'ur' : 'en';
   } catch {
     return 'en';
