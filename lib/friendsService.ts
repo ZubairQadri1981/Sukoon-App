@@ -14,6 +14,7 @@
  */
 
 import { getFirestore, isFirebaseConfigured, authReady } from './firebaseConfig';
+import { docExists } from './firestoreSnap';
 import { UserProfileService, PublicUserProfile } from './userProfileService';
 import { localDateKey } from './salah/dates';
 import { pairIdOf } from './salah/streakMath';
@@ -143,7 +144,7 @@ function lastNDays(n: number, timezone: string, now = new Date()): string[] {
 async function readPrayerCount(db: any, uid: string, dateKey: string): Promise<number> {
   try {
     const snap = await db.collection('prayers').doc(uid).collection('days').doc(dateKey).get();
-    if (!snap.exists) return 0;
+    if (!docExists(snap)) return 0;
     return Number(snap.get('prayerCount') ?? 0);
   } catch {
     return 0;
@@ -315,7 +316,7 @@ export const FriendsService = {
       UserProfileService.readPublicProfile(partnerUid),
     ]);
 
-    if (!friendshipSnap.exists) return null;
+    if (!docExists(friendshipSnap)) return null;
     const summary = snapToSummary(uid, friendshipSnap);
     if (!summary) return null;
 
@@ -333,7 +334,7 @@ export const FriendsService = {
       results.forEach((r, i) => {
         if (r.status !== 'fulfilled') { failures++; return; }
         const snap: any = r.value;
-        if (snap.exists) out[keys[i]] = Number(snap.get('prayerCount') ?? 0);
+        if (docExists(snap)) out[keys[i]] = Number(snap.get('prayerCount') ?? 0);
       });
       return { days: out, failures };
     };

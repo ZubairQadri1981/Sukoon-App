@@ -24,6 +24,7 @@
  */
 
 import { getFirestore, authReady } from '../firebaseConfig';
+import { docExists } from '../firestoreSnap';
 import { UserProfileService } from '../userProfileService';
 import { localDateKey } from './dates';
 import { applySharedDayComplete, shouldBreakStreak } from './streakMath';
@@ -55,7 +56,7 @@ const EMPTY_OUTCOME: SyncOutcome = { advanced: [], broken: [], milestones: {} };
 /** Read a user's prayerCount for a date. Missing document or denied read → 0. */
 async function readPrayerCount(db: any, uid: string, dateKey: string): Promise<number> {
   const snap = await db.collection('prayers').doc(uid).collection('days').doc(dateKey).get();
-  if (!snap.exists) return 0;
+  if (!docExists(snap)) return 0;
   return Number(snap.get('prayerCount') ?? 0);
 }
 
@@ -63,7 +64,7 @@ async function readPrayerCount(db: any, uid: string, dateKey: string): Promise<n
 async function localTodayFor(db: any, uid: string, now: Date): Promise<string> {
   try {
     const snap = await db.collection('users').doc(uid).get();
-    const tz = snap.exists ? (snap.get('timezone') as string | undefined) : undefined;
+    const tz = docExists(snap) ? (snap.get('timezone') as string | undefined) : undefined;
     return localDateKey(now, tz && tz.length > 0 ? tz : 'UTC');
   } catch {
     // A partner profile we cannot read shouldn't stall the whole sync.
@@ -91,7 +92,7 @@ async function tryAdvance(
 
   return db.runTransaction(async (tx: any) => {
     const fresh = await tx.get(ref);
-    if (!fresh.exists) return null;
+    if (!docExists(fresh)) return null;
     const d = fresh.data() ?? {};
     if (d.status !== 'active') return null;
 
@@ -130,7 +131,7 @@ async function tryBreak(db: any, pair: PairState, slowerToday: string): Promise<
 
   return db.runTransaction(async (tx: any) => {
     const fresh = await tx.get(ref);
-    if (!fresh.exists) return false;
+    if (!docExists(fresh)) return false;
     const d = fresh.data() ?? {};
     if (d.status !== 'active') return false;
 

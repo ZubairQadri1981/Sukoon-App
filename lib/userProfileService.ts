@@ -21,6 +21,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getFirestore, getAuth, isFirebaseConfigured, authReady } from './firebaseConfig';
+import { docExists } from './firestoreSnap';
 
 const PROFILE_KEYS = {
   DISPLAY_NAME: 'sukoon_profile_display_name',
@@ -173,7 +174,7 @@ export const UserProfileService = {
     const ref = db.collection('users').doc(uid);
     const snap = await ref.get();
 
-    if (!snap.exists) {
+    if (!docExists(snap)) {
       // Exactly the keys firestore.rules allows on this document — no fcmTokens.
       await ref.set({
         displayName,
@@ -260,7 +261,7 @@ export const UserProfileService = {
     if (!db) return null;
     try {
       const snap = await db.collection('users').doc(uid).get();
-      if (!snap.exists) return null;
+      if (!docExists(snap)) return null;
       const data = snap.data() ?? {};
       return {
         uid,
@@ -284,7 +285,7 @@ export const UserProfileService = {
     if (!db) return false;
     try {
       const snap = await db.collection('invites').doc(code).get();
-      if (!snap.exists) return false;
+      if (!docExists(snap)) return false;
       const data = snap.data() ?? {};
       if (data.status !== 'active') return false;
       const expiresAt = data.expiresAt;

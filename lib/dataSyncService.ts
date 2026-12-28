@@ -19,6 +19,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getFirestore, isFirebaseConfigured, authReady } from './firebaseConfig';
+import { docExists } from './firestoreSnap';
 import {
   LOCAL_PRAYER_KEYS,
   CANONICAL_PRAYER_KEYS,
@@ -269,7 +270,7 @@ export const DataSyncService = {
       if (!db || !userId) return null;
 
       const doc = await db.collection('users').doc(userId).collection(domain).doc(key).get();
-      if (doc.exists) {
+      if (docExists(doc)) {
         const cloudData = doc.data() as CloudDocument;
         return cloudData.data as T;
       }

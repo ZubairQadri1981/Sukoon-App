@@ -19,6 +19,7 @@
  */
 
 import { getFirestore, isFirebaseConfigured, authReady } from './firebaseConfig';
+import { docExists } from './firestoreSnap';
 import { pairIdOf } from './salah/streakMath';
 
 /** Crockford-style base32 minus look-alikes (no I/L/O/U/0/1). */
@@ -111,7 +112,7 @@ export const InviteService = {
       const ref = db.collection('invites').doc(code);
       try {
         const existing = await ref.get();
-        if (existing.exists) continue;
+        if (docExists(existing)) continue;
 
         const now = Date.now();
         await ref.set({
@@ -150,7 +151,7 @@ export const InviteService = {
     if (!db) throw new InviteError('UNAVAILABLE');
 
     const snap = await db.collection('invites').doc(code).get();
-    if (!snap.exists) throw new InviteError('INVITE_NOT_FOUND');
+    if (!docExists(snap)) throw new InviteError('INVITE_NOT_FOUND');
 
     const data = snap.data() ?? {};
     if (data.status === 'revoked') throw new InviteError('INVITE_REVOKED');
@@ -192,7 +193,7 @@ export const InviteService = {
       const snap = await tx.get(ref);
       const now = Date.now();
 
-      if (snap.exists) {
+      if (docExists(snap)) {
         const existing = snap.data() ?? {};
         if (existing.status === 'active') {
           return { pairId, alreadyFriends: true };
@@ -265,7 +266,7 @@ export const InviteService = {
 
     await db.runTransaction(async (tx: any) => {
       const snap = await tx.get(ref);
-      if (!snap.exists) {
+      if (!docExists(snap)) {
         // Tombstone, so a later invite acceptance between this pair is refused.
         tx.set(ref, {
           users: usersSorted,
