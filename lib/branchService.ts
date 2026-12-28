@@ -18,6 +18,7 @@
  */
 
 import { Linking, NativeModules } from 'react-native';
+import { INVITE_CARD_IMAGE, INVITE_WEB_BASE, inviteWebUrl } from './inviteLink';
 
 let cachedBranch: any = null;
 let triedLoad = false;
@@ -84,7 +85,7 @@ export interface DeepLinkInvite {
 
 export type DeepLinkListener = (invite: DeepLinkInvite) => void;
 
-const FALLBACK_HOST = 'https://sukoon-b36b4.web.app/invite'; // Static page that 302→Play Store and exposes ?code=
+const FALLBACK_HOST = INVITE_WEB_BASE; // public/invite/: opens the app or Google Play
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.sukoon.app';
 
 export const BranchService = {
@@ -101,7 +102,8 @@ export const BranchService = {
           title: `${payload.inviterDisplayName} invited you to Sukoon`,
           contentDescription:
             'Pray your 5 daily Salah together and watch the streak grow.',
-          contentImageUrl: payload.inviterPhotoURL,
+          // The same card the hosted invite page gives chats, so a Branch link looks no different.
+          contentImageUrl: INVITE_CARD_IMAGE,
           contentMetadata: {
             customMetadata: {
               code: payload.code,
@@ -123,9 +125,9 @@ export const BranchService = {
         // Fall through to the static fallback below.
       }
     }
-    // Static fallback — WhatsApp requires an https:// link to be clickable.
-    // We use your Firebase project URL. You MUST deploy the hosting for this to work.
-    return `https://sukoon-b36b4.web.app/invite?code=${encodeURIComponent(payload.code)}`;
+    // The hosted invite page (public/invite/, Firebase Hosting). WhatsApp only makes
+    // https:// links tappable, and that page's Open Graph tags give the chat a card.
+    return inviteWebUrl(payload.code);
   },
 
   /**

@@ -22,6 +22,10 @@
       {
         "source": "/invite",
         "destination": "/invite/index.html"
+      },
+      {
+        "source": "/invite/**",
+        "destination": "/invite/index.html"
       }
     ]
   },
