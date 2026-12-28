@@ -77,35 +77,23 @@ function expiryMillis(value: unknown): number | null {
 
 export const InviteService = {
   /**
-   * Mint a fresh invite code for the caller, revoking any previous active one so the
-   * displayed code always matches the live link.
+   * Mint a new invite code for the caller.
    *
-   * Collision handling uses a create-if-absent write rather than a blind set: the old
-   * code called `.set()`, which on a collision would silently overwrite a different
-   * user's invite. Under the current rules that write is rejected instead, and we
-   * simply try another code.
+   * Every share hands out its own code (lib/inviteShare.ts), so minting never
+   * touches earlier ones: a link already sent to someone keeps working until it
+   * expires. Codes are multi-use (anyone holding the link may accept it) and carry
+   * nothing secret.
+   *
+   * Collision handling uses a create-if-absent write rather than a blind set: on an
+   * existing code the rules see an update and reject it, and we try another code.
+   * Nothing is mirrored onto the profile any more; the Invites tab never shows a
+   * standing code.
    */
   async createInvite(): Promise<string> {
     if (!isFirebaseConfigured()) throw new InviteError('UNAVAILABLE');
     const uid = await authReady();
     const db = await getFirestore();
     if (!uid || !db) throw new InviteError('UNAVAILABLE');
-
-    // Revoke prior active codes. Best-effort: an orphaned active invite is harmless
-    // because acceptInvite re-validates, and failing here shouldn't block a new code.
-    try {
-      const stale = await db.collection('invites')
-        .where('fromUid', '==', uid)
-        .where('status', '==', 'active')
-        .get();
-      if (!stale.empty) {
-        const batch = db.batch();
-        stale.docs.forEach((d: any) => batch.update(d.ref, { status: 'revoked' }));
-        await batch.commit();
-      }
-    } catch (err) {
-      if (__DEV__) console.warn('[InviteService] revoking stale invites failed:', err);
-    }
 
     for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
       const code = randomCode();
@@ -123,10 +111,6 @@ export const InviteService = {
           usedByUid: null,
           status: 'active',
         });
-
-        // Mirror onto the profile so the Invites tab can render the current code
-        // without querying the invites collection.
-        await db.collection('users').doc(uid).set({ inviteCode: code }, { merge: true });
         return code;
       } catch (err) {
         // A concurrent writer took this code between our read and write; the rules

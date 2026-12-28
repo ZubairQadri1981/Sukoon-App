@@ -18,6 +18,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { docExists } from '../lib/firestoreSnap';
+import { makeDb, Snap } from './helpers/fakeFirestore';
 
 const ME = 'uid-me-0000000000000000000001';
 const INVITER = 'uid-inviter-00000000000000001';
@@ -36,69 +37,6 @@ jest.mock('../lib/firebaseConfig', () => ({
 // Imported after the mock is registered.
 import { UserProfileService } from '../lib/userProfileService';
 import { InviteService } from '../lib/inviteService';
-
-/** A DocumentSnapshot as @react-native-firebase/firestore v22+ returns it. */
-class Snap {
-  constructor(readonly ref: any, private readonly _data: Record<string, any> | undefined) {}
-  get id(): string { return this.ref.id; }
-  exists(): boolean { return this._data !== undefined; }
-  data(): Record<string, any> | undefined { return this._data; }
-  get(field: string): unknown { return this._data?.[field]; }
-}
-
-type Write = { op: string; path: string; data: Record<string, any>; merge?: boolean };
-
-/**
- * An in-memory Firestore with the SDK's shape. Like production, an update to a
- * document that does not exist is refused (the rules see a create without the
- * required fields).
- */
-function makeDb(seed: Record<string, Record<string, any>> = {}) {
-  const docs = new Map<string, Record<string, any>>(Object.entries(seed));
-  const writes: Write[] = [];
-  const denied = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'firestore/permission-denied' });
-
-  const docRef = (p: string): any => ({
-    path: p,
-    id: p.split('/').pop(),
-    get: async () => new Snap(docRef(p), docs.get(p)),
-    set: async (data: Record<string, any>, opts?: { merge?: boolean }) => {
-      writes.push({ op: 'set', path: p, data, merge: !!opts?.merge });
-      docs.set(p, opts?.merge ? { ...(docs.get(p) ?? {}), ...data } : data);
-    },
-    update: async (data: Record<string, any>) => {
-      writes.push({ op: 'update', path: p, data });
-      if (!docs.has(p)) throw denied();
-      docs.set(p, { ...docs.get(p), ...data });
-    },
-    collection: (name: string) => coll(`${p}/${name}`),
-  });
-  const query = (): any => ({ where: () => query(), orderBy: () => query(), get: async () => ({ empty: true, docs: [] }) });
-  const coll = (p: string): any => ({ doc: (id: string) => docRef(`${p}/${id}`), where: () => query() });
-
-  const db = {
-    collection: (name: string) => coll(name),
-    batch: () => ({ update: () => {}, commit: async () => {} }),
-    runTransaction: async (fn: (tx: any) => Promise<any>) => {
-      const staged: Write[] = [];
-      const tx = {
-        get: (ref: any) => ref.get(),
-        set: (ref: any, data: Record<string, any>) => { staged.push({ op: 'tx.set', path: ref.path, data }); },
-        update: (ref: any, data: Record<string, any>) => {
-          if (!docs.has(ref.path)) throw denied();
-          staged.push({ op: 'tx.update', path: ref.path, data });
-        },
-      };
-      const out = await fn(tx);
-      for (const w of staged) {
-        writes.push(w);
-        docs.set(w.path, w.op === 'tx.set' ? w.data : { ...docs.get(w.path), ...w.data });
-      }
-      return out;
-    },
-  };
-  return { db, docs, writes };
-}
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -158,7 +96,7 @@ describe('ensureProfile', () => {
 });
 
 describe('invites', () => {
-  it('mints a code and mirrors it onto the profile', async () => {
+  it('mints a live code (each share gets its own; nothing is copied onto the profile)', async () => {
     const { db, docs } = makeDb();
     fb.db = db;
     await UserProfileService.ensureProfile();
@@ -167,7 +105,7 @@ describe('invites', () => {
 
     expect(code).toMatch(/^[A-Z0-9]{6}$/);
     expect(docs.get(`invites/${code}`)).toMatchObject({ code, fromUid: ME, status: 'active' });
-    expect(docs.get(`users/${ME}`)?.inviteCode).toBe(code);
+    expect(docs.get(`users/${ME}`)?.inviteCode).toBeNull();
   });
 
   it('refuses a code that does not exist', async () => {
