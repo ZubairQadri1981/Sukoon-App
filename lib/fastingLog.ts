@@ -170,14 +170,26 @@ export function ramadanDays(hijriYear: number, offset = 0): RamadanDay[] {
   return hijriMonthDays(hijriYear, 9, offset);
 }
 
+const MEAN_MONTH = 29.530589;
+/** Days either side of the estimate: months are 29 or 30 days, so it is off by two at most. */
+const NEAR = 5;
+
 /** The first civil day on or after `from` whose (adjusted) Hijri date is `day` `month`; null if none within `maxDays`. */
 export function nextHijriDate(from: Date, month: number, day: number, offset = 0, maxDays = 400): Date | null {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
-  for (let i = 0; i <= maxDays; i++) {
-    const d = shiftDays(start, i);
-    const h = gregorianToHijriAdjusted(d, offset);
-    if (h.month === month && h.day === day) return d;
-  }
+  const hits = (i: number) => {
+    const h = gregorianToHijriAdjusted(shiftDays(start, i), offset);
+    return h.month === month && h.day === day;
+  };
+  // Jump close to it rather than walk there day by day (up to a year of conversions): no day
+  // before the window can match, since the estimate is within two days of the true date.
+  const h0 = gregorianToHijriAdjusted(start, offset);
+  let est = ((month - h0.month + 12) % 12) * MEAN_MONTH + (day - h0.day);
+  if (est < 0) est += 12 * MEAN_MONTH; // this year's has passed: next year's
+  const last = Math.min(maxDays, Math.ceil(est) + NEAR);
+  for (let i = Math.max(0, Math.floor(est) - NEAR); i <= last; i++) if (hits(i)) return shiftDays(start, i);
+  // Not near the estimate (a 30th in a 29-day month): the plain walk.
+  for (let i = 0; i <= maxDays; i++) if (hits(i)) return shiftDays(start, i);
   return null;
 }
 

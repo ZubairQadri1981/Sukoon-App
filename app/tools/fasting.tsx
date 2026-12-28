@@ -110,8 +110,25 @@ export default function FastingScreen() {
   );
 
   const todayKey = dayKey(now);
-  const hijriToday = useMemo(() => gregorianToHijriAdjusted(now, offset), [now, offset]);
-  const latestYear = defaultRamadanYear(now, offset);
+  // What today is in the calendar: worked out once a visit (and when the offset changes), not on
+  // every tap. The next 2 Shawwal and 9 Muharram can be months away.
+  const cal = useMemo(() => {
+    const hijriToday = gregorianToHijriAdjusted(now, offset);
+    const kindToday = voluntaryKindOf(now, offset);
+    const inShawwal = hijriToday.month === 10;
+    return {
+      hijriToday,
+      latestYear: defaultRamadanYear(now, offset),
+      canExtra: canLogExtraFast(now, offset),
+      ramadanNow: isRamadanDay(now, offset),
+      kindToday,
+      inShawwal,
+      shawwalStart: inShawwal ? null : nextHijriDate(now, 10, 2, offset),
+      monThu: nextMonThuFast(now, offset),
+      ashura: kindToday === 'ashura' ? now : nextHijriDate(now, 1, 9, offset),
+    };
+  }, [now, offset]);
+  const { hijriToday, latestYear, canExtra, ramadanNow, kindToday, inShawwal, shawwalStart, monThu, ashura } = cal;
   const year = yearPick ?? latestYear;
 
   const cells = useMemo(() => (log ? ramadanCells(log, year, todayKey, offset) : []), [log, year, todayKey, offset]);
@@ -154,7 +171,6 @@ export default function FastingScreen() {
   };
 
   const today = log ? getDay(log, todayKey) : null;
-  const canExtra = canLogExtraFast(now, offset);
   // One fast a day: logging today as one kind replaces the other; a second tap (Undo) clears it.
   const logToday = (kind: FastKind) => {
     update((l) => setDay(l, todayKey, getDay(l, todayKey)?.kind === kind ? null : { kind }));
@@ -192,13 +208,7 @@ export default function FastingScreen() {
     ? t('fasting.qada.lineBefore', { before: log.owedBefore, missed, madeUp })
     : t('fasting.qada.line', { missed, madeUp });
 
-  const inShawwal = hijriToday.month === 10;
   const shawwal = inShawwal ? shawwalCount(log, hijriToday.year, offset) : 0;
-  const shawwalStart = inShawwal ? null : nextHijriDate(now, 10, 2, offset);
-  const kindToday = voluntaryKindOf(now, offset);
-  const monThu = nextMonThuFast(now, offset);
-  const ashura = kindToday === 'ashura' ? now : nextHijriDate(now, 1, 9, offset);
-  const ramadanNow = isRamadanDay(now, offset);
 
   const tint = withAlpha(theme.primary, 0.1);
   const warm = withAlpha(theme.accentWarm, theme.mode === 'dark' ? 0.28 : 0.24);

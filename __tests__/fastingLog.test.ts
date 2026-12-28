@@ -124,6 +124,48 @@ describe('Ramadan and the voluntary days', () => {
     expect(dayKey(nextHijriDate(shawwal2, 10, 2)!)).toBe(dayKey(shawwal2));
   });
 
+  it('nextHijriDate lands on the same day as walking there one day at a time', () => {
+    // The plain walk it replaced: the reference.
+    const walk = (from: Date, month: number, day: number, offset: number, maxDays = 400) => {
+      const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
+      for (let i = 0; i <= maxDays; i++) {
+        const d = new Date(start);
+        d.setDate(d.getDate() + i);
+        const h = gregorianToHijriAdjusted(d, offset);
+        if (h.month === month && h.day === day) return dayKey(d);
+      }
+      return null;
+    };
+    const key = (d: Date | null) => (d ? dayKey(d) : null);
+    // 2 Shawwal, Ashura (9, 10), 1 Ramadan, Eids, a mid-month day, and 30ths some months lack.
+    const targets: [number, number][] = [[10, 2], [1, 9], [1, 10], [9, 1], [10, 1], [12, 10], [7, 27], [9, 30], [2, 30], [12, 30]];
+    for (let i = 0; i < 1200; i += 6) {
+      const from = new Date(2025, 0, 1 + i, 9);
+      for (const offset of [-1, 0, 1]) {
+        for (const [m, d] of targets) expect(key(nextHijriDate(from, m, d, offset))).toBe(walk(from, m, d, offset));
+      }
+    }
+    // A short horizon still means "none within it".
+    const from = new Date(2026, 11, 28);
+    expect(nextHijriDate(from, 1, 9, 0, 30)).toBeNull();
+    expect(key(nextHijriDate(from, 1, 9, 0, 300))).toBe(walk(from, 1, 9, 0, 300));
+  });
+
+  it('nextHijriDate converts a handful of days, not the months up to the date', () => {
+    const formatToParts = jest.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts');
+    try {
+      jest.isolateModules(() => {
+        const fresh = require('../lib/fastingLog'); // with an empty conversion cache
+        formatToParts.mockClear();
+        // From late Rajab, 9 Muharram is about 170 days on.
+        expect(fresh.nextHijriDate(new Date(2026, 11, 28), 1, 9)).not.toBeNull();
+      });
+      expect(formatToParts.mock.calls.length).toBeLessThanOrEqual(16);
+    } finally {
+      formatToParts.mockRestore();
+    }
+  });
+
   it('voluntaryKindOf: never on Eid, Tashreeq or in Ramadan; 2 Shawwal on; Ashura; Mondays and Thursdays', () => {
     const eid = nextHijriDate(new Date(2026, 11, 27), 10, 1)!;
     expect(gregorianToHijriAdjusted(eid).day).toBe(1);
