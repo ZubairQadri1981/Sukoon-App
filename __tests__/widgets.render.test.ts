@@ -19,6 +19,9 @@ import type { WidgetData } from '../lib/widgetBridge';
 import { AYAH_ARABIC_FONT, AYAH_METRICS, AYAH_URDU_FONT } from '../lib/widgetView';
 import { DARK, LIGHT, WIDGET_RADIUS } from '../widgets/palette';
 import { renderWidgetFor } from '../widgets/render';
+import { ringSvg } from '../widgets/art';
+import { clockWidth, heroFit, mediumPlan, nameWidth } from '../widgets/PrayerWidget';
+import { widgetView } from '../lib/widgetView';
 
 const { buildWidgetTree } = require('react-native-android-widget') as {
   buildWidgetTree: (el: React.JSX.Element) => Tree;
@@ -132,7 +135,7 @@ describe('Prayer widget', () => {
     // The backdrop, the ring (half full: Dhuhr 12:25 → Asr 15:35 at 14:00) and the pin.
     const svgs = all(t, 'SvgWidget');
     expect(svgs).toHaveLength(3);
-    expect(svgs[1].svgString).toContain('stroke-dasharray');
+    expect(svgs[1].svgString).toMatch(/<path d="M[\d.]+ [\d.]+A[\d.]+ [\d.]+ 0 0 1 /); // under half: the short way round
     expect(t).toMatchSnapshot();
   });
 
@@ -183,6 +186,41 @@ describe('Prayer widget', () => {
     expect(texts(t).every((p) => p.letterSpacing === undefined)).toBe(true);
     expect(texts(t)[0].textAlign).toBe('right');
     expect(t).toMatchSnapshot();
+  });
+
+  it('the ring fills clockwise from the top (an explicit arc: renderers disagree on which way a circle runs)', () => {
+    const c = { goldHex: LIGHT.goldHex, inkHex: LIGHT.inkHex };
+    const end = (f: number) => {
+      const m = /<path d="M([\d.]+) ([\d.]+)A[\d.]+ [\d.]+ 0 ([01]) 1 ([\d.]+) ([\d.]+)"/.exec(ringSvg('asr', 40, f, c))!;
+      return { x0: +m[1], y0: +m[2], large: m[3], x: +m[4], y: +m[5] };
+    };
+    const q = end(0.25); // a quarter on: three o'clock
+    expect([q.x0, q.large]).toEqual([20, '0']);
+    expect(q.x).toBeGreaterThan(q.x0);
+    expect(q.y).toBeCloseTo(20, 1);
+    expect(end(0.75).large).toBe('1');
+    expect(end(0.75).x).toBeLessThan(20); // nine o'clock
+    expect(ringSvg('asr', 40, 0, c)).not.toContain('<path d="M20'); // nothing gone yet: no arc
+  });
+
+  it('the hero row fits its width: at 3 columns the clock, ring and name step down before "Maghrib" would truncate', () => {
+    const at = pkt(2026, 12, 28, 16, 0); // next is Maghrib
+    const v = widgetView(widgetDataFrom(PRAYER, at, 'en'), at);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    for (const width of [240, 260, 290, 373]) {
+      const p = mediumPlan({ width, height: 220 }, true);
+      const h = heroFit(v, p, width);
+      const used = (h.ring ? h.ring + (h.ring >= 46 ? 14 : 10) : 0) + nameWidth(v, h.name) + 12 + clockWidth(v, h.clock, p.period);
+      expect(used).toBeLessThanOrEqual(width - 2 * p.pad[1]);
+      if (width === 373) expect(h).toEqual({ ring: p.ring, name: p.name, clock: p.clock }); // a 4×2 keeps the full sizes
+    }
+  });
+
+  it('a saved place with no name: no place line, nothing breaks', () => {
+    const nameless = prayerSnapshotFrom([day(2026, 12, 28), day(2026, 12, 29)], '', TZ);
+    const t = tree('Prayer', widgetDataFrom(nameless, NOW, 'en'), SMALL);
+    expect(words(t)).toEqual(['NEXT PRAYER', 'Asr', 'العصر', '3:35', 'PM', 'in 1 h 35 m']);
+    expect(words(tree('Prayer', widgetDataFrom(nameless, NOW, 'en'), MEDIUM))[0]).toBe('NEXT PRAYER');
   });
 
   it('no location yet: asks for one, in both languages', async () => {

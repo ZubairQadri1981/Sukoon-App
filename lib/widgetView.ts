@@ -164,6 +164,9 @@ export function ayahMetrics(height: number): AyahMetrics {
   return height < AYAH_COMPACT_BELOW ? AYAH_METRICS.compact : AYAH_METRICS.regular;
 }
 
+/** The verse's share of the room (the translation has the rest): the Arabic comes first. */
+const VERSE_SHARE = 0.58;
+
 /**
  * Slack for the font padding Android adds above the first line and below the
  * last (Nastaliq's is the largest, about 0.6 of its size in all).
@@ -172,7 +175,7 @@ const SLACK = 8;
 
 /**
  * How many lines the verse and its translation get in a widget `height` dp
- * tall: about half the room for the Arabic (one to four lines), the rest for
+ * tall: a little over half the room for the Arabic (one to four lines), the rest for
  * the translation (at least one). Longer text ends in "…"; a tap opens the
  * reader at the verse.
  */
@@ -180,7 +183,7 @@ export function ayahLines(height: number, urdu: boolean, short = false): { arabi
   const m = ayahMetrics(height);
   const verse = short ? m.arabicLarge : m.arabic;
   const room = Math.max(0, height - 2 * m.padV - m.header - m.gap - m.between - SLACK);
-  const arabic = Math.min(4, Math.max(1, Math.floor((room * 0.5) / verse.line)));
+  const arabic = Math.min(4, Math.max(1, Math.floor((room * VERSE_SHARE) / verse.line)));
   const line = (urdu ? m.urdu : m.latin).line;
   const translation = Math.max(1, Math.floor((room - arabic * verse.line) / line));
   return { arabic, translation };

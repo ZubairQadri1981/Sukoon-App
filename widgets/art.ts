@@ -141,12 +141,17 @@ export function ringSvg(key: PrayerKey, size: number, fraction: number, c: { gol
   const sw = 3;
   const r = size / 2 - sw / 2 - 0.5;
   const mid = size / 2;
-  const len = 2 * Math.PI * r;
   const f = Math.min(1, Math.max(0, fraction));
+  // An explicit clockwise arc from the top: renderers disagree on which way a
+  // <circle> runs, so a dash along one is not reliable.
+  const a = f * 2 * Math.PI;
+  const arcStroke = `fill="none" stroke="${c.goldHex}" stroke-width="${sw}" stroke-linecap="round"`;
   const arc =
-    f > 0.01
-      ? `<circle cx="${n(mid)}" cy="${n(mid)}" r="${n(r)}" fill="none" stroke="${c.goldHex}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${n(len * f)} ${n(len)}" transform="rotate(-90 ${n(mid)} ${n(mid)})"/>`
-      : '';
+    f >= 0.995
+      ? `<circle cx="${n(mid)}" cy="${n(mid)}" r="${n(r)}" ${arcStroke}/>`
+      : f > 0.01
+        ? `<path d="M${n(mid)} ${n(mid - r)}A${n(r)} ${n(r)} 0 ${f > 0.5 ? 1 : 0} 1 ${n(mid + r * Math.sin(a))} ${n(mid - r * Math.cos(a))}" ${arcStroke}/>`
+        : '';
   const g = size * 0.46;
   const body =
     `<circle cx="${n(mid)}" cy="${n(mid)}" r="${n(r)}" fill="${c.goldHex}" fill-opacity=".1" stroke="${c.inkHex}" stroke-opacity=".16" stroke-width="${sw}"/>` +

@@ -117,16 +117,45 @@ function Frame({ c, v, size, pad, children }: { c: Palette; v: WidgetView; size:
   );
 }
 
-/** "3:45" large and "PM" small, on one baseline. */
+/**
+ * "3:45" large and "PM" small, on one baseline: a horizontal LinearLayout lines
+ * its text children up on their baselines when they sit at the bottom.
+ */
 function Clock({ v, c, size, period }: { v: Ok; c: Palette; size: number; period: number }) {
   return (
     <FlexWidget style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       <Text text={v.clock} style={{ fontSize: size, fontWeight: '300', color: c.text }} />
       {v.period ? (
-        <Text text={v.period} style={{ fontSize: period, fontWeight: '600', color: c.soft, marginLeft: Math.round(size / 9), marginBottom: Math.round(size / 7) }} />
+        <Text text={v.period} style={{ fontSize: period, fontWeight: '600', color: c.soft, marginLeft: Math.round(size / 9) }} />
       ) : null}
     </FlexWidget>
   );
+}
+
+// ── Fitting the width ───────────────────────────────────────────────────
+// Rough advance widths per dp of font size (Roboto): a digit, the colon, a
+// bold letter, a capital of the period. Generous, so an estimate that fits
+// fits on the phone.
+const DIGIT = 0.58;
+const COLON = 0.28;
+const LETTER = 0.64;
+const CAP = 0.74;
+
+export function clockWidth(v: Ok, size: number, period: number): number {
+  const digits = v.clock.replace(/\D/g, '').length;
+  const marks = v.clock.length - digits;
+  return (digits * DIGIT + marks * COLON) * size + (v.period ? v.period.length * CAP * period + Math.round(size / 9) : 0);
+}
+
+export function nameWidth(v: Ok, size: number): number {
+  return v.name.length * LETTER * size;
+}
+
+/** The largest size from `size` down to `min` whose `width` fits in `room`. */
+function fit(size: number, min: number, room: number, width: (s: number) => number): number {
+  let s = size;
+  while (s > min && width(s) > room) s -= 1;
+  return s;
 }
 
 function Pill({ text, c, size = 12 }: { text: string; c: Palette; size?: number }) {
@@ -137,8 +166,8 @@ function Pill({ text, c, size = 12 }: { text: string; c: Palette; size?: number 
   );
 }
 
+/** The place with a pin. Only drawn when there is a place (a widget component must not return null). */
 function Place({ v, c, size }: { v: Ok; c: Palette; size: number }) {
-  if (!v.place) return null;
   return (
     <Row rtl={v.rtl}>
       {[
@@ -233,7 +262,13 @@ export function smallPlan(size: Size, hasArabic: boolean): SmallPlan & { ringSho
 }
 
 function Small({ c, v, size }: { c: Palette; v: Ok; size: Size }) {
-  const p = smallPlan(size, !!v.arabicName);
+  const plan = smallPlan(size, !!v.arabicName);
+  const room = size.width - 2 * plan.pad[1];
+  const p = {
+    ...plan,
+    name: fit(plan.name, 14, room, (s) => nameWidth(v, s)),
+    clock: fit(plan.clock, 18, room, (s) => clockWidth(v, s, plan.period)),
+  };
   const startRow = v.rtl ? 'flex-end' : 'flex-start';
   return (
     <Frame c={c} v={v} size={size} pad={p.pad}>
@@ -260,7 +295,7 @@ function Small({ c, v, size }: { c: Palette; v: Ok; size: Size }) {
         <Text text={v.countdown} style={{ fontSize: 11.5, fontWeight: '600', color: c.accent, textAlign: v.rtl ? 'right' : 'left', width: 'match_parent' }} />
       )}
       {p.place && v.place ? <Gap size={p.gap} /> : null}
-      {p.place ? <Place v={v} c={c} size={11.5} /> : null}
+      {p.place && v.place ? <Place v={v} c={c} size={11.5} /> : null}
     </Frame>
   );
 }
@@ -300,8 +335,8 @@ export function mediumPlan(size: Size, hasArabic: boolean): MediumPlan {
     6 +
     2 * p.tilePad + (p.icons ? GLYPH + 5 : 0) + p.tileName * TEXT + 1 + p.tileTime * TEXT;
   const plan = MEDIUM_PLANS.find((p) => need(p) <= size.height) ?? MEDIUM_PLANS[MEDIUM_PLANS.length - 1];
-  // Narrower than a 4-wide widget: smaller clock and tile names, so "Maghrib" and "12:25 PM" still fit.
-  return size.width >= 300 ? plan : { ...plan, clock: plan.clock - 6, name: plan.name - 2, tileName: Math.min(plan.tileName, 9.5) };
+  // Narrower than a 4-wide widget: smaller tile names, so "Maghrib" still fits its tile (heroFit sizes the row above).
+  return size.width >= 300 ? plan : { ...plan, tileName: Math.min(plan.tileName, 9.5) };
 }
 
 function Tile({ cell, c, p, first }: { cell: WidgetCell; c: Palette; p: MediumPlan; first: boolean }) {
@@ -331,8 +366,35 @@ function Tile({ cell, c, p, first }: { cell: WidgetCell; c: Palette; p: MediumPl
   );
 }
 
+/**
+ * The hero row's sizes for a widget `width` wide: the plan's, stepped down
+ * (the clock first, then the ring, then the name; the ring goes last of all)
+ * until ring, name and clock fit side by side.
+ */
+export function heroFit(v: Ok, p: MediumPlan, width: number): { ring: number; name: number; clock: number } {
+  const room = width - 2 * p.pad[1];
+  let { ring, name, clock } = p;
+  const time = () => Math.max(clockWidth(v, clock, p.period), p.under ? v.countdown.length * 0.56 * 11 : 0);
+  const used = () => (ring ? ring + (ring >= 46 ? 14 : 10) : 0) + nameWidth(v, name) + 12 + time();
+  const steps: (() => boolean)[] = [
+    () => (clock > 30 ? ((clock -= 2), true) : false),
+    () => (ring > 40 ? ((ring -= 6), true) : false),
+    () => (name > 18 ? ((name -= 1), true) : false),
+    () => (ring ? ((ring = 0), true) : false),
+    () => (clock > 22 ? ((clock -= 2), true) : false),
+    () => (name > 14 ? ((name -= 1), true) : false),
+  ];
+  for (const step of steps) {
+    while (used() > room && step()) {
+      /* keep stepping */
+    }
+  }
+  return { ring, name, clock };
+}
+
 function Medium({ c, v, size }: { c: Palette; v: Ok; size: Size }) {
-  const p = mediumPlan(size, !!v.arabicName);
+  const plan = mediumPlan(size, !!v.arabicName);
+  const p = { ...plan, ...heroFit(v, plan, size.width) };
   const align = v.rtl ? 'right' : 'left';
   const header = p.header ? (
     <Row rtl={v.rtl}>
@@ -359,8 +421,8 @@ function Medium({ c, v, size }: { c: Palette; v: Ok; size: Size }) {
       {header ? <Fill /> : null}
       <Row rtl={v.rtl}>
         {[
-          <Ring key="ring" v={v} c={c} size={p.ring} />,
-          <Gap key="g1" size={p.ring >= 46 ? 14 : 10} across />,
+          p.ring ? <Ring key="ring" v={v} c={c} size={p.ring} /> : null,
+          p.ring ? <Gap key="g1" size={p.ring >= 46 ? 14 : 10} across /> : null,
           <FlexWidget key="name" style={{ flex: 1, flexDirection: 'column', alignItems: v.rtl ? 'flex-end' : 'flex-start' }}>
             <Text text={v.name} style={{ fontSize: p.name, fontWeight: '700', color: c.text, textAlign: align }} />
             {p.arabic && v.arabicName ? (
