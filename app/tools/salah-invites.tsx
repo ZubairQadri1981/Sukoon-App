@@ -1,22 +1,20 @@
 /**
- * Invites tab — generate / share / regenerate the user's invite code.
+ * Invites tab — invite a friend to Salah Buddy.
  *
- * UX rules from spec:
- *   - Big WhatsApp button with pre-filled message in user's app language.
- *   - Generic share sheet for other targets.
- *   - Copy-to-clipboard pill displaying the active code.
- *   - Regenerate (revokes the prior code; confirms first since shared links break).
- *
- * Sent invites list is intentionally lean — Firestore index `(fromUid, status)`
- * already exists implicitly via the createInvite revoke query, so listing is cheap.
+ *   - The invite card shows what the friend is being asked to join, and from whom.
+ *   - Every share and every copied link carries a NEW code (lib/inviteShare.ts), so
+ *     each friend gets their own link; links already sent keep working.
+ *   - The friend sees the sender's name on the Accept screen, so a placeholder name
+ *     is replaced right here before the first share, not via a trip to Settings.
+ *   - The link opens public/invite/ on Firebase Hosting, whose Open Graph tags make
+ *     WhatsApp and other chats show a card for it.
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  Alert, Linking, Platform, Share, ActivityIndicator,
+  ActivityIndicator, Platform, ScrollView, Share, StyleSheet, Text, TextInput,
+  TouchableOpacity, View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useSafeBack } from '@/lib/useSafeBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -25,113 +23,114 @@ import * as Clipboard from 'expo-clipboard';
 import { useTheme } from '@/contexts/ThemeContext';
 import Hero from '@/components/Hero';
 import { t, useLocale } from '@/lib/i18n';
-import { InviteService } from '@/lib/inviteService';
 import { UserProfileService } from '@/lib/userProfileService';
 import { BranchService } from '@/lib/branchService';
+import { InviteShare } from '@/lib/inviteShare';
 import { toFriendsError } from '@/lib/salah/errors';
 import SalahTopTabs from '@/components/friends/SalahTopTabs';
+import InviteCard from '@/components/friends/InviteCard';
+
+type Busy = 'share' | 'copy' | null;
+
+/** Saving the name waits on the network; past this it is reported, not left spinning. */
+const NAME_SAVE_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    p.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
 
 export default function SalahInvitesScreen() {
   const { theme } = useTheme();
-  const router = useRouter();
   const goBack = useSafeBack('/tools/salah-tracker');
   const insets = useSafeAreaInsets();
-  useLocale();
+  const urdu = useLocale() === 'ur';
 
-  const [code, setCode] = useState<string | null>(null);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'load' | 'regenerate' | 'share' | null>('load');
+  const [loading, setLoading] = useState(true);
+  const [name, setName] = useState<string | null>(null);
+  const [photoURL, setPhotoURL] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameMissing, setNameMissing] = useState(false);
+  const [busy, setBusy] = useState<Busy>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [needsName, setNeedsName] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const refreshCode = useCallback(async (forceRegenerate: boolean) => {
-    setError(null);
-    setBusy(forceRegenerate ? 'regenerate' : 'load');
+  useEffect(() => {
+    let alive = true;
+    UserProfileService.ensureProfile()
+      .then((profile) => {
+        if (!alive) return;
+        if (!profile) { setEditingName(true); return; }
+        const placeholder = UserProfileService.isLikelyAutoDisplayName(profile.displayName, profile.uid);
+        setName(placeholder ? null : profile.displayName);
+        setPhotoURL(profile.photoURL ?? '');
+        setEditingName(placeholder);
+      })
+      .catch(() => { if (alive) setEditingName(true); })
+      .finally(() => { if (alive) setLoading(false); });
+    // Have the next code ready, so the share sheet opens without a wait.
+    InviteShare.prepare().catch(() => {});
+    return () => {
+      alive = false;
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    };
+  }, []);
+
+  /** Save a typed name; false (with the reason shown) when there is none or it fails. */
+  const commitName = useCallback(async (): Promise<string | null> => {
+    if (!editingName) return name;
+    const trimmed = nameDraft.trim().slice(0, 40);
+    if (!trimmed) {
+      setNameMissing(true);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      return null;
+    }
     try {
-      const profile = await UserProfileService.ensureProfile();
-      const mustSetName = !!profile && UserProfileService.isLikelyAutoDisplayName(profile.displayName, profile.uid);
-      setNeedsName(mustSetName);
-      let activeCode = profile?.inviteCode ?? null;
+      await withTimeout(UserProfileService.setDisplayName(trimmed), NAME_SAVE_TIMEOUT_MS);
+    } catch {
+      setError(t('invites.errorName'));
+      return null;
+    }
+    setName(trimmed);
+    setEditingName(false);
+    return trimmed;
+  }, [editingName, name, nameDraft]);
 
-      // Verify stored code is still active — it may have been used by a friend
-      if (activeCode && !forceRegenerate) {
-        const isActive = await UserProfileService.isInviteCodeActive(activeCode);
-        if (!isActive) activeCode = null; // stale; fall through to regeneration
+  const send = useCallback(async (kind: 'share' | 'copy') => {
+    if (busy) return;
+    setError(null);
+    setBusy(kind);
+    try {
+      const sender = await commitName();
+      if (!sender) return;
+
+      // A code nobody has been given before: every friend gets their own link.
+      const code = await InviteShare.take();
+      const url = await BranchService.createInviteLink({ code, inviterDisplayName: sender, inviterPhotoURL: photoURL });
+
+      if (kind === 'share') {
+        await Share.share(
+          { title: t('invites.shareSheetTitle'), message: t('invites.shareMessage', { url }) },
+          { dialogTitle: t('invites.shareSheetTitle') },
+        );
+      } else {
+        await Clipboard.setStringAsync(url);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        setCopied(true);
+        if (copiedTimer.current) clearTimeout(copiedTimer.current);
+        copiedTimer.current = setTimeout(() => setCopied(false), 2000);
       }
-
-      // One honest path. This used to be a four-level fallback chain whose last
-      // resort invented a code in memory and never wrote it to Firestore — which
-      // produced a share link that was guaranteed to fail on the recipient's side,
-      // with no indication anything was wrong. A visible error beats a dead link.
-      if (!activeCode || forceRegenerate) {
-        activeCode = await InviteService.createInvite();
-      }
-
-      setCode(activeCode);
-
-      const url = await BranchService.createInviteLink({
-        code: activeCode,
-        inviterDisplayName: profile?.displayName ?? 'Sukoon User',
-        inviterPhotoURL: profile?.photoURL ?? '',
-      });
-      setShareUrl(url);
     } catch (e) {
-      setCode(null);
-      setShareUrl(null);
-      const { kind, message } = toFriendsError(e);
-      setError(kind === 'unknown' ? t('invites.errorCreate') : message);
+      const { kind: k, message } = toFriendsError(e);
+      setError(k === 'unknown' ? t('invites.errorCreate') : message);
     } finally {
       setBusy(null);
     }
-  }, []);
-
-  useEffect(() => {
-    refreshCode(false);
-  }, [refreshCode]);
-
-  const onCopy = async () => {
-    if (!code) return;
-    await Clipboard.setStringAsync(code);
-    setCopied(true);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setTimeout(() => setCopied(false), 1800);
-  };
-
-
-
-  const onShareGeneric = async () => {
-    if (!shareUrl) return;
-    if (needsName) {
-      Alert.alert(
-        t('invites.setNameTitle'),
-        t('invites.setNameBody'),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('common.ok'), onPress: () => router.push('/(tabs)/settings' as any) },
-        ],
-      );
-      return;
-    }
-    const message = t('invites.whatsAppMessage', { url: shareUrl });
-    setBusy('share');
-    try {
-      await Share.share({ message, url: shareUrl });
-    } catch {} finally {
-      setBusy(null);
-    }
-  };
-
-  const onRegenerate = () => {
-    Alert.alert(
-      t('invites.regenerate'),
-      t('invites.regenerateConfirm'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('invites.regenerate'), style: 'destructive', onPress: () => refreshCode(true) },
-      ],
-    );
-  };
+  }, [busy, commitName, photoURL]);
 
   return (
     <View style={[st.root, { backgroundColor: theme.surface }]}>
@@ -146,58 +145,110 @@ export default function SalahInvitesScreen() {
 
       <SalahTopTabs />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-        <View style={[st.card, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
-          <Text style={[st.cardTitle, { color: theme.text }]}>{t('invites.shareTitle')}</Text>
-          {needsName && !error && busy !== 'load' && (
-            <View style={[st.nameWarn, { backgroundColor: `${theme.accentWarm}12`, borderColor: `${theme.accentWarm}55` }]}>
-              <Ionicons name="person-circle-outline" size={18} color={theme.accentWarm} />
-              <Text style={[st.nameWarnText, { color: theme.textSecondary }]}>
-                {t('invites.setNameWarning')}
-              </Text>
-              <TouchableOpacity
-                onPress={() => router.push('/(tabs)/settings' as any)}
-                style={[st.nameWarnBtn, { backgroundColor: `${theme.accentWarm}22` }]}
-                activeOpacity={0.85}
-              >
-                <Text style={[st.nameWarnBtnText, { color: theme.accentWarm }]}>{t('common.ok')}</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-          {busy === 'load' ? (
-            <View style={{ paddingVertical: 20 }}>
-              <ActivityIndicator color={theme.primary} />
-            </View>
-          ) : error ? (
-            // Tappable: creating an invite is a one-shot action, so retry always
-            // makes sense here — unlike the friends listener, where a rules
-            // rejection would fail identically on every attempt.
-            <TouchableOpacity
-              onPress={() => refreshCode(false)}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              style={[st.codePill, { backgroundColor: `${theme.error}15`, borderColor: theme.error, borderWidth: 1, marginBottom: 20 }]}
-            >
-              <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
-              <Text style={[st.errorText, { color: theme.error }]} numberOfLines={3}>{error}</Text>
-              <Text style={[st.retryText, { color: theme.primary }]}>{t('common.retry')}</Text>
-            </TouchableOpacity>
-          ) : (
-            <View style={{ height: 16 }} />
-          )}
+      <ScrollView
+        contentContainerStyle={[st.content, { paddingBottom: insets.bottom + 32 }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <InviteCard name={editingName ? (nameDraft.trim() || null) : name} urdu={urdu} />
 
-          {/* System share sheet (Primary CTA) */}
+        {loading ? (
+          <View style={st.loading}><ActivityIndicator color={theme.primary} /></View>
+        ) : editingName ? (
+          <View style={st.nameBlock}>
+            <Text style={[st.nameLabel, { color: theme.text }]}>{t('invites.nameLabel')}</Text>
+            <TextInput
+              value={nameDraft}
+              onChangeText={(v) => { setNameDraft(v); if (nameMissing && v.trim()) setNameMissing(false); }}
+              placeholder={t('invites.namePlaceholder')}
+              placeholderTextColor={theme.textTertiary}
+              maxLength={40}
+              autoCapitalize="words"
+              returnKeyType="done"
+              accessibilityLabel={t('invites.nameLabel')}
+              style={[
+                st.nameInput,
+                {
+                  color: theme.text,
+                  backgroundColor: theme.surfaceElevated,
+                  borderColor: nameMissing ? theme.error : theme.border,
+                  textAlign: urdu ? 'right' : 'left',
+                },
+              ]}
+            />
+            <Text style={[st.nameHint, { color: nameMissing ? theme.error : theme.textSecondary }]}>
+              {nameMissing ? t('invites.nameRequired') : t('invites.nameHint')}
+            </Text>
+          </View>
+        ) : (
+          <View style={st.sharingAsRow}>
+            <Text style={[st.sharingAs, { color: theme.textSecondary }]} numberOfLines={1}>
+              {t('invites.sharingAs', { name: name ?? '' })}
+            </Text>
+            <TouchableOpacity
+              onPress={() => { setNameDraft(name ?? ''); setEditingName(true); }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              style={st.editBtn}
+            >
+              <Text style={[st.editText, { color: theme.primary }]}>{t('invites.editName')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {error && (
           <TouchableOpacity
-            onPress={onShareGeneric}
-            disabled={!shareUrl || busy === 'share' || needsName}
-            activeOpacity={0.88}
+            onPress={() => send('share')}
+            activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel={t('invites.shareGeneric')}
-            style={[st.cta, { backgroundColor: theme.primary }, (!shareUrl || busy === 'share' || needsName) && { opacity: 0.5 }]}
+            style={[st.errorBox, { backgroundColor: `${theme.error}12`, borderColor: theme.error }]}
           >
-            <Ionicons name="share-outline" size={20} color={theme.textOnPrimary} />
-            <Text style={[st.ctaText, { color: theme.textOnPrimary }]}>{t('invites.shareCta')}</Text>
+            <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
+            <Text style={[st.errorText, { color: theme.error }]} numberOfLines={3}>{error}</Text>
+            <Text style={[st.retryText, { color: theme.primary }]}>{t('common.retry')}</Text>
           </TouchableOpacity>
+        )}
+
+        <TouchableOpacity
+          onPress={() => send('share')}
+          disabled={!!busy || loading}
+          activeOpacity={0.88}
+          accessibilityRole="button"
+          accessibilityLabel={t('invites.shareCta')}
+          style={[st.primary, { backgroundColor: theme.primary }, (busy === 'copy' || loading) && st.dim]}
+        >
+          {busy === 'share' ? (
+            <ActivityIndicator color={theme.textOnPrimary} />
+          ) : (
+            <>
+              <Ionicons name="share-social" size={19} color={theme.textOnPrimary} />
+              <Text style={[st.primaryText, { color: theme.textOnPrimary }]}>{t('invites.shareCta')}</Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => send('copy')}
+          disabled={!!busy || loading}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={copied ? t('invites.linkCopied') : t('invites.copyLink')}
+          style={[st.secondary, { borderColor: theme.border, backgroundColor: theme.surfaceElevated }, (busy === 'share' || loading) && st.dim]}
+        >
+          {busy === 'copy' ? (
+            <ActivityIndicator color={theme.primary} />
+          ) : (
+            <>
+              <Ionicons name={copied ? 'checkmark-circle' : 'link'} size={18} color={copied ? theme.success : theme.primary} />
+              <Text style={[st.secondaryText, { color: copied ? theme.success : theme.text }]}>
+                {copied ? t('invites.linkCopied') : t('invites.copyLink')}
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        <View style={st.noteRow}>
+          <Ionicons name="shield-checkmark-outline" size={15} color={theme.textTertiary} />
+          <Text style={[st.note, { color: theme.textTertiary }]}>{t('invites.newLinkNote')}</Text>
         </View>
       </ScrollView>
     </View>
@@ -207,54 +258,46 @@ export default function SalahInvitesScreen() {
 const st = StyleSheet.create({
   root: { flex: 1 },
   header: { paddingBottom: 18 },
+  content: { paddingHorizontal: 16, paddingTop: 6, gap: 14 },
+  loading: { paddingVertical: 18 },
 
-  card: {
-    margin: 16, padding: 18, borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth, gap: 12,
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8 },
-      android: { elevation: 2 },
-    }),
+  nameBlock: { gap: 6 },
+  nameLabel: { fontSize: 14, fontWeight: '700' },
+  nameInput: {
+    borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
+    fontSize: 16, minHeight: 50,
   },
-  cardTitle: { fontSize: 17, fontWeight: '700' },
-  nameWarn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  nameWarnText: { flex: 1, fontSize: 12, fontWeight: '600' },
-  nameWarnBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
-  nameWarnBtnText: { fontSize: 12, fontWeight: '800' },
-  codeLabel: { fontSize: 11, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' },
-  codePill: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 14, paddingHorizontal: 18, borderRadius: 14,
-    minHeight: 56,
+  nameHint: { fontSize: 12.5, lineHeight: 18 },
+
+  sharingAsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+  sharingAs: { flex: 1, fontSize: 13.5 },
+  editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  editText: { fontSize: 14, fontWeight: '700' },
+
+  errorBox: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, minHeight: 52,
   },
   // A sentence beside a short action: the sentence takes the room, the action keeps its own width.
   errorText: { flex: 1, fontSize: 13, fontWeight: '600' },
   retryText: { fontSize: 13, fontWeight: '800' },
 
-  cta: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 14, borderRadius: 14, minHeight: 48,
+  primary: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9,
+    borderRadius: 16, minHeight: 54, paddingVertical: 14,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.14, shadowRadius: 8 },
+      android: { elevation: 2 },
+    }),
   },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryText: { fontSize: 16, fontWeight: '700' },
+  secondary: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    borderRadius: 16, minHeight: 50, paddingVertical: 12, borderWidth: 1,
+  },
+  secondaryText: { fontSize: 15, fontWeight: '600' },
+  dim: { opacity: 0.55 },
 
-  ctaSecondary: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 14, borderRadius: 14, minHeight: 48,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  ctaSecondaryText: { fontSize: 14, fontWeight: '600' },
-
-  regenBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, paddingVertical: 12, minHeight: 44,
-  },
-  regenText: { fontSize: 13, fontWeight: '600' },
+  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 6 },
+  note: { flex: 1, fontSize: 12.5, lineHeight: 18 },
 });
