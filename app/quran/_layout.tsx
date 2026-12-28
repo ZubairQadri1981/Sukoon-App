@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useTheme } from '@/contexts/ThemeContext';
+import { PUSH_ANIMATION } from '@/constants/navigation';
 
 export default function QuranLayout() {
   const { theme } = useTheme();
@@ -9,7 +10,7 @@ export default function QuranLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.background },
-        animation: 'slide_from_right',
+        animation: PUSH_ANIMATION,
       }}
     />
   );

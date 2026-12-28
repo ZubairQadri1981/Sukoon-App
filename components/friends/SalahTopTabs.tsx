@@ -44,9 +44,11 @@ export default function SalahTopTabs() {
   const onPress = (key: TabKey, route: string) => {
     if (key === active) return;
     Haptics.selectionAsync().catch(() => {});
-    // replace() — feels like switching tabs rather than stacking three screens deep. The Tracker's
-    // month is read first, so it opens on the finished page (lib/prefetch).
-    open(route, 'replace');
+    // replace() — feels like switching tabs rather than stacking three screens deep. A tab toward
+    // the start slides in the way Back does (`back`: app/tools/_layout.tsx). The Tracker's month is
+    // read first, so it opens on the finished page (lib/prefetch).
+    const back = TABS.findIndex((tab) => tab.key === key) < TABS.findIndex((tab) => tab.key === active);
+    open(route, 'replace', back ? { back: '1' } : undefined);
   };
 
   return (

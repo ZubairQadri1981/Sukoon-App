@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useTheme } from '@/contexts/ThemeContext';
+import { MODAL_ANIMATION } from '@/constants/navigation';
 
 export default function InviteLayout() {
   const { theme } = useTheme();
@@ -8,7 +9,7 @@ export default function InviteLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.surface },
-        animation: 'fade',
+        animation: MODAL_ANIMATION,
         // Modal-style presentation feels right for an interstitial accept screen.
         presentation: 'modal',
       }}

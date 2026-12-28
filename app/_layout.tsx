@@ -32,6 +32,7 @@ import { UserProfileService } from '@/lib/userProfileService';
 import { BranchService } from '@/lib/branchService';
 import { i18n, onLocaleChange } from '@/lib/i18n';
 import { requestWidgetRefresh } from '@/lib/widgetBridge';
+import { MODAL_ANIMATION, PUSH_ANIMATION } from '@/constants/navigation';
 
 // Lazy-load expo-notifications — not available in Expo Go (SDK 53+)
 let ExpoNotifications: any = null;
@@ -220,42 +221,25 @@ function RootLayoutInner() {
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <StatusBar style="light" backgroundColor="transparent" translucent />
 
-      {/* Main app navigation */}
+      {/* Main app navigation. Every pushed screen slides (constants/navigation: a fade blinks). */}
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.background },
-          animation: 'fade',
+          animation: PUSH_ANIMATION,
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="emotion-result"
-          options={{
-            headerShown: false,
-            animation: 'slide_from_right',
-          }}
-        />
-        <Stack.Screen
-          name="notifications"
-          options={{
-            headerShown: false,
-            animation: 'slide_from_right',
-          }}
-        />
-        <Stack.Screen
-          name="insights"
-          options={{
-            headerShown: false,
-            animation: 'slide_from_right',
-          }}
-        />
+        {/* Replaced back in (a screen opened from a notification, then Back): slide like going back. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, animationTypeForReplace: 'pop' }} />
+        <Stack.Screen name="emotion-result" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="insights" options={{ headerShown: false }} />
         {/* quran/, tools/ and listen/ have their own _layout.tsx — just declare the directory */}
         <Stack.Screen name="quran" options={{ headerShown: false }} />
         <Stack.Screen name="tools" options={{ headerShown: false }} />
         <Stack.Screen name="listen" options={{ headerShown: false }} />
         {/* Salah Buddy: deep-link target + friend detail. Both have their own _layout.tsx. */}
-        <Stack.Screen name="invite" options={{ headerShown: false, presentation: 'modal' }} />
+        <Stack.Screen name="invite" options={{ headerShown: false, presentation: 'modal', animation: MODAL_ANIMATION }} />
         <Stack.Screen name="friends" options={{ headerShown: false }} />
       </Stack>
 
