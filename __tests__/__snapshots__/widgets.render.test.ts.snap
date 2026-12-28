@@ -1235,7 +1235,7 @@ exports[`Prayer widget medium, Urdu: right to left, the five reversed 1`] = `
                 "fontSize": 19,
                 "fontWeight": "700",
                 "maxLines": 1,
-                "text": "عصر · 3:35 PM",
+                "text": "عصر · ‎3:35 PM‎",
                 "textAlign": "right",
                 "truncate": "END",
                 "width": "match_parent",

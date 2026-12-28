@@ -18,7 +18,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { t } from './i18n';
+import { ltr, t } from './i18n';
 import { SALAH_KEYS } from './prayerEngine';
 import type { PrayerKey } from './prayerEngine';
 import { prayerNameKey } from './prayerFormat';
@@ -51,7 +51,7 @@ export function glancePayload(d: WidgetData | null, now: number, ongoing: boolea
       for (const key of SALAH_KEYS) {
         const at = day.ts[key];
         if (at > now && entries.length < MAX_ENTRIES) {
-          entries.push({ at, title: t('glance.title', { name: prayerLabel(key, at), time: formatInstantIn(at, p.tz || null) }) });
+          entries.push({ at, title: t('glance.title', { name: prayerLabel(key, at), time: ltr(formatInstantIn(at, p.tz || null)) }) });
         }
       }
     }

@@ -90,7 +90,7 @@ function Medium({ c, v, height }: { c: Palette; v: Extract<WidgetView, { state: 
         />
       ) : null}
       <TextWidget
-        text={`${v.name} · ${v.time}`}
+        text={v.headline}
         maxLines={1}
         truncate="END"
         style={{ fontSize: 19, fontWeight: '700', color: c.text, textAlign: align, width: 'match_parent' }}

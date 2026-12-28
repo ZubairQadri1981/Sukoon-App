@@ -105,6 +105,15 @@ export const i18n = {
 };
 
 /**
+ * Keep a left-to-right run, such as a clock ("5:54 AM"), in one piece inside a
+ * right-to-left line. Without the marks the "AM" lands on the wrong side of
+ * the digits: "فجر · 5:54 AM" shows as "AM 5:54 · فجر". A no-op in English.
+ */
+export function ltr(s: string): string {
+  return RTL_LOCALES.has(currentLocale) ? `\u200E${s}\u200E` : s;
+}
+
+/**
  * Run `fn` after every `setLocale`, outside React (e.g. to redraw the
  * home-screen widgets in the new language). Returns the unsubscribe.
  */

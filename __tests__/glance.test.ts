@@ -89,6 +89,19 @@ describe('widgetView — the widget\'s words', () => {
     expect(/[\u0600-\u06FF]/.test(v.heading + v.name)).toBe(true);
   });
 
+  it('the clock stays whole in a right-to-left headline (else "AM 3:35 · عصر")', async () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const en = widgetView(snap(now), now);
+    if (en.state !== 'ok') throw new Error('expected ok');
+    expect(en.headline).toBe(`Asr · ${en.time}`); // no marks in English
+    await i18n.setLocale('ur');
+    const ur = widgetView(snap(now), now);
+    if (ur.state !== 'ok') throw new Error('expected ok');
+    expect(ur.headline).toBe(`${ur.name} · \u200E${ur.time}\u200E`);
+    const title = glancePayload(snap(now), now, true).entries[0].title;
+    expect(title).toBe(`${ur.name} · \u200E${ur.time}\u200E`);
+  });
+
   it('no location yet: asks for one', () => {
     const v = widgetView(null, Date.now());
     expect(v.state).toBe('empty');

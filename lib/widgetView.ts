@@ -6,7 +6,7 @@
  * line budget are decided here, where they can be tested without Android.
  */
 
-import { i18n, t } from './i18n';
+import { i18n, ltr, t } from './i18n';
 import { SALAH_KEYS } from './prayerEngine';
 import type { PrayerKey } from './prayerEngine';
 import { prayerNameKey } from './prayerFormat';
@@ -32,6 +32,8 @@ export type WidgetView =
       name: string;
       /** Full clock, e.g. "3:45 PM". */
       time: string;
+      /** "Asr · 3:45 PM", the clock kept whole in a right-to-left line. */
+      headline: string;
       /** Coarse countdown, e.g. "in 1 h 20 m" (see `countdownText`). */
       countdown: string;
       place: string;
@@ -90,8 +92,9 @@ export function widgetView(d: WidgetData | null, now: number): WidgetView {
     isNext: key === g.nextKey,
   }));
   if (rtl) cells.reverse();
+  const headline = t('glance.title', { name, time: ltr(time) });
   const a11y = `${t('glance.widget.a11y', { name, time })}, ${countdown}` + (g.place ? ` · ${g.place}` : '');
-  return { state: 'ok', heading, name, time, countdown, place: g.place, cells, rtl, a11y };
+  return { state: 'ok', heading, name, time, headline, countdown, place: g.place, cells, rtl, a11y };
 }
 
 // ── Daily Ayah ──────────────────────────────────────────────────────────
