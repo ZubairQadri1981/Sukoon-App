@@ -1,3 +1,55 @@
+# Sukoon v1.5.0 — Release Notes
+
+## Release Name
+**v1.5.0 — Widgets & Fasting Tracker** (versionName 1.5.0, versionCode via EAS remote auto-increment (39), OTA runtime 1.2.0)
+
+## 📋 Google Play Console — Release Notes (each under Play's 500-character limit)
+
+### English (en-US)
+```
+Home-screen widgets & a Fasting Tracker 🕌
+
+• NEW: Prayer Times and Daily Ayah home-screen widgets
+• NEW: private Fasting & Qada Tracker, with a Shawwal reminder
+• Monthly prayer timetable you can share as an image
+• More accurate prayer times at high latitudes and in more countries
+• Sharper Qibla with a calibration guide
+• Hijri date can follow your local moon sighting
+• Fresh look with a true dark mode
+• Urdu phones now open the app in Urdu
+• Smoother screens and fixes
+```
+
+### Urdu (ur)
+```
+ہوم اسکرین وجٹس اور روزہ ٹریکر 🕌
+
+• نیا: اوقاتِ نماز اور روزانہ آیت کے ہوم اسکرین وجٹس
+• نیا: نجی روزہ و قضا ٹریکر، شوال کے روزوں کی یاد دہانی کے ساتھ
+• ماہانہ اوقاتِ نماز کا جدول، تصویر کی صورت میں شیئر کریں
+• بلند عرض البلد اور مزید ممالک میں زیادہ درست اوقاتِ نماز
+• زیادہ درست قبلہ، کیلیبریشن کی رہنمائی کے ساتھ
+• ہجری تاریخ آپ کے مقامی چاند کے مطابق
+• نیا انداز اور مکمل ڈارک موڈ
+• اردو زبان والے فون پر ایپ اب اردو میں کھلتی ہے
+• ہموار اسکرینز اور دیگر درستیاں
+```
+
+### Internal changelog
+- **Native release, runtime 1.2.0.** The widgets add native code, so this is a store update. OTA updates made for 1.2.0 reach only 1.5.0 and later; 1.1.0 binaries keep their own channel.
+- **Home-screen widgets** (`widgets/`, `modules/sukoon-glance`): "Sukoon · Prayer Times" (2×2 up to 4×2, next prayer, its time, a 5-minute countdown, the day's five times when wide) and "Sukoon · Daily Ayah" (4×2, Uthmani Arabic and the translation in the app language). They redraw at each prayer, at midnight and on a language change, work offline and send nothing anywhere. Optional next-prayer notification and Quick Settings tile, both off by default.
+- **Daily Ayah list** (`assets/content/daily-ayahs.json`): 100 verses fetched verbatim from quran.com (Uthmani), Saheeh International and Junagarhi; one per local day, the same on Home and in the widget, offline. Approved by the app owner on 2026-12-28; a scholar's review of the printed list is in progress. Any change it asks for can ship as an OTA update to 1.5.0.
+- **Fasting & Qada Tracker**: private to the device (never synced or logged), one tap for today, other days from a calendar, fasts owed from earlier years, Shawwal reminder. Opens in about 0.3 s (one Umm al-Qura formatter instead of hundreds).
+- **Prayer times**: high-latitude rules, country profiles and zone-aware times; monthly timetable shared as an image; sun-arc header.
+- **Qibla**: accuracy ring, ±3° alignment cue, figure-8 calibration guide.
+- **Hijri date**: optional ±1 day "by local sighting" offset.
+- **Look**: light mode as the live app, true-black dark mode with a deep emerald header, shared screen header.
+- **Urdu phones**: Android's new architecture hid the phone's language, so Urdu phones always got English. They now get Urdu, right to left.
+- **Fixes**: seven days in every calendar week row (Salah and Fasting); screens slide instead of fading (no blink on open or Back); the Salah and Fasting trackers open on their finished page; the Invites error is readable.
+- **Known issue (pre-existing, same in 1.4.1):** production Firestore refuses a new account's first profile save, so Salah Buddy cannot load for new installs. The deployed rules match `firestore.rules` and the rules tests pass locally; the cause is under investigation.
+
+---
+
 # Sukoon v1.4.1 — Release Notes
 
 ## Release Name
