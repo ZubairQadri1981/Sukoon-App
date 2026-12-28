@@ -246,6 +246,8 @@ describe('ayahView — the Daily Ayah widget\'s words', () => {
     // A 4×2 on a 411 dp Galaxy (373 × 260): two lines of the verse, five of the translation.
     expect(ayahLines(260, false)).toEqual({ arabic: 2, translation: 5 });
     expect(ayahLines(320, false).arabic).toBeGreaterThanOrEqual(3);
+    // A 4×2 on the Pixel launcher (222 dp tall): two lines of Urdu, not one.
+    expect(ayahLines(222, true)).toEqual({ arabic: 2, translation: 2 });
   });
 
   it('the budget fits the widget: chrome plus the lines never overflow it', () => {

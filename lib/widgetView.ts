@@ -169,9 +169,11 @@ const VERSE_SHARE = 0.58;
 
 /**
  * Slack for the font padding Android adds above the first line and below the
- * last (Nastaliq's is the largest, about 0.6 of its size in all).
+ * last. Measured on the emulator: a 222 dp card with two verse lines and one
+ * Nastaliq line left 42 dp under the ink, so a second 30 dp line fits; 8 dp of
+ * slack had dropped it.
  */
-const SLACK = 8;
+const SLACK = 4;
 
 /**
  * How many lines the verse and its translation get in a widget `height` dp
