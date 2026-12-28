@@ -46,7 +46,7 @@ Home-screen widgets & a Fasting Tracker 🕌
 - **Look**: light mode as the live app, true-black dark mode with a deep emerald header, shared screen header.
 - **Urdu phones**: Android's new architecture hid the phone's language, so Urdu phones always got English. They now get Urdu, right to left.
 - **Fixes**: seven days in every calendar week row (Salah and Fasting); screens slide instead of fading (no blink on open or Back); the Salah and Fasting trackers open on their finished page; the Invites error is readable.
-- **Known issue (pre-existing, same in 1.4.1):** production Firestore refuses a new account's first profile save, so Salah Buddy cannot load for new installs. The deployed rules match `firestore.rules` and the rules tests pass locally; the cause is under investigation.
+- **Salah Buddy works again** (`lib/firestoreSnap.ts`): React Native Firebase 22+ made a snapshot's `exists` a method, and the app still read it as a property, which is always true. So every "does this document exist?" check said yes. New accounts never got a profile (the Friends tab asked them to update Sukoon), no invite code could be created, and accepting an invite updated a friendship that did not exist, so no pair or streak could start. Broken since the February library upgrade; the Firestore rules were never the cause. Every check now goes through `docExists()`, and `__tests__/firestoreExists.test.ts` guards it. Verified against production: new profile, invite, accept, both 5/5, "1 day streak". Not in the vc39 build: it ships in the next store build or as an OTA to 1.5.0.
 
 ---
 
