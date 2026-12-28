@@ -29,7 +29,8 @@ Android only; iOS and web are untouched. Everything works offline, and nothing i
 | `lib/widgetBridge.ts` | The one snapshot both widgets read (`sukoon_widget_v1`, `v: 2`). It holds `prayer` (a week of the prayer engine's own instants for the saved place, or null), `ayah` (today's verse), `locale` and `updatedAt`. "Next" is worked out when the widget is drawn, so a stored value never goes stale. No prayer time is calculated here. |
 | `lib/dailyAyah.ts` + `assets/content/daily-ayahs.json` | 100 bundled verses. `pickForDate` gives `list[dayNumber % 100]` by the device's local day. |
 | `lib/widgetView.ts` | What each widget says, as plain strings: EN/UR, RTL order, Jumu'ah on Fridays, the countdown, and the verse's line budget. |
-| `widgets/PrayerWidget.tsx`, `widgets/AyahWidget.tsx` | The layouts, light and dark, from theme tokens (`widgets/palette.ts`). `widgets/render.ts` draws one by name. |
+| `widgets/PrayerWidget.tsx`, `widgets/AyahWidget.tsx` | The layouts, light and dark, from theme tokens (`widgets/palette.ts`). `widgets/render.ts` draws one by name. Each is one rounded, clipped frame: the hero gradient, then the art, then the content. The Prayer widget picks the richest of its layout plans that fits the widget's height. Its lines are measured as Android sets them (system text about 1.34 × its size, UthmanicHafs 1.76 ×), and optional lines are dropped (the Arabic name, then the place) so nothing is cut off. Text is in dp: a widget is a fixed picture, so it does not follow the phone's font scale. |
+| `widgets/art.ts` | The SVG art, drawn by the library's `SvgWidget` (AndroidSVG). It covers the backdrop's glow and faint eight-fold rosette, the prayer glyphs, the progress ring and the hairline · diamond · hairline ornament. The ring fills from the last prayer to the next; the passed prayers' tiles are drawn quieter and the next one is solid gold. |
 | `widgets/widgetTaskHandler.ts` + `index.ts` | The library's headless task: rebuild the snapshot if it is stale, from another day or another language, then draw. It is registered only on builds that have the native module. |
 | `lib/glance.ts` | Rebuilds the snapshot, hands the native side its payload, and redraws the widgets. It runs after every `NotificationService.syncSchedule()` (app start, every foreground, a location or settings change, the background task) and whenever the app's language is set in code (`onLocaleChange`). |
 | `modules/sukoon-glance` (Kotlin) | Three jobs, described below. |
@@ -85,7 +86,7 @@ Do not leave these files in `android/` when building a branch without this work:
 
 **Size.** The Nastaliq font for the Urdu widget is 10.8 MB (about 7 MB compressed in the APK). If that is too much, drop `JameelNooriNastaleeq.ttf` from the plugin's `fonts` in `app.json`. The Urdu line then uses the phone's own Urdu font: Noto Nastaliq or Naskh, depending on the phone.
 
-Picker previews: `python3 tools/widget-previews.py` redraws `widgets/previews/*.png` from the theme tokens and the bundled verse. Run it after changing either widget's look.
+Picker previews: `python3 tools/widget-previews.py` redraws `widgets/previews/*.png` from the widgets' own trees (the real `widgets/*.tsx`, light theme, English), through headless Chrome. Run it after changing either widget's look.
 
 ## Checking on a phone
 
