@@ -13,6 +13,7 @@ import { prayerNameKey } from './prayerFormat';
 import { formatInstantIn } from './prayerZone';
 import { columnClock } from './timetable';
 import { ayahDeepLink, ayahReference } from './dailyAyah';
+import { prayerArabicName } from '@/components/prayer/prayerStyle';
 import { ayahAt, glanceAt } from './widgetBridge';
 import type { WidgetData } from './widgetBridge';
 
@@ -22,20 +23,31 @@ export interface WidgetCell {
   /** Column clock: AM/PM only where a time falls in the other half of the day. */
   time: string;
   isNext: boolean;
+  /** Already prayed-for time today (drawn quieter). */
+  passed: boolean;
 }
 
 export type WidgetView =
   | {
       state: 'ok';
+      /** The next prayer. */
+      key: PrayerKey;
       /** "Next prayer", or "Tomorrow" after Isha. */
       heading: string;
       name: string;
+      /** The prayer's name in Arabic (Jumu'ah on Fridays), under the English one; null in Urdu, already in that script. */
+      arabicName: string | null;
       /** Full clock, e.g. "3:45 PM". */
       time: string;
+      /** The same split for a large clock and a small period: "3:45" and "PM". */
+      clock: string;
+      period: string;
       /** "Asr · 3:45 PM", the clock kept whole in a right-to-left line. */
       headline: string;
       /** Coarse countdown, e.g. "in 1 h 20 m" (see `countdownText`). */
       countdown: string;
+      /** How far from the last prayer to this one now is, 0..1 (the ring around its glyph). */
+      progress: number;
       place: string;
       /** The five salah of the next prayer's day, in reading order (reversed in RTL). */
       cells: WidgetCell[];
@@ -83,6 +95,10 @@ export function widgetView(d: WidgetData | null, now: number): WidgetView {
   const tz = g.tz || null;
   const name = t(prayerNameKey(g.nextKey, new Date(g.nextAt)));
   const time = formatInstantIn(g.nextAt, tz);
+  const [, clock = time, period = ''] = /^(\S+)\s+(\S+)$/.exec(time) ?? [];
+  const arabicName = i18n.getLocale() === 'ur' ? null : prayerArabicName(g.nextKey, new Date(g.nextAt));
+  const span = g.nextAt - g.prevAt;
+  const progress = span > 0 ? Math.min(1, Math.max(0, (now - g.prevAt) / span)) : 0;
   const heading = g.isTomorrow ? t('glance.widget.tomorrow') : t('glance.widget.next');
   const countdown = countdownText(g.nextAt - now);
   const cells: WidgetCell[] = SALAH_KEYS.map((key) => ({
@@ -90,11 +106,12 @@ export function widgetView(d: WidgetData | null, now: number): WidgetView {
     name: t(prayerNameKey(key, new Date(g.dayTimes[key]))),
     time: columnClock(key, g.dayTimes[key], tz),
     isNext: key === g.nextKey,
+    passed: g.dayTimes[key] <= now,
   }));
   if (rtl) cells.reverse();
   const headline = t('glance.title', { name, time: ltr(time) });
   const a11y = `${t('glance.widget.a11y', { name, time })}, ${countdown}` + (g.place ? ` · ${g.place}` : '');
-  return { state: 'ok', heading, name, time, headline, countdown, place: g.place, cells, rtl, a11y };
+  return { state: 'ok', key: g.nextKey, heading, name, arabicName, time, clock, period, headline, countdown, progress, place: g.place, cells, rtl, a11y };
 }
 
 // ── Daily Ayah ──────────────────────────────────────────────────────────
@@ -103,24 +120,69 @@ export function widgetView(d: WidgetData | null, now: number): WidgetView {
 export const AYAH_ARABIC_FONT = 'UthmanicHafs';
 export const AYAH_URDU_FONT = 'JameelNooriNastaleeq';
 
-/** Approximate line heights (dp) at the widget's sizes, for the line budget. */
-const ARABIC_LINE = 28;
-const LATIN_LINE = 17;
-const NASTALIQ_LINE = 26;
-/** Padding top+bottom plus the reference row and its gap. */
-const AYAH_CHROME = 24 + 18;
+/** Shorter than this (dp), the Daily Ayah drops its ornament and tightens its type. */
+export const AYAH_COMPACT_BELOW = 150;
+
+export interface Type {
+  size: number;
+  /** Exact line height (dp; the widget's text does not follow the phone's font scale, so this holds). */
+  line: number;
+}
+
+export interface AyahMetrics {
+  padV: number;
+  padH: number;
+  /** The label · reference row, and the gap under it. */
+  header: number;
+  gap: number;
+  /** The room between verse and translation: the ornament (10 dp) and its margins, or a plain gap. */
+  between: number;
+  ornament: boolean;
+  arabic: Type;
+  /** A short verse, which one line holds, is set larger. */
+  arabicLarge: Type;
+  latin: Type;
+  urdu: Type;
+}
+
+/** Up to this many characters (letters and marks) a verse counts as short. */
+export const SHORT_VERSE = 60;
+
+/** The Daily Ayah's type and spacing (dp): what widgets/AyahWidget draws and what the line budget counts. */
+export const AYAH_METRICS: { regular: AyahMetrics; compact: AyahMetrics } = {
+  regular: {
+    padV: 16, padH: 18, header: 16, gap: 6, between: 10 + 2 * 8, ornament: true,
+    arabic: { size: 21, line: 38 }, arabicLarge: { size: 25, line: 44 }, latin: { size: 13.5, line: 19 }, urdu: { size: 15, line: 30 },
+  },
+  compact: {
+    padV: 10, padH: 16, header: 16, gap: 2, between: 4, ornament: false,
+    arabic: { size: 19, line: 34 }, arabicLarge: { size: 21, line: 37 }, latin: { size: 12.5, line: 17 }, urdu: { size: 14, line: 26 },
+  },
+};
+
+export function ayahMetrics(height: number): AyahMetrics {
+  return height < AYAH_COMPACT_BELOW ? AYAH_METRICS.compact : AYAH_METRICS.regular;
+}
+
+/**
+ * Slack for the font padding Android adds above the first line and below the
+ * last (Nastaliq's is the largest, about 0.6 of its size in all).
+ */
+const SLACK = 8;
 
 /**
  * How many lines the verse and its translation get in a widget `height` dp
- * tall: about half the room for the Arabic (at least one line), the rest for
+ * tall: about half the room for the Arabic (one to four lines), the rest for
  * the translation (at least one). Longer text ends in "…"; a tap opens the
  * reader at the verse.
  */
-export function ayahLines(height: number, urdu: boolean): { arabic: number; translation: number } {
-  const room = Math.max(0, height - AYAH_CHROME);
-  const arabic = Math.min(5, Math.max(1, Math.floor((room * 0.5) / ARABIC_LINE)));
-  const line = urdu ? NASTALIQ_LINE : LATIN_LINE;
-  const translation = Math.max(1, Math.floor((room - arabic * ARABIC_LINE) / line));
+export function ayahLines(height: number, urdu: boolean, short = false): { arabic: number; translation: number } {
+  const m = ayahMetrics(height);
+  const verse = short ? m.arabicLarge : m.arabic;
+  const room = Math.max(0, height - 2 * m.padV - m.header - m.gap - m.between - SLACK);
+  const arabic = Math.min(4, Math.max(1, Math.floor((room * 0.5) / verse.line)));
+  const line = (urdu ? m.urdu : m.latin).line;
+  const translation = Math.max(1, Math.floor((room - arabic * verse.line) / line));
   return { arabic, translation };
 }
 
@@ -131,9 +193,14 @@ export interface AyahView {
   /** "Ash-Sharh 94:5". */
   reference: string;
   brand: string;
+  /** "Daily Ayah", the label beside the mark. */
+  title: string;
   rtl: boolean;
+  compact: boolean;
   /** Font for the translation (null = the system font). */
   translationFont: string | null;
+  /** The verse's type: larger for a short verse. */
+  arabicType: Type;
   lines: { arabic: number; translation: number };
   /** Opens the reader at the verse. */
   uri: string;
@@ -147,14 +214,19 @@ export function ayahView(d: WidgetData | null, now: number, height: number): Aya
   const urdu = i18n.getLocale() === 'ur';
   const translation = urdu ? a.ur : a.en;
   const reference = ayahReference(a);
+  const short = a.arabic.length <= SHORT_VERSE;
+  const m = ayahMetrics(height);
   return {
     arabic: a.arabic,
     translation,
     reference,
     brand: t('glance.ayah.brand'),
+    title: t('glance.ayah.title'),
     rtl: i18n.isRTL(),
+    compact: height < AYAH_COMPACT_BELOW,
     translationFont: urdu ? AYAH_URDU_FONT : null,
-    lines: ayahLines(height, urdu),
+    arabicType: short ? m.arabicLarge : m.arabic,
+    lines: ayahLines(height, urdu, short),
     uri: ayahDeepLink(a),
     a11y: `${t('glance.ayah.a11y')}, ${reference}. ${translation}`,
   };

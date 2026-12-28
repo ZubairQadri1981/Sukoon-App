@@ -61,6 +61,12 @@ export interface WidgetData {
 export interface Glance {
   nextKey: PrayerKey;
   nextAt: number;
+  /**
+   * The salah before it (epoch ms), for "how far along": the last one at or
+   * before now in the snapshot, or the day before's Isha (a day earlier than
+   * the first day's, near enough) when now is before the snapshot's first Fajr.
+   */
+  prevAt: number;
   /** The five salah (and sunrise) of the day the next prayer falls on. */
   dayTimes: Record<PrayerKey, number>;
   /** True when that day is not today in the location's zone (after Isha: tomorrow's Fajr). */
@@ -150,6 +156,7 @@ export function parseWidgetData(raw: string | null): WidgetData | null {
  */
 export function glanceAt(p: PrayerSnapshot | null | undefined, now: number): Glance | null {
   if (!p) return null;
+  let prevAt = p.days.length ? p.days[0].ts.isha - 24 * 60 * 60 * 1000 : now;
   for (const day of p.days) {
     for (const key of SALAH_KEYS) {
       const at = day.ts[key];
@@ -157,12 +164,14 @@ export function glanceAt(p: PrayerSnapshot | null | undefined, now: number): Gla
         return {
           nextKey: key,
           nextAt: at,
+          prevAt,
           dayTimes: day.ts,
           isTomorrow: day.dateKey !== dayKeyIn(p.tz || null, now),
           tz: p.tz,
           place: p.place,
         };
       }
+      prevAt = at;
     }
   }
   return null;

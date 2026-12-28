@@ -254,6 +254,7 @@
   "glance.span.h": "{h} h",
   "glance.span.m": "{m} m",
   "glance.ayah.brand": "Sukoon",
+  "glance.ayah.title": "Daily Ayah",
   "glance.ayah.a11y": "Daily Ayah",
   "glance.widget.a11y": "Next prayer: {name} at {time}",
   "glance.settings.title": "Home screen & notifications",

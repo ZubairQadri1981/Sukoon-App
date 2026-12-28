@@ -65,6 +65,14 @@ beforeEach(async () => {
 });
 
 describe('glanceAt — the next prayer at any instant', () => {
+  it('prevAt: the salah before the next one, or the night before\'s Isha before the first Fajr', () => {
+    const at14 = pkt(2026, 12, 28, 14, 0);
+    expect(glanceAt(PRAYER, at14)!.prevAt).toBe(DAYS[0].times.ts.dhuhr);
+    expect(glanceAt(PRAYER, DAYS[0].times.ts.asr)!.prevAt).toBe(DAYS[0].times.ts.asr); // at Asr exactly, Maghrib is next
+    expect(glanceAt(PRAYER, pkt(2026, 12, 28, 22, 0))!.prevAt).toBe(DAYS[0].times.ts.isha);
+    expect(glanceAt(PRAYER, pkt(2026, 12, 28, 0, 30))!.prevAt).toBe(DAYS[0].times.ts.isha - 24 * 60 * 60 * 1000);
+  });
+
   it('between Dhuhr and Asr: Asr, today', () => {
     const now = pkt(2026, 12, 28, 14, 0);
     const g = glanceAt(PRAYER, now)!;

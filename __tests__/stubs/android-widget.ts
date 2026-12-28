@@ -8,4 +8,6 @@ const lib = 'react-native-android-widget/lib/commonjs';
 
 export const { FlexWidget } = require(`${lib}/widgets/FlexWidget`);
 export const { TextWidget } = require(`${lib}/widgets/TextWidget`);
+export const { OverlapWidget } = require(`${lib}/widgets/OverlapWidget`);
+export const { SvgWidget } = require(`${lib}/widgets/SvgWidget`);
 export const { buildWidgetTree } = require(`${lib}/api/build-widget-tree`);

@@ -13,8 +13,8 @@ import { formatInstantIn } from '../lib/prayerZone';
 import { i18n, onLocaleChange } from '../lib/i18n';
 import { buildWidgetData, prayerSnapshotFrom, widgetDataFrom } from '../lib/widgetBridge';
 import type { WidgetData } from '../lib/widgetBridge';
-import { AYAH_URDU_FONT, ayahLines, ayahView, countdownSpan, countdownText, widgetView } from '../lib/widgetView';
-import { dailyAyahs, pickForDate } from '../lib/dailyAyah';
+import { AYAH_METRICS, AYAH_URDU_FONT, ayahLines, ayahMetrics, ayahView, countdownSpan, countdownText, widgetView } from '../lib/widgetView';
+import { dailyAyahs, dayNumber, pickForDate } from '../lib/dailyAyah';
 import { glancePayload, PRAYER_URI, refreshGlanceNow, requestGlanceRefresh } from '../lib/glance';
 
 const TZ = 'Asia/Karachi'; // UTC+5, no DST
@@ -107,6 +107,33 @@ describe('widgetView — the widget\'s words', () => {
     expect(v.state).toBe('empty');
     expect(v.heading).toBe('Open Sukoon to set your location');
     expect(widgetView(widgetDataFrom(null, Date.now(), 'en'), Date.now()).state).toBe('empty');
+  });
+
+  it('the large clock, the Arabic name, how far along, and the passed prayers', async () => {
+    const now = pkt(2026, 12, 28, 14, 0);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    expect([v.key, v.clock, v.period, v.arabicName]).toEqual(['asr', '3:35', 'PM', 'العصر']);
+    // Dhuhr 12:25 → Asr 15:35 is 190 min; at 14:00, 95 of them are gone.
+    expect(v.progress).toBeCloseTo(0.5, 5);
+    expect(v.cells.filter((c) => c.passed).map((c) => c.key)).toEqual(['fajr', 'dhuhr']);
+    await i18n.setLocale('ur');
+    const ur = widgetView(snap(now), now);
+    if (ur.state !== 'ok') throw new Error('expected ok');
+    expect(ur.arabicName).toBeNull(); // the Urdu name is already in that script
+  });
+
+  it('before the first Fajr the ring counts from the night before\'s Isha, and nothing is passed yet', () => {
+    const now = pkt(2026, 12, 28, 0, 30);
+    const v = widgetView(snap(now), now);
+    if (v.state !== 'ok') throw new Error('expected ok');
+    // Isha 19:15 the day before → Fajr 05:40 is 625 min; 315 of them are gone at 00:30.
+    expect(v.progress).toBeCloseTo(315 / 625, 5);
+    expect(v.cells.some((c) => c.passed)).toBe(false);
+    // After Isha, tomorrow's five are all ahead.
+    const late = widgetView(snap(pkt(2026, 12, 28, 22, 0)), pkt(2026, 12, 28, 22, 0));
+    if (late.state !== 'ok') throw new Error('expected ok');
+    expect(late.cells.some((c) => c.passed)).toBe(false);
   });
 
   it('the countdown: "in 1 h 35 m" at 14:00 before a 15:35 Asr', () => {
@@ -215,8 +242,36 @@ describe('ayahView — the Daily Ayah widget\'s words', () => {
         prev = l;
       }
     }
-    expect(ayahLines(110, false)).toEqual({ arabic: 1, translation: 2 });
-    expect(ayahLines(250, false).arabic).toBeGreaterThanOrEqual(3);
+    expect(ayahLines(110, false)).toEqual({ arabic: 1, translation: 1 });
+    // A 4×2 on a 411 dp Galaxy (373 × 260): two lines of the verse, five of the translation.
+    expect(ayahLines(260, false)).toEqual({ arabic: 2, translation: 5 });
+    expect(ayahLines(320, false).arabic).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the budget fits the widget: chrome plus the lines never overflow it', () => {
+    for (const urdu of [false, true]) {
+      for (const short of [false, true]) {
+        for (const h of [110, 125, 180, 260, 320, 400]) {
+          const m = ayahMetrics(h);
+          const l = ayahLines(h, urdu, short);
+          const verse = short ? m.arabicLarge : m.arabic;
+          const used = 2 * m.padV + m.header + m.gap + m.between + l.arabic * verse.line + l.translation * (urdu ? m.urdu : m.latin).line;
+          expect(used).toBeLessThanOrEqual(h);
+        }
+      }
+    }
+  });
+
+  it('a short verse is set larger; the compact type below 150 dp, without the ornament', () => {
+    const now = new Date(2027, 2, 14, 9, 0).getTime();
+    const short = dailyAyahs().find((a) => a.surah === 94 && a.ayah === 5)!;
+    const long = dailyAyahs().find((a) => a.surah === 2 && a.ayah === 255)!;
+    const view = (ayah: typeof short, h: number) => ayahView({ ...widgetDataFrom(null, now, 'en'), ayah, ayahDay: dayNumber(new Date(now)) }, now, h)!;
+    expect(view(short, 260).arabicType).toEqual(AYAH_METRICS.regular.arabicLarge);
+    expect(view(long, 260).arabicType).toEqual(AYAH_METRICS.regular.arabic);
+    expect([view(long, 125).compact, view(long, 260).compact]).toEqual([true, false]);
+    expect(ayahMetrics(125).ornament).toBe(false);
+    expect(view(long, 260).title).toBe('Daily Ayah');
   });
 });
 

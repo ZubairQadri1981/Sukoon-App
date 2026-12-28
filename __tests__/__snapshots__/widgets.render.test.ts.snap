@@ -1,232 +1,151 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Daily Ayah widget draws with no snapshot at all, and dark uses the dark tokens 1`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#F5F5F2",
-            "fontFamily": "UthmanicHafs",
-            "fontSize": 18,
-            "maxLines": 1,
-            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-            "textAlign": "center",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0f5f5f2",
-            "fontSize": 13,
-            "margin": {
-              "bottom": 0,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "maxLines": 2,
-            "text": "For indeed, with hardship [will be] ease [i.e., relief].",
-            "textAlign": "left",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388627,
-        "orientation": "VERTICAL",
-        "weight": 1,
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#EFD7B3",
-            "fontSize": 11,
-            "maxLines": 1,
-            "text": "Ash-Sharh 94:5",
-            "truncate": "END",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "gravity": 8388611,
-            "orientation": "VERTICAL",
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#bdf5f5f2",
-            "fontSize": 10,
-            "fontWeight": "600",
-            "letterSpacing": 0.4,
-            "maxLines": 1,
-            "text": "Sukoon",
-          },
-          "type": "TextWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388627,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
-        },
-        "orientation": "HORIZONTAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-  ],
-  "props": {
-    "accessibilityLabel": "Daily Ayah, Ash-Sharh 94:5. For indeed, with hardship [will be] ease [i.e., relief].",
-    "backgroundGradient": {
-      "from": "#0D2017",
-      "orientation": "TL_BR",
-      "to": "#163826",
-    },
-    "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
-    },
-    "clickAction": "OPEN_URI",
-    "clickActionData": {
-      "uri": "sukoon:///quran/94?startAyah=5",
-    },
-    "gravity": 8388611,
-    "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 12,
-      "left": 16,
-      "right": 16,
-      "top": 12,
-    },
-    "width": "match_parent",
-  },
-  "type": "LinearLayoutWidget",
-}
-`;
-
 exports[`Daily Ayah widget long verse (Ayat al-Kursi), English: trimmed with … to the line budget 1`] = `
 {
   "children": [
     {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#FFFFFF",
-            "fontFamily": "UthmanicHafs",
-            "fontSize": 18,
-            "maxLines": 1,
-            "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
-            "textAlign": "center",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0ffffff",
-            "fontSize": 13,
-            "margin": {
-              "bottom": 0,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "maxLines": 2,
-            "text": "Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
-            "textAlign": "left",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
+      "children": [],
       "props": {
-        "gravity": 8388627,
-        "orientation": "VERTICAL",
-        "weight": 1,
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="125" viewBox="0 0 373 125"><defs><radialGradient id="g" cx="373" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="125" fill="url(#g)"/><g transform="translate(368.6 4.4)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="55"/><path d="M0 -55L38.89 38.89L-55 0L38.89 -38.89L0 55L-38.89 -38.89L55 0L-38.89 38.89Z"/><path d="M0 -34.1L34.1 0L0 34.1L-34.1 0ZM24.11 -24.11L24.11 24.11L-24.11 24.11L-24.11 -24.11Z"/><circle r="16.5"/><circle r="64.9" stroke-opacity="0.09"/></g><g transform="translate(0 125)" fill="none" stroke="#D4AF37" stroke-opacity="0.09" stroke-width="1" stroke-linejoin="round"><circle r="38.5"/><path d="M0 -38.5L27.22 27.22L-38.5 0L27.22 -27.22L0 38.5L-27.22 -27.22L38.5 0L-27.22 27.22Z"/><path d="M0 -23.87L23.87 0L0 23.87L-23.87 0ZM16.88 -16.88L16.88 16.88L-16.88 16.88L-16.88 -16.88Z"/><circle r="11.55"/><circle r="45.43" stroke-opacity="0.05"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "LinearLayoutWidget",
+      "type": "SvgWidget",
     },
     {
       "children": [
         {
-          "children": [],
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 11,
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 6,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path d="M0 -10L1.68 -4.07L7.07 -7.07L4.07 -1.68L10 0L4.07 1.68L7.07 7.07L1.68 4.07L0 10L-1.68 4.07L-7.07 7.07L-4.07 1.68L-10 0L-4.07 -1.68L-7.07 -7.07L-1.68 -4.07Z" fill="#D4AF37" transform="translate(12 12)"/></svg>",
+                    "width": 11,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "600",
+                    "letterSpacing": 1.3,
+                    "maxLines": 1,
+                    "text": "SUKOON · DAILY AYAH",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388627,
+                "orientation": "HORIZONTAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#D4AF37",
+                "fontSize": 11.5,
+                "fontWeight": "600",
+                "maxLines": 1,
+                "text": "Al-Baqara 2:255",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 11,
-            "maxLines": 1,
-            "text": "Al-Baqara 2:255",
-            "truncate": "END",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "gravity": 8388611,
-            "orientation": "VERTICAL",
-            "weight": 1,
+            "gravity": 8388627,
+            "height": 16,
+            "margin": {
+              "bottom": 2,
+              "left": 0,
+              "right": 0,
+              "top": 0,
+            },
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
           },
           "type": "LinearLayoutWidget",
         },
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 19,
+                "lineHeight": 34,
+                "maxLines": 1,
+                "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 4,
+                "orientation": "VERTICAL",
+                "width": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#e0ffffff",
+                "fontSize": 12.5,
+                "lineHeight": 17,
+                "maxLines": 2,
+                "text": "Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#bdffffff",
-            "fontSize": 10,
-            "fontWeight": "600",
-            "letterSpacing": 0.4,
-            "maxLines": 1,
-            "text": "Sukoon",
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
-        "gravity": 8388627,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 10,
+          "left": 16,
+          "right": 16,
+          "top": 10,
         },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -240,27 +159,20 @@ exports[`Daily Ayah widget long verse (Ayat al-Kursi), English: trimmed with …
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///quran/2?startAyah=255",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 12,
-      "left": 16,
-      "right": 16,
-      "top": 12,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
@@ -268,98 +180,153 @@ exports[`Daily Ayah widget long verse, Urdu 1`] = `
 {
   "children": [
     {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#FFFFFF",
-            "fontFamily": "UthmanicHafs",
-            "fontSize": 18,
-            "maxLines": 3,
-            "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
-            "textAlign": "center",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0ffffff",
-            "fontFamily": "JameelNooriNastaleeq",
-            "fontSize": 14,
-            "margin": {
-              "bottom": 0,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "maxLines": 4,
-            "text": "اللہ تعالیٰ ہی معبود برحق ہے جس کے سوا کوئی معبود نہیں جو زنده اور سب کا تھامنے واﻻ ہے، جسے نہ اونگھ آئے نہ نیند، اس کی ملکیت میں زمین اور آسمانوں کی تمام چیزیں ہیں۔ کون ہے جو اس کی اجازت کے بغیر اس کے سامنے شفاعت کرسکے، وه جانتا ہے جو ان کے سامنے ہے اور جو ان کے پیچھے ہے اور وه اس کے علم میں سے کسی چیز کا احاطہ نہیں کرسکتے مگر جتنا وه چاہے ، اس کی کرسی کی وسعت نے زمین و آسمان کو گھیر رکھا ہے اور اللہ تعالیٰ ان کی حفاﻇت سے نہ تھکتا اور نہ اکتاتا ہے، وه تو بہت بلند اور بہت بڑا ہے۔",
-            "textAlign": "right",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
+      "children": [],
       "props": {
-        "gravity": 8388627,
-        "orientation": "VERTICAL",
-        "weight": 1,
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="0" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(9.15 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g><g transform="translate(373 260)" fill="none" stroke="#D4AF37" stroke-opacity="0.09" stroke-width="1" stroke-linejoin="round"><circle r="80.08"/><path d="M0 -80.08L56.63 56.63L-80.08 0L56.63 -56.63L0 80.08L-56.63 -56.63L80.08 0L-56.63 56.63Z"/><path d="M0 -49.65L49.65 0L0 49.65L-49.65 0ZM35.11 -35.11L35.11 35.11L-35.11 35.11L-35.11 -35.11Z"/><circle r="24.02"/><circle r="94.49" stroke-opacity="0.05"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "LinearLayoutWidget",
+      "type": "SvgWidget",
     },
     {
       "children": [
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#D4AF37",
+                "fontSize": 11.5,
+                "fontWeight": "600",
+                "maxLines": 1,
+                "text": "Al-Baqara 2:255",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "سکون · آج کی آیت",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "height": 11,
+                    "margin": {
+                      "bottom": 0,
+                      "left": 6,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path d="M0 -10L1.68 -4.07L7.07 -7.07L4.07 -1.68L10 0L4.07 1.68L7.07 7.07L1.68 4.07L0 10L-1.68 4.07L-7.07 7.07L-4.07 1.68L-10 0L-4.07 -1.68L-7.07 -7.07L-1.68 -4.07Z" fill="#D4AF37" transform="translate(12 12)"/></svg>",
+                    "width": 11,
+                  },
+                  "type": "SvgWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388629,
+                "orientation": "HORIZONTAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#bdffffff",
-            "fontSize": 10,
-            "fontWeight": "600",
-            "letterSpacing": 0.4,
-            "maxLines": 1,
-            "text": "سکون",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "gravity": 8388611,
-            "orientation": "VERTICAL",
-            "weight": 1,
+            "gravity": 8388627,
+            "height": 16,
+            "margin": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 0,
+            },
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
           },
           "type": "LinearLayoutWidget",
         },
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 21,
+                "lineHeight": 38,
+                "maxLines": 2,
+                "text": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُٓ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 10,
+                "margin": {
+                  "bottom": 8,
+                  "left": 0,
+                  "right": 0,
+                  "top": 8,
+                },
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="84" height="10" viewBox="0 0 84 10"><path d="M0 5H30M54 5H84" stroke="#D4AF37" stroke-opacity=".4" stroke-width="1"/><path d="M42 1.2L45.8 5 42 8.8 38.2 5z" fill="#D4AF37" fill-opacity=".75"/></svg>",
+                "width": 84,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#e0ffffff",
+                "fontFamily": "JameelNooriNastaleeq",
+                "fontSize": 15,
+                "lineHeight": 30,
+                "maxLines": 3,
+                "text": "اللہ تعالیٰ ہی معبود برحق ہے جس کے سوا کوئی معبود نہیں جو زنده اور سب کا تھامنے واﻻ ہے، جسے نہ اونگھ آئے نہ نیند، اس کی ملکیت میں زمین اور آسمانوں کی تمام چیزیں ہیں۔ کون ہے جو اس کی اجازت کے بغیر اس کے سامنے شفاعت کرسکے، وه جانتا ہے جو ان کے سامنے ہے اور جو ان کے پیچھے ہے اور وه اس کے علم میں سے کسی چیز کا احاطہ نہیں کرسکتے مگر جتنا وه چاہے ، اس کی کرسی کی وسعت نے زمین و آسمان کو گھیر رکھا ہے اور اللہ تعالیٰ ان کی حفاﻇت سے نہ تھکتا اور نہ اکتاتا ہے، وه تو بہت بلند اور بہت بڑا ہے۔",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 11,
-            "maxLines": 1,
-            "text": "Al-Baqara 2:255",
-            "truncate": "END",
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
-        "gravity": 8388627,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 18,
+          "right": 18,
+          "top": 16,
         },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -373,125 +340,174 @@ exports[`Daily Ayah widget long verse, Urdu 1`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///quran/2?startAyah=255",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 12,
-      "left": 16,
-      "right": 16,
-      "top": 12,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
-exports[`Daily Ayah widget short verse (94:5), English 1`] = `
+exports[`Daily Ayah widget short verse (94:5), English: mark and reference, the verse set large, the ornament, the translation 1`] = `
 {
   "children": [
     {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#FFFFFF",
-            "fontFamily": "UthmanicHafs",
-            "fontSize": 18,
-            "maxLines": 1,
-            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-            "textAlign": "center",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0ffffff",
-            "fontSize": 13,
-            "margin": {
-              "bottom": 0,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "maxLines": 2,
-            "text": "For indeed, with hardship [will be] ease [i.e., relief].",
-            "textAlign": "left",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
+      "children": [],
       "props": {
-        "gravity": 8388627,
-        "orientation": "VERTICAL",
-        "weight": 1,
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="373" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(363.85 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g><g transform="translate(0 260)" fill="none" stroke="#D4AF37" stroke-opacity="0.09" stroke-width="1" stroke-linejoin="round"><circle r="80.08"/><path d="M0 -80.08L56.63 56.63L-80.08 0L56.63 -56.63L0 80.08L-56.63 -56.63L80.08 0L-56.63 56.63Z"/><path d="M0 -49.65L49.65 0L0 49.65L-49.65 0ZM35.11 -35.11L35.11 35.11L-35.11 35.11L-35.11 -35.11Z"/><circle r="24.02"/><circle r="94.49" stroke-opacity="0.05"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "LinearLayoutWidget",
+      "type": "SvgWidget",
     },
     {
       "children": [
         {
-          "children": [],
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 11,
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 6,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path d="M0 -10L1.68 -4.07L7.07 -7.07L4.07 -1.68L10 0L4.07 1.68L7.07 7.07L1.68 4.07L0 10L-1.68 4.07L-7.07 7.07L-4.07 1.68L-10 0L-4.07 -1.68L-7.07 -7.07L-1.68 -4.07Z" fill="#D4AF37" transform="translate(12 12)"/></svg>",
+                    "width": 11,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "600",
+                    "letterSpacing": 1.3,
+                    "maxLines": 1,
+                    "text": "SUKOON · DAILY AYAH",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388627,
+                "orientation": "HORIZONTAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#D4AF37",
+                "fontSize": 11.5,
+                "fontWeight": "600",
+                "maxLines": 1,
+                "text": "Ash-Sharh 94:5",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 11,
-            "maxLines": 1,
-            "text": "Ash-Sharh 94:5",
-            "truncate": "END",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "gravity": 8388611,
-            "orientation": "VERTICAL",
-            "weight": 1,
+            "gravity": 8388627,
+            "height": 16,
+            "margin": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 0,
+            },
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
           },
           "type": "LinearLayoutWidget",
         },
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 25,
+                "lineHeight": 44,
+                "maxLines": 1,
+                "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 10,
+                "margin": {
+                  "bottom": 8,
+                  "left": 0,
+                  "right": 0,
+                  "top": 8,
+                },
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="84" height="10" viewBox="0 0 84 10"><path d="M0 5H30M54 5H84" stroke="#D4AF37" stroke-opacity=".4" stroke-width="1"/><path d="M42 1.2L45.8 5 42 8.8 38.2 5z" fill="#D4AF37" fill-opacity=".75"/></svg>",
+                "width": 84,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#e0ffffff",
+                "fontSize": 13.5,
+                "lineHeight": 19,
+                "maxLines": 6,
+                "text": "For indeed, with hardship [will be] ease [i.e., relief].",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#bdffffff",
-            "fontSize": 10,
-            "fontWeight": "600",
-            "letterSpacing": 0.4,
-            "maxLines": 1,
-            "text": "Sukoon",
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
-        "gravity": 8388627,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 18,
+          "right": 18,
+          "top": 16,
         },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -505,126 +521,174 @@ exports[`Daily Ayah widget short verse (94:5), English 1`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///quran/94?startAyah=5",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 12,
-      "left": 16,
-      "right": 16,
-      "top": 12,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
-exports[`Daily Ayah widget short verse, Urdu: Junagarhi in Nastaliq, right to left, mark and reference mirrored 1`] = `
+exports[`Daily Ayah widget short verse, Urdu: Junagarhi in Nastaliq, the mark and reference mirrored 1`] = `
 {
   "children": [
     {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#FFFFFF",
-            "fontFamily": "UthmanicHafs",
-            "fontSize": 18,
-            "maxLines": 1,
-            "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
-            "textAlign": "center",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0ffffff",
-            "fontFamily": "JameelNooriNastaleeq",
-            "fontSize": 14,
-            "margin": {
-              "bottom": 0,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "maxLines": 1,
-            "text": "پس یقیناً مشکل کے ساتھ آسانی ہے.",
-            "textAlign": "right",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
+      "children": [],
       "props": {
-        "gravity": 8388627,
-        "orientation": "VERTICAL",
-        "weight": 1,
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="0" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(9.15 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g><g transform="translate(373 260)" fill="none" stroke="#D4AF37" stroke-opacity="0.09" stroke-width="1" stroke-linejoin="round"><circle r="80.08"/><path d="M0 -80.08L56.63 56.63L-80.08 0L56.63 -56.63L0 80.08L-56.63 -56.63L80.08 0L-56.63 56.63Z"/><path d="M0 -49.65L49.65 0L0 49.65L-49.65 0ZM35.11 -35.11L35.11 35.11L-35.11 35.11L-35.11 -35.11Z"/><circle r="24.02"/><circle r="94.49" stroke-opacity="0.05"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "LinearLayoutWidget",
+      "type": "SvgWidget",
     },
     {
       "children": [
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#D4AF37",
+                "fontSize": 11.5,
+                "fontWeight": "600",
+                "maxLines": 1,
+                "text": "Ash-Sharh 94:5",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "سکون · آج کی آیت",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "height": 11,
+                    "margin": {
+                      "bottom": 0,
+                      "left": 6,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"><path d="M0 -10L1.68 -4.07L7.07 -7.07L4.07 -1.68L10 0L4.07 1.68L7.07 7.07L1.68 4.07L0 10L-1.68 4.07L-7.07 7.07L-4.07 1.68L-10 0L-4.07 -1.68L-7.07 -7.07L-1.68 -4.07Z" fill="#D4AF37" transform="translate(12 12)"/></svg>",
+                    "width": 11,
+                  },
+                  "type": "SvgWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388629,
+                "orientation": "HORIZONTAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#bdffffff",
-            "fontSize": 10,
-            "fontWeight": "600",
-            "letterSpacing": 0.4,
-            "maxLines": 1,
-            "text": "سکون",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "gravity": 8388611,
-            "orientation": "VERTICAL",
-            "weight": 1,
+            "gravity": 8388627,
+            "height": 16,
+            "margin": {
+              "bottom": 6,
+              "left": 0,
+              "right": 0,
+              "top": 0,
+            },
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
           },
           "type": "LinearLayoutWidget",
         },
         {
-          "children": [],
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 25,
+                "lineHeight": 44,
+                "maxLines": 1,
+                "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 10,
+                "margin": {
+                  "bottom": 8,
+                  "left": 0,
+                  "right": 0,
+                  "top": 8,
+                },
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="84" height="10" viewBox="0 0 84 10"><path d="M0 5H30M54 5H84" stroke="#D4AF37" stroke-opacity=".4" stroke-width="1"/><path d="M42 1.2L45.8 5 42 8.8 38.2 5z" fill="#D4AF37" fill-opacity=".75"/></svg>",
+                "width": 84,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#e0ffffff",
+                "fontFamily": "JameelNooriNastaleeq",
+                "fontSize": 15,
+                "lineHeight": 30,
+                "maxLines": 4,
+                "text": "پس یقیناً مشکل کے ساتھ آسانی ہے.",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 11,
-            "maxLines": 1,
-            "text": "Ash-Sharh 94:5",
-            "truncate": "END",
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
-        "gravity": 8388627,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 18,
+          "right": 18,
+          "top": 16,
         },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -638,184 +702,120 @@ exports[`Daily Ayah widget short verse, Urdu: Junagarhi in Nastaliq, right to le
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///quran/94?startAyah=5",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 12,
-      "left": 16,
-      "right": 16,
-      "top": 12,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
-exports[`Prayer widget dark uses the dark tokens 1`] = `
+exports[`Prayer widget medium (4×2), English: header with place and countdown, the hero row, five tiles with glyphs 1`] = `
 {
   "children": [
     {
       "children": [],
       "props": {
-        "allowFontScaling": true,
-        "color": "#bdf5f5f2",
-        "fontSize": 12,
-        "maxLines": 1,
-        "text": "Next prayer",
-        "textAlign": "left",
-        "truncate": "END",
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="373" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(363.85 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "TextWidget",
+      "type": "SvgWidget",
     },
-    {
-      "children": [],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#F5F5F2",
-            "fontSize": 24,
-            "fontWeight": "700",
-            "maxLines": 1,
-            "text": "Asr",
-            "textAlign": "left",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#EFD7B3",
-            "fontSize": 16,
-            "fontWeight": "600",
-            "maxLines": 1,
-            "text": "3:35 PM",
-            "textAlign": "left",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#e0f5f5f2",
-            "fontSize": 12,
-            "maxLines": 1,
-            "text": "in 1 h 35 m",
-            "textAlign": "left",
-            "truncate": "END",
-            "width": "match_parent",
-          },
-          "type": "TextWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-  ],
-  "props": {
-    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
-    "backgroundGradient": {
-      "from": "#0D2017",
-      "orientation": "TL_BR",
-      "to": "#163826",
-    },
-    "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
-    },
-    "clickAction": "OPEN_URI",
-    "clickActionData": {
-      "uri": "sukoon:///tools/prayer",
-    },
-    "gravity": 8388611,
-    "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
-    "width": "match_parent",
-  },
-  "type": "LinearLayoutWidget",
-}
-`;
-
-exports[`Prayer widget medium (4×2), English: one line, then the five with Asr highlighted 1`] = `
-{
-  "children": [
     {
       "children": [
         {
           "children": [
             {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "600",
+                    "letterSpacing": 1.3,
+                    "maxLines": 1,
+                    "text": "NEXT PRAYER · KARACHI",
+                    "textAlign": "left",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
               "children": [],
               "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 19,
-                "fontWeight": "700",
-                "maxLines": 1,
-                "text": "Asr · 3:35 PM",
-                "textAlign": "left",
-                "truncate": "END",
-                "width": "match_parent",
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 8,
               },
-              "type": "TextWidget",
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "in 1 h 35 m",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
             },
           ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
           "props": {
             "gravity": 8388611,
             "orientation": "VERTICAL",
@@ -824,347 +824,523 @@ exports[`Prayer widget medium (4×2), English: one line, then the five with Asr 
           "type": "LinearLayoutWidget",
         },
         {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 58,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="27" fill="#D4AF37" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="3"/><circle cx="29" cy="29" r="27" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="84.82 169.65" transform="rotate(-90 29 29)"/><g transform="translate(15.66 15.66) scale(1.11)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 58,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 14,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 26,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "Asr",
+                    "textAlign": "left",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontFamily": "UthmanicHafs",
+                    "fontSize": 17,
+                    "maxLines": 1,
+                    "text": "العصر",
+                    "textAlign": "left",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 42,
+                    "fontWeight": "300",
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#e0ffffff",
+                    "fontSize": 14,
+                    "fontWeight": "600",
+                    "margin": {
+                      "bottom": 6,
+                      "left": 5,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "maxLines": 1,
+                    "text": "PM",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388691,
+                "orientation": "HORIZONTAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
           "children": [],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 12,
-            "fontWeight": "600",
-            "margin": {
-              "bottom": 0,
-              "left": 8,
-              "right": 8,
-              "top": 0,
-            },
-            "maxLines": 1,
-            "text": "in 1 h 35 m",
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.45"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.7 6.7 0 0 0 9.7 9.7z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21h7" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Fajr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:40",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.45"><circle cx="12" cy="12" r="4.3" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 12L21.8 12M17.09 17.09L18.93 18.93M12 19.2L12 21.8M6.91 17.09L5.07 18.93M4.8 12L2.2 12M6.91 6.91L5.07 5.07M12 4.8L12 2.2M17.09 6.91L18.93 5.07" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Dhuhr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "12:25",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="1"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 11.5,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "Asr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 14.5,
+                    "fontWeight": "700",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#D4AF37",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.8"><path d="M7 16.5a5 5 0 0 1 10 0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 16.5L2.4 16.5M6.77 11.27L5.21 9.71M12 9.1L12 6.9M17.23 11.27L18.79 9.71M19.4 16.5L21.6 16.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 16.5h19M7 20h10" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Maghrib",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:50",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.8"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.7 6.7 0 0 0 9.7 9.7z" fill="#FFFFFF" transform="translate(-1 1.5) scale(.92)"/><path d="M18.6 2.5l.75 1.65 1.65.75-1.65.75-.75 1.65-.75-1.65-1.65-.75 1.65-.75z" fill="#FFFFFF"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Isha",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "7:15",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
-        "gravity": 8388627,
-        "orientation": "HORIZONTAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
         "gravity": 8388611,
+        "height": "match_parent",
         "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "Fajr",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "5:40",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
+        "padding": {
+          "bottom": 16,
+          "left": 17,
+          "right": 17,
+          "top": 16,
         },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "Dhuhr",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "12:25",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#D4AF37",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "Asr",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#D4AF37",
-                "fontSize": 14,
-                "fontWeight": "700",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "3:35",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#33d4af37",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "Maghrib",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "5:50",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "Isha",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "7:15",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388611,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
-        },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -1178,71 +1354,119 @@ exports[`Prayer widget medium (4×2), English: one line, then the five with Asr 
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///tools/prayer",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
-exports[`Prayer widget medium, Urdu: right to left, the five reversed 1`] = `
+exports[`Prayer widget medium, Urdu: right to left, the five reversed, no Arabic second name 1`] = `
 {
   "children": [
     {
+      "children": [],
+      "props": {
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="0" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(9.15 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g></svg>",
+        "width": "match_parent",
+      },
+      "type": "SvgWidget",
+    },
+    {
       "children": [
-        {
-          "children": [],
-          "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 12,
-            "fontWeight": "600",
-            "margin": {
-              "bottom": 0,
-              "left": 8,
-              "right": 8,
-              "top": 0,
-            },
-            "maxLines": 1,
-            "text": "1 گھنٹے 35 منٹ میں",
-          },
-          "type": "TextWidget",
-        },
         {
           "children": [
             {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "1 گھنٹے 35 منٹ میں",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
               "children": [],
               "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 19,
-                "fontWeight": "700",
-                "maxLines": 1,
-                "text": "عصر · ‎3:35 PM‎",
-                "textAlign": "right",
-                "truncate": "END",
-                "width": "match_parent",
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 8,
               },
-              "type": "TextWidget",
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "اگلی نماز · Karachi",
+                    "textAlign": "right",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
             },
           ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
           "props": {
             "gravity": 8388611,
             "orientation": "VERTICAL",
@@ -1250,330 +1474,510 @@ exports[`Prayer widget medium, Urdu: right to left, the five reversed 1`] = `
           },
           "type": "LinearLayoutWidget",
         },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 42,
+                    "fontWeight": "300",
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#e0ffffff",
+                    "fontSize": 14,
+                    "fontWeight": "600",
+                    "margin": {
+                      "bottom": 6,
+                      "left": 5,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "maxLines": 1,
+                    "text": "PM",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388691,
+                "orientation": "HORIZONTAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 26,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "عصر",
+                    "textAlign": "right",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388613,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 14,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 58,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="27" fill="#D4AF37" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="3"/><circle cx="29" cy="29" r="27" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="84.82 169.65" transform="rotate(-90 29 29)"/><g transform="translate(15.66 15.66) scale(1.11)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 58,
+              },
+              "type": "SvgWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.8"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.7 6.7 0 0 0 9.7 9.7z" fill="#FFFFFF" transform="translate(-1 1.5) scale(.92)"/><path d="M18.6 2.5l.75 1.65 1.65.75-1.65.75-.75 1.65-.75-1.65-1.65-.75 1.65-.75z" fill="#FFFFFF"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "عشاء",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "7:15",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.8"><path d="M7 16.5a5 5 0 0 1 10 0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 16.5L2.4 16.5M6.77 11.27L5.21 9.71M12 9.1L12 6.9M17.23 11.27L18.79 9.71M19.4 16.5L21.6 16.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 16.5h19M7 20h10" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "مغرب",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:50",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="1"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#143D2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 11.5,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "عصر",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 14.5,
+                    "fontWeight": "700",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#D4AF37",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.45"><circle cx="12" cy="12" r="4.3" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 12L21.8 12M17.09 17.09L18.93 18.93M12 19.2L12 21.8M6.91 17.09L5.07 18.93M4.8 12L2.2 12M6.91 6.91L5.07 5.07M12 4.8L12 2.2M17.09 6.91L18.93 5.07" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "ظہر",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "12:25",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "height": 18,
+                    "margin": {
+                      "bottom": 5,
+                      "left": 0,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g opacity="0.45"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.7 6.7 0 0 0 9.7 9.7z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21h7" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                    "width": 18,
+                  },
+                  "type": "SvgWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 11.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "فجر",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 14.5,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:40",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 9,
+                  "left": 0,
+                  "right": 0,
+                  "top": 9,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
       ],
       "props": {
-        "gravity": 8388627,
-        "orientation": "HORIZONTAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
         "gravity": 8388611,
+        "height": "match_parent",
         "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "عشاء",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "7:15",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
+        "padding": {
+          "bottom": 16,
+          "left": 17,
+          "right": 17,
+          "top": 16,
         },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "مغرب",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "5:50",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#D4AF37",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "عصر",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#D4AF37",
-                "fontSize": 14,
-                "fontWeight": "700",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "3:35",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#33d4af37",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "ظہر",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "12:25",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#bdffffff",
-                "fontSize": 11,
-                "maxLines": 1,
-                "text": "فجر",
-                "truncate": "END",
-              },
-              "type": "TextWidget",
-            },
-            {
-              "children": [],
-              "props": {
-                "allowFontScaling": true,
-                "color": "#FFFFFF",
-                "fontSize": 14,
-                "fontWeight": "500",
-                "margin": {
-                  "bottom": 0,
-                  "left": 0,
-                  "right": 0,
-                  "top": 2,
-                },
-                "maxLines": 1,
-                "text": "5:40",
-              },
-              "type": "TextWidget",
-            },
-          ],
-          "props": {
-            "backgroundColor": "#00000000",
-            "borderRadius": {
-              "bottomLeft": 12,
-              "bottomRight": 12,
-              "topLeft": 12,
-              "topRight": 12,
-            },
-            "gravity": 1,
-            "margin": {
-              "bottom": 0,
-              "left": 2,
-              "right": 2,
-              "top": 0,
-            },
-            "orientation": "VERTICAL",
-            "padding": {
-              "bottom": 6,
-              "left": 0,
-              "right": 0,
-              "top": 6,
-            },
-            "weight": 1,
-          },
-          "type": "LinearLayoutWidget",
-        },
-      ],
-      "props": {
-        "gravity": 8388611,
-        "margin": {
-          "bottom": 0,
-          "left": 0,
-          "right": 0,
-          "top": 6,
-        },
-        "orientation": "HORIZONTAL",
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -1587,27 +1991,20 @@ exports[`Prayer widget medium, Urdu: right to left, the five reversed 1`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///tools/prayer",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
@@ -1617,40 +2014,114 @@ exports[`Prayer widget no location yet: asks for one, in both languages 1`] = `
     {
       "children": [],
       "props": {
-        "allowFontScaling": true,
-        "color": "#FFFFFF",
-        "fontSize": 15,
-        "fontWeight": "600",
-        "maxLines": 3,
-        "text": "Open Sukoon to set your location",
-        "textAlign": "left",
-        "truncate": "END",
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="181" height="260" viewBox="0 0 181 260"><defs><radialGradient id="g" cx="181" cy="0" r="234" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="181" height="260" fill="url(#g)"/><g transform="translate(174.63 6.37)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="79.64"/><path d="M0 -79.64L56.31 56.31L-79.64 0L56.31 -56.31L0 79.64L-56.31 -56.31L79.64 0L-56.31 56.31Z"/><path d="M0 -49.38L49.38 0L0 49.38L-49.38 0ZM34.91 -34.91L34.91 34.91L-34.91 34.91L-34.91 -34.91Z"/><circle r="23.89"/><circle r="93.98" stroke-opacity="0.09"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "TextWidget",
+      "type": "SvgWidget",
     },
     {
-      "children": [],
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 44,
+                "margin": {
+                  "bottom": 10,
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                },
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#D4AF37" fill-opacity=".14" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/><g transform="translate(11 11) scale(0.92)" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.3" r="2.3"/></g></svg>",
+                "width": 44,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontSize": 14.5,
+                "fontWeight": "600",
+                "maxLines": 3,
+                "text": "Open Sukoon to set your location",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 10,
+                "orientation": "VERTICAL",
+                "width": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 11.5,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "Tap to open",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
       "props": {
         "gravity": 8388611,
+        "height": "match_parent",
         "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
-        "allowFontScaling": true,
-        "color": "#D4AF37",
-        "fontSize": 12,
-        "maxLines": 1,
-        "text": "Tap to open",
-        "textAlign": "left",
-        "truncate": "END",
+        "padding": {
+          "bottom": 14,
+          "left": 16,
+          "right": 16,
+          "top": 14,
+        },
         "width": "match_parent",
       },
-      "type": "TextWidget",
+      "type": "LinearLayoutWidget",
     },
   ],
   "props": {
@@ -1661,27 +2132,20 @@ exports[`Prayer widget no location yet: asks for one, in both languages 1`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///tools/prayer",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
@@ -1691,40 +2155,114 @@ exports[`Prayer widget no location yet: asks for one, in both languages 2`] = `
     {
       "children": [],
       "props": {
-        "allowFontScaling": true,
-        "color": "#FFFFFF",
-        "fontSize": 15,
-        "fontWeight": "600",
-        "maxLines": 3,
-        "text": "اپنا مقام منتخب کرنے کے لیے سکون کھولیں",
-        "textAlign": "right",
-        "truncate": "END",
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="260" viewBox="0 0 373 260"><defs><radialGradient id="g" cx="0" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="260" fill="url(#g)"/><g transform="translate(9.15 9.15)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="114.4"/><path d="M0 -114.4L80.89 80.89L-114.4 0L80.89 -80.89L0 114.4L-80.89 -80.89L114.4 0L-80.89 80.89Z"/><path d="M0 -70.93L70.93 0L0 70.93L-70.93 0ZM50.15 -50.15L50.15 50.15L-50.15 50.15L-50.15 -50.15Z"/><circle r="34.32"/><circle r="134.99" stroke-opacity="0.09"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "TextWidget",
+      "type": "SvgWidget",
     },
     {
-      "children": [],
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 44,
+                "margin": {
+                  "bottom": 10,
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                },
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#D4AF37" fill-opacity=".14" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/><g transform="translate(11 11) scale(0.92)" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.3" r="2.3"/></g></svg>",
+                "width": 44,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontSize": 14.5,
+                "fontWeight": "600",
+                "maxLines": 3,
+                "text": "اپنا مقام منتخب کرنے کے لیے سکون کھولیں",
+                "textAlign": "center",
+                "truncate": "END",
+                "width": "match_parent",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 10,
+                "orientation": "VERTICAL",
+                "width": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 11.5,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "کھولنے کے لیے ٹیپ کریں",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 17,
+            "orientation": "VERTICAL",
+            "weight": 1,
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
       "props": {
         "gravity": 8388611,
+        "height": "match_parent",
         "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
-        "allowFontScaling": true,
-        "color": "#D4AF37",
-        "fontSize": 12,
-        "maxLines": 1,
-        "text": "کھولنے کے لیے ٹیپ کریں",
-        "textAlign": "right",
-        "truncate": "END",
+        "padding": {
+          "bottom": 14,
+          "left": 16,
+          "right": 16,
+          "top": 14,
+        },
         "width": "match_parent",
       },
-      "type": "TextWidget",
+      "type": "LinearLayoutWidget",
     },
   ],
   "props": {
@@ -1735,124 +2273,319 @@ exports[`Prayer widget no location yet: asks for one, in both languages 2`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///tools/prayer",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
 }
 `;
 
-exports[`Prayer widget small (2×2), English 1`] = `
+exports[`Prayer widget small (2×2), English: label and ring, the name in English and Arabic, the clock, the countdown, the place 1`] = `
 {
   "children": [
     {
       "children": [],
       "props": {
-        "allowFontScaling": true,
-        "color": "#bdffffff",
-        "fontSize": 12,
-        "maxLines": 1,
-        "text": "Next prayer",
-        "textAlign": "left",
-        "truncate": "END",
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="181" height="260" viewBox="0 0 181 260"><defs><radialGradient id="g" cx="181" cy="0" r="234" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="181" height="260" fill="url(#g)"/><g transform="translate(174.63 6.37)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="79.64"/><path d="M0 -79.64L56.31 56.31L-79.64 0L56.31 -56.31L0 79.64L-56.31 -56.31L79.64 0L-56.31 56.31Z"/><path d="M0 -49.38L49.38 0L0 49.38L-49.38 0ZM34.91 -34.91L34.91 34.91L-34.91 34.91L-34.91 -34.91Z"/><circle r="23.89"/><circle r="93.98" stroke-opacity="0.09"/></g></svg>",
         "width": "match_parent",
       },
-      "type": "TextWidget",
-    },
-    {
-      "children": [],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
+      "type": "SvgWidget",
     },
     {
       "children": [
         {
-          "children": [],
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "600",
+                    "letterSpacing": 1.3,
+                    "maxLines": 1,
+                    "text": "NEXT PRAYER",
+                    "textAlign": "left",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 44,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#D4AF37" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="3"/><circle cx="22" cy="22" r="20" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="62.83 125.66" transform="rotate(-90 22 22)"/><g transform="translate(11.88 11.88) scale(0.84)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 44,
+              },
+              "type": "SvgWidget",
+            },
+          ],
           "props": {
-            "allowFontScaling": true,
-            "color": "#FFFFFF",
-            "fontSize": 24,
-            "fontWeight": "700",
-            "maxLines": 1,
-            "text": "Asr",
-            "textAlign": "left",
-            "truncate": "END",
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
             "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
         {
           "children": [],
           "props": {
-            "allowFontScaling": true,
-            "color": "#D4AF37",
-            "fontSize": 16,
-            "fontWeight": "600",
-            "maxLines": 1,
-            "text": "3:35 PM",
-            "textAlign": "left",
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontSize": 24,
+                "fontWeight": "700",
+                "maxLines": 1,
+                "text": "Asr",
+                "textAlign": "left",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#D4AF37",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 17,
+                "maxLines": 1,
+                "text": "العصر",
+                "textAlign": "left",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
             "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
         },
-      ],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "width": "match_parent",
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [],
-      "props": {
-        "gravity": 8388611,
-        "orientation": "VERTICAL",
-        "weight": 1,
-      },
-      "type": "LinearLayoutWidget",
-    },
-    {
-      "children": [
         {
           "children": [],
           "props": {
-            "allowFontScaling": true,
-            "color": "#e0ffffff",
-            "fontSize": 12,
-            "maxLines": 1,
-            "text": "in 1 h 35 m",
-            "textAlign": "left",
-            "truncate": "END",
+            "gravity": 8388611,
+            "height": 4,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 38,
+                    "fontWeight": "300",
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#e0ffffff",
+                    "fontSize": 14,
+                    "fontWeight": "600",
+                    "margin": {
+                      "bottom": 5,
+                      "left": 4,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "maxLines": 1,
+                    "text": "PM",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388691,
+                "orientation": "HORIZONTAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
             "width": "match_parent",
           },
-          "type": "TextWidget",
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "in 1 h 35 m",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 12.5,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="12.5" height="12.5" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.3" r="2.3"/></g></svg>",
+                "width": 12.5,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 4,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "maxLines": 1,
+                    "text": "Karachi",
+                    "textAlign": "left",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
         },
       ],
       "props": {
         "gravity": 8388611,
+        "height": "match_parent",
         "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 16,
+          "right": 16,
+          "top": 16,
+        },
         "width": "match_parent",
       },
       "type": "LinearLayoutWidget",
@@ -1866,26 +2599,1151 @@ exports[`Prayer widget small (2×2), English 1`] = `
       "to": "#2D6A4F",
     },
     "borderRadius": {
-      "bottomLeft": 22,
-      "bottomRight": 22,
-      "topLeft": 22,
-      "topRight": 22,
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
     },
     "clickAction": "OPEN_URI",
     "clickActionData": {
       "uri": "sukoon:///tools/prayer",
     },
-    "gravity": 8388611,
     "height": "match_parent",
-    "orientation": "VERTICAL",
-    "padding": {
-      "bottom": 14,
-      "left": 14,
-      "right": 14,
-      "top": 14,
-    },
+    "overflow": "hidden",
     "width": "match_parent",
   },
-  "type": "LinearLayoutWidget",
+  "type": "FrameLayoutWidget",
+}
+`;
+
+exports[`Prayer widget small, Urdu: right-aligned, and the label not letter-spaced (that would break the joined script) 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="181" height="260" viewBox="0 0 181 260"><defs><radialGradient id="g" cx="0" cy="0" r="234" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="181" height="260" fill="url(#g)"/><g transform="translate(6.37 6.37)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="79.64"/><path d="M0 -79.64L56.31 56.31L-79.64 0L56.31 -56.31L0 79.64L-56.31 -56.31L79.64 0L-56.31 56.31Z"/><path d="M0 -49.38L49.38 0L0 49.38L-49.38 0ZM34.91 -34.91L34.91 34.91L-34.91 34.91L-34.91 -34.91Z"/><circle r="23.89"/><circle r="93.98" stroke-opacity="0.09"/></g></svg>",
+        "width": "match_parent",
+      },
+      "type": "SvgWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 44,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#D4AF37" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="3"/><circle cx="22" cy="22" r="20" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="62.83 125.66" transform="rotate(-90 22 22)"/><g transform="translate(11.88 11.88) scale(0.84)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 44,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "اگلی نماز",
+                    "textAlign": "right",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#FFFFFF",
+                "fontSize": 24,
+                "fontWeight": "700",
+                "maxLines": 1,
+                "text": "عصر",
+                "textAlign": "right",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388613,
+            "orientation": "VERTICAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 4,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 38,
+                    "fontWeight": "300",
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#e0ffffff",
+                    "fontSize": 14,
+                    "fontWeight": "600",
+                    "margin": {
+                      "bottom": 5,
+                      "left": 4,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "maxLines": 1,
+                    "text": "PM",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388691,
+                "orientation": "HORIZONTAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388613,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "1 گھنٹے 35 منٹ میں",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ed4af37",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388613,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 11.5,
+                    "maxLines": 1,
+                    "text": "Karachi",
+                    "textAlign": "right",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 4,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 12.5,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="12.5" height="12.5" viewBox="0 0 24 24"><g fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.3" r="2.3"/></g></svg>",
+                "width": 12.5,
+              },
+              "type": "SvgWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 16,
+          "right": 16,
+          "top": 16,
+        },
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "اگلی نماز: عصر، 3:35 PM, 1 گھنٹے 35 منٹ میں · Karachi",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "height": "match_parent",
+    "overflow": "hidden",
+    "width": "match_parent",
+  },
+  "type": "FrameLayoutWidget",
+}
+`;
+
+exports[`Prayer widget wide (4×1): no header, the countdown under the clock, tiles without glyphs 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="373" height="125" viewBox="0 0 373 125"><defs><radialGradient id="g" cx="373" cy="0" r="335.7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs><rect width="373" height="125" fill="url(#g)"/><g transform="translate(368.6 4.4)" fill="none" stroke="#D4AF37" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="55"/><path d="M0 -55L38.89 38.89L-55 0L38.89 -38.89L0 55L-38.89 -38.89L55 0L-38.89 38.89Z"/><path d="M0 -34.1L34.1 0L0 34.1L-34.1 0ZM24.11 -24.11L24.11 24.11L-24.11 24.11L-24.11 -24.11Z"/><circle r="16.5"/><circle r="64.9" stroke-opacity="0.09"/></g></svg>",
+        "width": "match_parent",
+      },
+      "type": "SvgWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 38,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="#D4AF37" fill-opacity=".1" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="3"/><circle cx="19" cy="19" r="17" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.41 106.81" transform="rotate(-90 19 19)"/><g transform="translate(10.26 10.26) scale(0.73)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 38,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 10,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 18,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "Asr",
+                    "textAlign": "left",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "props": {
+                        "allowFontScaling": false,
+                        "color": "#FFFFFF",
+                        "fontSize": 26,
+                        "fontWeight": "300",
+                        "maxLines": 1,
+                        "text": "3:35",
+                        "truncate": "END",
+                      },
+                      "type": "TextWidget",
+                    },
+                    {
+                      "children": [],
+                      "props": {
+                        "allowFontScaling": false,
+                        "color": "#e0ffffff",
+                        "fontSize": 11,
+                        "fontWeight": "600",
+                        "margin": {
+                          "bottom": 4,
+                          "left": 3,
+                          "right": 0,
+                          "top": 0,
+                        },
+                        "maxLines": 1,
+                        "text": "PM",
+                        "truncate": "END",
+                      },
+                      "type": "TextWidget",
+                    },
+                  ],
+                  "props": {
+                    "gravity": 8388691,
+                    "orientation": "HORIZONTAL",
+                  },
+                  "type": "LinearLayoutWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#D4AF37",
+                    "fontSize": 11,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "in 1 h 35 m",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388613,
+                "orientation": "VERTICAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Fajr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 13,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:40",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 5,
+                  "left": 0,
+                  "right": 0,
+                  "top": 5,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Dhuhr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#80ffffff",
+                    "fontSize": 13,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "12:25",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 5,
+                  "left": 0,
+                  "right": 0,
+                  "top": 5,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 10.5,
+                    "fontWeight": "700",
+                    "maxLines": 1,
+                    "text": "Asr",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#143D2B",
+                    "fontSize": 13,
+                    "fontWeight": "700",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#D4AF37",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 5,
+                  "left": 0,
+                  "right": 0,
+                  "top": 5,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Maghrib",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 13,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "5:50",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 5,
+                  "left": 0,
+                  "right": 0,
+                  "top": 5,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8ffffff",
+                    "fontSize": 10.5,
+                    "fontWeight": "500",
+                    "maxLines": 1,
+                    "text": "Isha",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#FFFFFF",
+                    "fontSize": 13,
+                    "fontWeight": "500",
+                    "margin": {
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0,
+                      "top": 1,
+                    },
+                    "maxLines": 1,
+                    "text": "7:15",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#14ffffff",
+                "borderRadius": {
+                  "bottomLeft": 14,
+                  "bottomRight": 14,
+                  "topLeft": 14,
+                  "topRight": 14,
+                },
+                "gravity": 1,
+                "margin": {
+                  "bottom": 0,
+                  "left": 5,
+                  "right": 0,
+                  "top": 0,
+                },
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 5,
+                  "left": 0,
+                  "right": 0,
+                  "top": 5,
+                },
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 11,
+          "left": 14,
+          "right": 14,
+          "top": 11,
+        },
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
+    "backgroundGradient": {
+      "from": "#143D2B",
+      "orientation": "TL_BR",
+      "to": "#2D6A4F",
+    },
+    "borderRadius": {
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "height": "match_parent",
+    "overflow": "hidden",
+    "width": "match_parent",
+  },
+  "type": "FrameLayoutWidget",
+}
+`;
+
+exports[`every widget dark uses the dark tokens 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "height": "match_parent",
+        "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="181" height="260" viewBox="0 0 181 260"><defs><radialGradient id="g" cx="181" cy="0" r="234" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6DBF98" stop-opacity="0.22"/><stop offset="1" stop-color="#6DBF98" stop-opacity="0"/></radialGradient></defs><rect width="181" height="260" fill="url(#g)"/><g transform="translate(174.63 6.37)" fill="none" stroke="#E2C37A" stroke-opacity="0.15" stroke-width="1" stroke-linejoin="round"><circle r="79.64"/><path d="M0 -79.64L56.31 56.31L-79.64 0L56.31 -56.31L0 79.64L-56.31 -56.31L79.64 0L-56.31 56.31Z"/><path d="M0 -49.38L49.38 0L0 49.38L-49.38 0ZM34.91 -34.91L34.91 34.91L-34.91 34.91L-34.91 -34.91Z"/><circle r="23.89"/><circle r="93.98" stroke-opacity="0.09"/></g></svg>",
+        "width": "match_parent",
+      },
+      "type": "SvgWidget",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8f5f5f2",
+                    "fontSize": 10.5,
+                    "fontWeight": "600",
+                    "letterSpacing": 1.3,
+                    "maxLines": 1,
+                    "text": "NEXT PRAYER",
+                    "textAlign": "left",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "height": 44,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#E2C37A" fill-opacity=".1" stroke="#F5F5F2" stroke-opacity=".16" stroke-width="3"/><circle cx="22" cy="22" r="20" fill="none" stroke="#E2C37A" stroke-width="3" stroke-linecap="round" stroke-dasharray="62.83 125.66" transform="rotate(-90 22 22)"/><g transform="translate(11.88 11.88) scale(0.84)"><defs><mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="#000" stroke="#000" stroke-width="4"/></mask></defs><g mask="url(#c)"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#E2C37A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 13.1L3.48 14.52M3.2 9L1.2 9M4.9 4.9L3.48 3.48M9 3.2L9 1.2M13.1 4.9L14.52 3.48M14.8 9L16.8 9" fill="none" stroke="#E2C37A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M17.2 20.5H9.3a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.4 2.9 2.9 0 0 1-1.4 5.8z" fill="none" stroke="#E2C37A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>",
+                "width": 44,
+              },
+              "type": "SvgWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "weight": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#F5F5F2",
+                "fontSize": 24,
+                "fontWeight": "700",
+                "maxLines": 1,
+                "text": "Asr",
+                "textAlign": "left",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "allowFontScaling": false,
+                "color": "#EFD7B3",
+                "fontFamily": "UthmanicHafs",
+                "fontSize": 17,
+                "maxLines": 1,
+                "text": "العصر",
+                "textAlign": "left",
+                "truncate": "END",
+              },
+              "type": "TextWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "VERTICAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 4,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#F5F5F2",
+                    "fontSize": 38,
+                    "fontWeight": "300",
+                    "maxLines": 1,
+                    "text": "3:35",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#e0f5f5f2",
+                    "fontSize": 14,
+                    "fontWeight": "600",
+                    "margin": {
+                      "bottom": 5,
+                      "left": 4,
+                      "right": 0,
+                      "top": 0,
+                    },
+                    "maxLines": 1,
+                    "text": "PM",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388691,
+                "orientation": "HORIZONTAL",
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#EFD7B3",
+                    "fontSize": 12,
+                    "fontWeight": "600",
+                    "maxLines": 1,
+                    "text": "in 1 h 35 m",
+                    "truncate": "END",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "backgroundColor": "#2ee2c37a",
+                "borderRadius": {
+                  "bottomLeft": 11,
+                  "bottomRight": 11,
+                  "topLeft": 11,
+                  "topRight": 11,
+                },
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "padding": {
+                  "bottom": 4,
+                  "left": 10,
+                  "right": 10,
+                  "top": 4,
+                },
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388611,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [],
+          "props": {
+            "gravity": 8388611,
+            "height": 8,
+            "orientation": "VERTICAL",
+            "width": 1,
+          },
+          "type": "LinearLayoutWidget",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "height": 12.5,
+                "svgString": "<svg xmlns="http://www.w3.org/2000/svg" width="12.5" height="12.5" viewBox="0 0 24 24"><g fill="none" stroke="#F5F5F2" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.3" r="2.3"/></g></svg>",
+                "width": 12.5,
+              },
+              "type": "SvgWidget",
+            },
+            {
+              "children": [],
+              "props": {
+                "gravity": 8388611,
+                "height": 1,
+                "orientation": "VERTICAL",
+                "width": 4,
+              },
+              "type": "LinearLayoutWidget",
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "props": {
+                    "allowFontScaling": false,
+                    "color": "#b8f5f5f2",
+                    "fontSize": 11.5,
+                    "maxLines": 1,
+                    "text": "Karachi",
+                    "textAlign": "left",
+                    "truncate": "END",
+                    "width": "match_parent",
+                  },
+                  "type": "TextWidget",
+                },
+              ],
+              "props": {
+                "gravity": 8388611,
+                "orientation": "VERTICAL",
+                "weight": 1,
+              },
+              "type": "LinearLayoutWidget",
+            },
+          ],
+          "props": {
+            "gravity": 8388627,
+            "orientation": "HORIZONTAL",
+            "width": "match_parent",
+          },
+          "type": "LinearLayoutWidget",
+        },
+      ],
+      "props": {
+        "gravity": 8388611,
+        "height": "match_parent",
+        "orientation": "VERTICAL",
+        "padding": {
+          "bottom": 16,
+          "left": 16,
+          "right": 16,
+          "top": 16,
+        },
+        "width": "match_parent",
+      },
+      "type": "LinearLayoutWidget",
+    },
+  ],
+  "props": {
+    "accessibilityLabel": "Next prayer: Asr at 3:35 PM, in 1 h 35 m · Karachi",
+    "backgroundGradient": {
+      "from": "#0D2017",
+      "orientation": "TL_BR",
+      "to": "#163826",
+    },
+    "borderRadius": {
+      "bottomLeft": 24,
+      "bottomRight": 24,
+      "topLeft": 24,
+      "topRight": 24,
+    },
+    "clickAction": "OPEN_URI",
+    "clickActionData": {
+      "uri": "sukoon:///tools/prayer",
+    },
+    "height": "match_parent",
+    "overflow": "hidden",
+    "width": "match_parent",
+  },
+  "type": "FrameLayoutWidget",
 }
 `;
