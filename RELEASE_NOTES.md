@@ -1,3 +1,39 @@
+# Sukoon v1.5.1 — Release Notes
+
+## Release Name
+**v1.5.1 — Salah Buddy fix & invite cards** (versionName 1.5.1, versionCode via EAS remote auto-increment (40), OTA runtime 1.2.0, unchanged)
+
+## 📋 Google Play Console — Release Notes (each under Play's 500-character limit)
+
+### English (en-US)
+```
+Salah Buddy is back, with invite cards 🤝
+
+• Salah Buddy works again: invite a friend, accept, and keep a shared prayer streak
+• Invite links now show as a card in WhatsApp and other chats
+• Every invite gets its own link, and links you already sent keep working
+• Clearer invite screens, and friends show with their name's initial
+• Fixes and improvements
+```
+
+### Urdu (ur)
+```
+نماز ساتھی دوبارہ حاضر، دعوتی کارڈ کے ساتھ 🤝
+
+• نماز ساتھی دوبارہ کام کرتا ہے: دوست کو دعوت دیں، قبول کریں اور مل کر نماز کا سلسلہ قائم رکھیں
+• دعوتی لنک اب واٹس ایپ اور دیگر چیٹس میں کارڈ کی صورت میں نظر آتا ہے
+• ہر دعوت کا اپنا لنک، اور پہلے بھیجے گئے لنک بھی کام کرتے رہیں گے
+• دعوت کی اسکرینز مزید واضح، اور دوست اپنے نام کے پہلے حرف کے ساتھ نظر آتے ہیں
+• دیگر درستیاں اور بہتریاں
+```
+
+### Internal changelog
+- **JavaScript only, runtime 1.2.0.** No native change since 1.5.0, so 1.5.0 installs can also receive this as an OTA update on the production channel.
+- **Salah Buddy works again** (`lib/firestoreSnap.ts`): React Native Firebase 22+ made a snapshot's `exists` a method, and the app still read it as a property, which is always true. So every "does this document exist?" check said yes. New accounts never got a profile (the Friends tab asked them to update Sukoon), no invite code could be created, and accepting an invite updated a friendship that did not exist, so no pair or streak could start. Broken since the February library upgrade; the Firestore rules were never the cause. Every check now goes through `docExists()`, and `__tests__/firestoreExists.test.ts` guards it. Verified against production: new profile, invite, accept, both 5/5, "1 day streak".
+- **Salah Buddy invites** (`lib/inviteShare.ts`, `public/invite/`): every share or copied link carries its own new code, and links sent earlier keep working (making a new code used to revoke all the earlier ones). The link, `https://sukoon-b36b4.web.app/invite/CODE`, opens a hosted page that chats show as a card (`public/invite/card.jpg`, drawn by `tools/invite-card.py`); the page opens the app at the Accept screen, or Google Play. The Invites tab shows the invite as a card with the name your friend will see, then Share or Copy. The Accept screen opens once per link (it opened twice), says when an invite is your own or has ended, and shows the inviter's initial instead of letters from their account id. The hosted page was deployed on 2026-12-29 and serves every app version; the old `?code=` links redirect to it.
+
+---
+
 # Sukoon v1.5.0 — Release Notes
 
 ## Release Name
@@ -46,8 +82,6 @@ Home-screen widgets & a Fasting Tracker 🕌
 - **Look**: light mode as the live app, true-black dark mode with a deep emerald header, shared screen header.
 - **Urdu phones**: Android's new architecture hid the phone's language, so Urdu phones always got English. They now get Urdu, right to left.
 - **Fixes**: seven days in every calendar week row (Salah and Fasting); screens slide instead of fading (no blink on open or Back); the Salah and Fasting trackers open on their finished page; the Invites error is readable.
-- **Salah Buddy works again** (`lib/firestoreSnap.ts`): React Native Firebase 22+ made a snapshot's `exists` a method, and the app still read it as a property, which is always true. So every "does this document exist?" check said yes. New accounts never got a profile (the Friends tab asked them to update Sukoon), no invite code could be created, and accepting an invite updated a friendship that did not exist, so no pair or streak could start. Broken since the February library upgrade; the Firestore rules were never the cause. Every check now goes through `docExists()`, and `__tests__/firestoreExists.test.ts` guards it. Verified against production: new profile, invite, accept, both 5/5, "1 day streak". Not in the vc39 build: it ships in the next store build or as an OTA to 1.5.0.
-- **Salah Buddy invites** (`lib/inviteShare.ts`, `public/invite/`): every share or copied link carries its own new code, and links sent earlier keep working (making a new code used to revoke all the earlier ones). The link, `https://sukoon-b36b4.web.app/invite/CODE`, opens a hosted page that chats show as a card (`public/invite/card.jpg`, drawn by `tools/invite-card.py`); the page opens the app at the Accept screen, or Google Play. The Invites tab shows the invite as a card with the name your friend will see, then Share or Copy. The Accept screen opens once per link (it opened twice), says when an invite is your own or has ended, and shows the inviter's initial instead of letters from their account id. The page works for every app version once hosting is deployed; the app side is not in the vc39 build and ships in the next store build or as an OTA to 1.5.0.
 
 ---
 
