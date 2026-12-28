@@ -12,6 +12,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Platform } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { t } from '@/lib/i18n';
+import { profilePhoto } from '@/lib/avatar';
 import type { FriendListEntry } from '@/lib/friendsService';
 
 interface Props {
@@ -67,8 +68,8 @@ export default function FriendListItem({ entry, pastMaghribLocal, onPress }: Pro
     >
       {/* Avatar with initials fallback */}
       <View style={[st.avatarWrap, { backgroundColor: theme.surfaceMuted }]}>
-        {entry.partner.photoURL ? (
-          <Image source={{ uri: entry.partner.photoURL }} style={st.avatar} />
+        {profilePhoto(entry.partner.photoURL) ? (
+          <Image source={{ uri: profilePhoto(entry.partner.photoURL) ?? undefined }} style={st.avatar} />
         ) : (
           <Text style={[st.avatarInitials, { color: theme.primary }]}>{initials}</Text>
         )}

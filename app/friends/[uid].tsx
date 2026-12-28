@@ -25,6 +25,7 @@ import Hero, { HeroBackButton } from '@/components/Hero';
 import ToolStateCard from '@/components/ToolStateCard';
 import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { t, useLocale } from '@/lib/i18n';
+import { profilePhoto } from '@/lib/avatar';
 import { PublicUserProfile } from '@/lib/userProfileService';
 import { FriendsService, FriendDetail } from '@/lib/friendsService';
 import { InviteService } from '@/lib/inviteService';
@@ -173,8 +174,8 @@ export default function FriendDetailScreen() {
         </View>
 
         <View style={st.heroRow}>
-          {detail.partner.photoURL ? (
-            <Image source={{ uri: detail.partner.photoURL }} style={st.avatar} />
+          {profilePhoto(detail.partner.photoURL) ? (
+            <Image source={{ uri: profilePhoto(detail.partner.photoURL) ?? undefined }} style={st.avatar} />
           ) : (
             <View style={[st.avatar, { backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }]}>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 28 }}>

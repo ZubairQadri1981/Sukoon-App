@@ -15,6 +15,7 @@ jest.mock('../lib/firebaseConfig', () => ({
 }));
 
 import { InviteService, InviteError } from '../lib/inviteService';
+import { profilePhoto } from '../lib/avatar';
 
 beforeEach(() => {
   fb.uid = ME;
@@ -27,5 +28,15 @@ describe('opening an invite', () => {
     await expect(InviteService.resolveInvite('K7M2QX')).rejects.toBeInstanceOf(InviteError);
     fb.uid = OTHER;
     await expect(InviteService.resolveInvite('k7m2qx')).resolves.toEqual({ code: 'K7M2QX', fromUid: ME });
+  });
+});
+
+describe('profile photos', () => {
+  it('ignores the generated uid-initials avatar so the name initial shows', () => {
+    expect(profilePhoto('https://api.dicebear.com/7.x/initials/png?seed=i9akn&backgroundType=gradientLinear')).toBeNull();
+    expect(profilePhoto('')).toBeNull();
+    expect(profilePhoto(null)).toBeNull();
+    expect(profilePhoto('http://example.com/a.png')).toBeNull();
+    expect(profilePhoto(' https://lh3.googleusercontent.com/a/photo.jpg ')).toBe('https://lh3.googleusercontent.com/a/photo.jpg');
   });
 });

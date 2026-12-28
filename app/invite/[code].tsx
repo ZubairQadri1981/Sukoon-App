@@ -25,6 +25,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
 import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { t, useLocale } from '@/lib/i18n';
+import { profilePhoto } from '@/lib/avatar';
 import { InviteService, InviteError, InviteFailure } from '@/lib/inviteService';
 import { UserProfileService, PublicUserProfile } from '@/lib/userProfileService';
 import { classifyError } from '@/lib/salah/errors';
@@ -168,8 +169,8 @@ export default function AcceptInviteScreen() {
         {state.kind === 'resolved' && (
           <>
             <View style={[st.avatarHalo, { borderColor: `${theme.accentWarm}40` }]}>
-              {state.inviter.photoURL ? (
-                <Image source={{ uri: state.inviter.photoURL }} style={st.avatar} />
+              {profilePhoto(state.inviter.photoURL) ? (
+                <Image source={{ uri: profilePhoto(state.inviter.photoURL) ?? undefined }} style={st.avatar} />
               ) : (
                 <LinearGradient colors={theme.headerGradient} style={st.avatar}>
                   <Text style={st.avatarInitial}>{(state.inviter.displayName[0] ?? 'F').toUpperCase()}</Text>

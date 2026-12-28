@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/contexts/ThemeContext';
 import { t } from '@/lib/i18n';
+import { profilePhoto } from '@/lib/avatar';
 import { FriendsService, FriendListEntry } from '@/lib/friendsService';
 
 export default function ShareStreakSheet({ visible, streak, onClose }: { visible: boolean; streak: number; onClose: () => void }) {
@@ -74,8 +75,8 @@ export default function ShareStreakSheet({ visible, streak, onClose }: { visible
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
               renderItem={({ item }) => (
                 <View style={[styles.friendCard, { borderColor: theme.borderLight }]}>
-                  {item.partner.photoURL ? (
-                    <Image source={{ uri: item.partner.photoURL }} style={styles.avatar} />
+                  {profilePhoto(item.partner.photoURL) ? (
+                    <Image source={{ uri: profilePhoto(item.partner.photoURL) ?? undefined }} style={styles.avatar} />
                   ) : (
                     <LinearGradient colors={theme.headerGradient} style={styles.avatar}>
                       <Text style={styles.avatarInit}>{(item.partner.displayName[0] ?? 'F').toUpperCase()}</Text>
