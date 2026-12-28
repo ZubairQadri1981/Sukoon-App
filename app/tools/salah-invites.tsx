@@ -179,8 +179,8 @@ export default function SalahInvitesScreen() {
               style={[st.codePill, { backgroundColor: `${theme.error}15`, borderColor: theme.error, borderWidth: 1, marginBottom: 20 }]}
             >
               <Ionicons name="alert-circle-outline" size={18} color={theme.error} />
-              <Text style={[st.codeText, { color: theme.error, fontSize: 13 }]} numberOfLines={2}>{error}</Text>
-              <Text style={[st.codeText, { color: theme.primary, fontSize: 12 }]}>{t('common.retry')}</Text>
+              <Text style={[st.errorText, { color: theme.error }]} numberOfLines={3}>{error}</Text>
+              <Text style={[st.retryText, { color: theme.primary }]}>{t('common.retry')}</Text>
             </TouchableOpacity>
           ) : (
             <View style={{ height: 16 }} />
@@ -235,7 +235,9 @@ const st = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 18, borderRadius: 14,
     minHeight: 56,
   },
-  codeText: { flex: 1, fontSize: 22, fontWeight: '800', letterSpacing: 4, fontVariant: ['tabular-nums'] },
+  // A sentence beside a short action: the sentence takes the room, the action keeps its own width.
+  errorText: { flex: 1, fontSize: 13, fontWeight: '600' },
+  retryText: { fontSize: 13, fontWeight: '800' },
 
   cta: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
