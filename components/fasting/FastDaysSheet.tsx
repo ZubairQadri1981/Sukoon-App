@@ -19,6 +19,7 @@ import { withAlpha } from '@/lib/color';
 import { countInMonth, DayPick, dayPick, FastingLog, FastKind } from '@/lib/fastingLog';
 import { MIN_TOUCH } from '@/constants/theme';
 import DirChevron from '@/components/DirChevron';
+import { WeekRows } from '@/components/WeekRows';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -138,7 +139,7 @@ export default function FastDaysSheet({ visible, kind, log, todayKey, offset, on
               <Text key={w} style={[s.dow, { color: theme.textTertiary }]}>{w}</Text>
             ))}
           </View>
-          <View style={s.grid}>
+          <WeekRows>
             {Array.from({ length: lead }, (_, i) => <View key={`lead${i}`} style={s.cell} />)}
             {cells.map((c) => {
               const on = c.pick === 'on';
@@ -175,7 +176,7 @@ export default function FastDaysSheet({ visible, kind, log, todayKey, offset, on
                 </View>
               );
             })}
-          </View>
+          </WeekRows>
 
           <TouchableOpacity
             onPress={onClose}
@@ -211,8 +212,7 @@ const s = StyleSheet.create({
 
   dowRow: { flexDirection: 'row', marginBottom: 2 },
   dow: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, height: MIN_TOUCH + 2, padding: 2 },
+  cell: { flex: 1, height: MIN_TOUCH + 2, padding: 2 },
   cellInner: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   day: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   blocked: { opacity: 0.45 },

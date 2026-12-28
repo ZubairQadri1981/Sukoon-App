@@ -27,6 +27,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { AppTheme } from '@/constants/theme';
 import Hero, { HeroBackButton, HeroIconButton, HeroOrnament } from '@/components/Hero';
 import DirChevron from '@/components/DirChevron';
+import { WeekRows } from '@/components/WeekRows';
 import ScreenStatusBar from '@/components/ScreenStatusBar';
 import { DataSyncService } from '@/lib/dataSyncService';
 import ShareStreakSheet from '@/components/friends/ShareStreakSheet';
@@ -857,7 +858,7 @@ function SalahTrackerInner() {
           </View>
 
           {/* MONTH GRID - display-only, only selected day allows prayer interaction */}
-          <View style={st.calGrid}>
+          <WeekRows>
             {gridDays.map((day, i) => {
               if (day === null) return <View key={`e-${i}`} style={st.calCell} />;
               const key = dk(vYear, vMonth, day);
@@ -903,7 +904,7 @@ function SalahTrackerInner() {
                 </TouchableOpacity>
               );
             })}
-          </View>
+          </WeekRows>
           </View>
         </View>
 
@@ -1032,8 +1033,7 @@ const st = StyleSheet.create({
   dowRow: { flexDirection: 'row', marginBottom: 6 },
   dowText: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600' },
 
-  calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calCell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  calCell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   calSel: { borderRadius: 14 },
   calToday: { borderRadius: 14, borderWidth: 1.5 },
   calDayT: { fontSize: 14, fontWeight: '500' },

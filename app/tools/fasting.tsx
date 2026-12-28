@@ -63,6 +63,7 @@ import { ReminderResult, syncShawwalReminder } from '@/lib/fastingReminder';
 import { MIN_TOUCH } from '@/constants/theme';
 import Hero from '@/components/Hero';
 import DirChevron from '@/components/DirChevron';
+import { WeekRows } from '@/components/WeekRows';
 import FastDaysSheet from '@/components/fasting/FastDaysSheet';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -263,7 +264,7 @@ export default function FastingScreen() {
               <Text key={w} style={[s.dow, { color: theme.textTertiary }]}>{w}</Text>
             ))}
           </View>
-          <View style={s.grid}>
+          <WeekRows>
             {Array.from({ length: lead }, (_, i) => <View key={`lead${i}`} style={s.cell} />)}
             {cells.map((c) => {
               const isSel = c.key === selected;
@@ -296,7 +297,7 @@ export default function FastingScreen() {
                 </View>
               );
             })}
-          </View>
+          </WeekRows>
 
           {sel && (
             <View style={[s.panel, { backgroundColor: theme.surfaceMuted }]}>
@@ -608,8 +609,7 @@ const s = StyleSheet.create({
 
   dowRow: { flexDirection: 'row', marginBottom: 4 },
   dow: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2.5 },
+  cell: { flex: 1, aspectRatio: 1, padding: 2.5 },
   cellInner: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cellDay: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   cellDate: { fontSize: 9.5, fontWeight: '500', marginTop: -1, fontVariant: ['tabular-nums'] },
