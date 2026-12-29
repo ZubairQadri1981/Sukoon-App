@@ -1,30 +1,30 @@
 # Sukoon v1.5.1 — Release Notes
 
 ## Release Name
-**v1.5.1 — Salah Buddy fix & invite cards** (versionName 1.5.1, versionCode via EAS remote auto-increment (40), OTA runtime 1.2.0, unchanged)
+**1.5.1 (40) – Salah Buddy & Invitations** (versionName 1.5.1, versionCode via EAS remote auto-increment (40), OTA runtime 1.2.0, unchanged; EAS build 19389091, commit c92067b)
 
 ## 📋 Google Play Console — Release Notes (each under Play's 500-character limit)
 
 ### English (en-US)
 ```
-Salah Buddy is back, with invite cards 🤝
+What's new in Sukoon 1.5.1
 
-• Salah Buddy works again: invite a friend, accept, and keep a shared prayer streak
-• Invite links now show as a card in WhatsApp and other chats
-• Every invite gets its own link, and links you already sent keep working
-• Clearer invite screens, and friends show with their name's initial
-• Fixes and improvements
+• Salah Buddy now works reliably: invite a friend, accept an invitation and build a shared prayer streak together
+• Invitations now appear as an elegant preview card in WhatsApp and other messaging apps
+• Every invitation has its own private link, and links you have already sent stay valid
+• Clearer invitation screens, with each friend shown by their initial
+• Performance improvements and bug fixes
 ```
 
 ### Urdu (ur)
 ```
-نماز ساتھی دوبارہ حاضر، دعوتی کارڈ کے ساتھ 🤝
+اس ورژن میں نیا کیا ہے
 
-• نماز ساتھی دوبارہ کام کرتا ہے: دوست کو دعوت دیں، قبول کریں اور مل کر نماز کا سلسلہ قائم رکھیں
-• دعوتی لنک اب واٹس ایپ اور دیگر چیٹس میں کارڈ کی صورت میں نظر آتا ہے
-• ہر دعوت کا اپنا لنک، اور پہلے بھیجے گئے لنک بھی کام کرتے رہیں گے
-• دعوت کی اسکرینز مزید واضح، اور دوست اپنے نام کے پہلے حرف کے ساتھ نظر آتے ہیں
-• دیگر درستیاں اور بہتریاں
+• نماز ساتھی اب پوری طرح درست کام کرتا ہے: دوست کو دعوت دیں، دعوت قبول کریں اور مل کر نماز کا مشترکہ سلسلہ قائم کریں
+• دعوت نامے اب واٹس ایپ اور دیگر میسجنگ ایپس میں ایک خوبصورت کارڈ کی صورت میں نظر آتے ہیں
+• ہر دعوت کا اپنا نجی لنک ہوتا ہے، اور پہلے بھیجے گئے لنک بھی کارآمد رہتے ہیں
+• دعوت کی اسکرینز مزید واضح، اور ہر دوست اپنے نام کے پہلے حرف کے ساتھ نظر آتا ہے
+• کارکردگی میں بہتری اور دیگر درستیاں
 ```
 
 ### Internal changelog
