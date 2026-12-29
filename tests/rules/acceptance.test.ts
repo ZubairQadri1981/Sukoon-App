@@ -19,7 +19,7 @@
 
 import {
   makeTestEnv, assertFails, assertSucceeds,
-  pairIdOf, ALICE, BOB,
+  pairIdOf, ALICE, BOB, CAROL,
 } from './helpers';
 
 // The genuine client math — the same module the app ships.
@@ -66,7 +66,6 @@ async function createInvite(uid: string, code: string) {
     code, fromUid: uid, createdAt: now,
     expiresAt: now + 365 * DAY_MS, usedByUid: null, status: 'active',
   }));
-  await assertSucceeds(setDoc(doc(db, `users/${uid}`), { inviteCode: code }, { merge: true }));
 }
 
 /** Exactly what InviteService.acceptInvite() does, transaction and all. */
@@ -234,6 +233,75 @@ describe('ACCEPTANCE 3 — invite, accept, and both appear in each other\'s list
     const seen: any = await assertSucceeds(
       getDoc(doc(dbFor(ALICE), `prayers/${BOB}/days/${dayKey(0)}`)));
     expect(seen.data().prayerCount).toBe(3);
+  });
+});
+
+describe('ACCEPTANCE 3b — one link shared with four friends', () => {
+  // Send the same invite link to four people: can all four accept it, and does
+  // each become a separate Salah Buddy of the sender?
+  const AARON = 'aaron_uid'; // sorts before alice_uid, so both pair orders are covered
+  const DAVE = 'dave_uid';
+  const FRIENDS: [string, string][] = [[AARON, 'Aaron'], [BOB, 'Bilal'], [CAROL, 'Chandni'], [DAVE, 'Dawood']];
+  const CODE = 'K7M2QX';
+
+  /** The friends list, exactly as FriendsService queries it: the other member of each pair. */
+  async function buddiesOf(uid: string): Promise<string[]> {
+    const snap: any = await assertSucceeds(getDocs(query(
+      collection(dbFor(uid), 'friendships'),
+      where('users', 'array-contains', uid),
+      where('status', '==', 'active'),
+      orderBy('currentStreak', 'desc'),
+    )));
+    return snap.docs.map((d: any) => d.data().users.find((u: string) => u !== uid));
+  }
+
+  async function shareOneLinkWithFour() {
+    await createProfile(ALICE, 'Aisha');
+    await createInvite(ALICE, CODE);
+    for (const [uid, name] of FRIENDS) {
+      await createProfile(uid, name);
+      expect(await acceptInvite(uid, CODE)).toEqual({ pairId: pairIdOf(ALICE, uid), alreadyFriends: false });
+    }
+  }
+
+  test('all four accept the same link, and the sender has four buddies', async () => {
+    await shareOneLinkWithFour();
+
+    expect((await buddiesOf(ALICE)).sort()).toEqual(FRIENDS.map(([u]) => u).sort());
+    for (const [uid] of FRIENDS) expect(await buddiesOf(uid)).toEqual([ALICE]);
+    expect(new Set(FRIENDS.map(([u]) => pairIdOf(ALICE, u))).size).toBe(4);
+    // The link is still live, so a fifth friend could accept it too.
+    expect((await getDoc(doc(dbFor(ALICE), `invites/${CODE}`))).data().status).toBe('active');
+  });
+
+  test('a friend opening the link again does not add a duplicate', async () => {
+    await shareOneLinkWithFour();
+    expect((await acceptInvite(BOB, CODE)).alreadyFriends).toBe(true);
+    expect(await buddiesOf(ALICE)).toHaveLength(4);
+  });
+
+  test('the four friends do not see each other, or each other\'s prayers', async () => {
+    await shareOneLinkWithFour();
+    await logPrayers(CAROL, dayKey(0), 3);
+    await assertFails(getDoc(doc(dbFor(BOB), `friendships/${pairIdOf(ALICE, CAROL)}`)));
+    await assertFails(getDoc(doc(dbFor(BOB), `prayers/${CAROL}/days/${dayKey(0)}`)));
+    // The sender, a buddy of both, can.
+    const seen: any = await assertSucceeds(getDoc(doc(dbFor(ALICE), `prayers/${CAROL}/days/${dayKey(0)}`)));
+    expect(seen.data().prayerCount).toBe(3);
+  });
+
+  test('each friendship keeps its own streak', async () => {
+    await shareOneLinkWithFour();
+    const today = dayKey(0);
+    await logPrayers(ALICE, today, 5);
+    await logPrayers(BOB, today, 5);
+    expect(await syncStreak(BOB, today)).toEqual([]); // the Alice–Bob pair
+
+    expect((await readPair(ALICE)).currentStreak).toBe(1);
+    for (const friend of [AARON, CAROL, DAVE]) {
+      const pair = (await getDoc(doc(dbFor(ALICE), `friendships/${pairIdOf(ALICE, friend)}`))).data();
+      expect(pair.currentStreak).toBe(0);
+    }
   });
 });
 
