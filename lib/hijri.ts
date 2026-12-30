@@ -25,6 +25,13 @@ export const HIJRI_MONTHS_AR = [
   'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
 ];
 
+export const HIJRI_MONTHS_UR = [
+  'محرم', 'صفر', 'ربیع الاول', 'ربیع الثانی', 'جمادی الاول', 'جمادی الثانی',
+  'رجب', 'شعبان', 'رمضان', 'شوال', 'ذوالقعدہ', 'ذوالحجہ',
+];
+
+export type HijriLang = 'en' | 'ar' | 'ur';
+
 /** Gregorian y/m/d → Julian Day Number (proleptic Gregorian). */
 function toJDN(y: number, m: number, d: number): number {
   const a = Math.floor((14 - m) / 12);
@@ -131,8 +138,8 @@ export function gregorianToHijri(date: Date = new Date()): HijriParts {
   return { year: h.year, month: h.month, day: h.day }; // a copy: callers may change theirs
 }
 
-export function hijriMonthName(month: number, lang: 'en' | 'ar' = 'en'): string {
-  const list = lang === 'ar' ? HIJRI_MONTHS_AR : HIJRI_MONTHS_EN;
+export function hijriMonthName(month: number, lang: HijriLang = 'en'): string {
+  const list = lang === 'ar' ? HIJRI_MONTHS_AR : lang === 'ur' ? HIJRI_MONTHS_UR : HIJRI_MONTHS_EN;
   return list[(month - 1 + 12) % 12];
 }
 
@@ -152,12 +159,12 @@ export function gregorianToHijriAdjusted(date: Date = new Date(), offset: number
   return gregorianToHijri(offset ? shiftDays(date, offset) : date);
 }
 
-/** e.g. "8 Jumada al-Thani 1448 AH" */
-export function formatHijriParts(h: HijriParts, lang: 'en' | 'ar' = 'en'): string {
-  return `${h.day} ${hijriMonthName(h.month, lang)} ${h.year} AH`;
+/** e.g. "8 Jumada al-Thani 1448 AH"; in Urdu "8 جمادی الثانی 1448 ہجری" */
+export function formatHijriParts(h: HijriParts, lang: HijriLang = 'en'): string {
+  return `${h.day} ${hijriMonthName(h.month, lang)} ${h.year} ${lang === 'ur' ? 'ہجری' : 'AH'}`;
 }
 
 /** e.g. "8 Jumada al-Thani 1448 AH"; `offset` is the sighting adjustment in days (−1, 0, +1). */
-export function formatHijri(date: Date = new Date(), lang: 'en' | 'ar' = 'en', offset: number = 0): string {
+export function formatHijri(date: Date = new Date(), lang: HijriLang = 'en', offset: number = 0): string {
   return formatHijriParts(gregorianToHijriAdjusted(date, offset), lang);
 }

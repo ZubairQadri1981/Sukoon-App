@@ -24,6 +24,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/contexts/ThemeContext';
+import { t } from '@/lib/i18n';
 import { speechRecognitionService, SpeechRecognitionResult } from '@/lib/speechRecognitionService';
 import { QuranVoiceService } from '@/lib/quranVoiceService';
 
@@ -38,21 +39,21 @@ const VOICE_HINTS = [
 function friendlyError(code: string): string {
   switch (code) {
     case 'VOICE_NOT_CONFIGURED':
-      return "Voice assistant isn't set up yet. Please add the Gemini API key.";
+      return t('voice.quran.err.notConfigured');
     case 'RATE_LIMITED':
-      return 'Too many requests right now. Please try again in a moment.';
+      return t('voice.quran.err.rateLimited');
     case 'TIMEOUT':
-      return 'That took too long. Check your connection and try again.';
+      return t('voice.quran.err.timeout');
     case 'EMPTY_COMMAND':
-      return "I didn't catch that. Tap the mic and try again.";
+      return t('voice.quran.err.empty');
     case 'INVALID_SURAH':
     case 'INVALID_AYAH':
     case 'GEMINI_EMPTY':
     case 'GEMINI_BAD_JSON':
-      return "Sorry, I couldn't understand that. Try “Play Surah Rahman ayah 13”.";
+      return t('voice.quran.err.notUnderstood');
     default:
-      if (code.startsWith('GEMINI_HTTP_')) return 'The assistant is unavailable right now. Please try again.';
-      return 'Network error. Check your connection and try again.';
+      if (code.startsWith('GEMINI_HTTP_')) return t('voice.quran.err.unavailable');
+      return t('voice.error.network');
   }
 }
 
@@ -171,7 +172,7 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
       return;
     }
     if (!speechRecognitionService.isAvailable()) {
-      fail('Voice input needs the installed app build (not Expo Go).');
+      fail(t('voice.error.unavailable'));
       return;
     }
 
@@ -218,11 +219,11 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
   const statusLine = (() => {
     switch (phase) {
       case 'starting':
-        return transcript ? `“${transcript}”` : 'Getting ready…';
+        return transcript ? `“${transcript}”` : t('voice.quran.starting');
       case 'listening':
-        return transcript ? `“${transcript}”` : 'Listening… say e.g. “Play Surah Rahman ayah 13”';
+        return transcript ? `“${transcript}”` : t('voice.quran.listening');
       case 'thinking':
-        return transcript ? `“${transcript}”` : 'Thinking…';
+        return transcript ? `“${transcript}”` : t('voice.quran.thinking');
       case 'error':
         return errorMsg;
     }
@@ -233,11 +234,11 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
       <View style={styles.overlay}>
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={handleClose} />
         <View style={[styles.card, { backgroundColor: theme.surfaceElevated }]}>
-          <TouchableOpacity onPress={handleClose} style={styles.closeBtn} accessibilityLabel="Close">
+          <TouchableOpacity onPress={handleClose} style={styles.closeBtn} accessibilityLabel={t('share.close')}>
             <Ionicons name="close" size={22} color={theme.textSecondary} />
           </TouchableOpacity>
 
-          <Text style={[styles.title, { color: theme.text }]}>Quran Voice Assistant</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('voice.quran.title')}</Text>
 
           {/* Mic orb */}
           <Animated.View style={[styles.orbWrap, { transform: [{ scale: isRecording ? pulse : 1 }] }]}>
@@ -262,10 +263,10 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
               onPress={() => speechRecognitionService.stopListening(onSpeechResult).catch(() => {})}
               style={[styles.secondaryBtn, { borderColor: theme.textSecondary + '40' }]}
               activeOpacity={0.7}
-              accessibilityLabel="Done speaking"
+              accessibilityLabel={t('voice.quran.doneSpeaking')}
             >
               <Ionicons name="checkmark" size={17} color={theme.textSecondary} />
-              <Text style={[styles.secondaryText, { color: theme.textSecondary }]}>Done</Text>
+              <Text style={[styles.secondaryText, { color: theme.textSecondary }]}>{t('common.done')}</Text>
             </TouchableOpacity>
           )}
 
@@ -276,7 +277,7 @@ export default function QuranVoiceModal({ visible, onClose }: { visible: boolean
               activeOpacity={0.88}
             >
               <Ionicons name={permissionBlocked ? 'settings-outline' : 'mic'} size={18} color={theme.textOnPrimary} />
-              <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>{permissionBlocked ? 'Open Settings' : 'Try again'}</Text>
+              <Text style={[styles.retryText, { color: theme.textOnPrimary }]}>{permissionBlocked ? t('voice.permission.open') : t('voice.quran.tryAgain')}</Text>
             </TouchableOpacity>
           )}
         </View>

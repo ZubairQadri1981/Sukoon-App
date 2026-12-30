@@ -26,6 +26,7 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/contexts/ThemeContext';
+import { t } from '@/lib/i18n';
 import {
   speechRecognitionService,
   SpeechRecognitionStatus,
@@ -208,11 +209,11 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
   // ── Permission denied dialog ──
   const openAppSettings = useCallback(() => {
     Alert.alert(
-      'Microphone Permission Required',
-      'Please enable microphone access in Settings to use voice input.',
+      t('voice.permission.title'),
+      t('voice.permission.body'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('voice.permission.open'), onPress: () => Linking.openSettings() },
       ]
     );
   }, []);
@@ -253,14 +254,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
         if (result.errorCode === 'permission-blocked') {
           openAppSettings();
         } else {
-          onErrorRef.current?.(result.error || 'Speech recognition failed');
+          onErrorRef.current?.(result.error || t('voice.error.unknown'));
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         }
         scheduleIdle(200);
         return;
 
       case 'unavailable':
-        onErrorRef.current?.(result.error || 'Voice input not available.');
+        onErrorRef.current?.(result.error || t('voice.error.unavailable'));
         scheduleIdle(200);
         return;
 
@@ -285,7 +286,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       );
     } catch (err) {
       applyStatus('idle');
-      onErrorRef.current?.(err instanceof Error ? err.message : 'Failed to start recording');
+      onErrorRef.current?.(t('voice.error.start-failed'));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     }
   }, [applyStatus, handleSpeechResult]);
@@ -298,7 +299,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       await speechRecognitionService.stopListening(handleSpeechResult);
     } catch (err) {
       applyStatus('idle');
-      onErrorRef.current?.(err instanceof Error ? err.message : 'Recording error');
+      onErrorRef.current?.(t('voice.error.unknown'));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     }
   }, [applyStatus, handleSpeechResult]);
@@ -345,10 +346,10 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
   // ── Accessibility ──
   const accessibilityLabel = (() => {
     switch (iconMode) {
-      case 'mic':        return micLabel ?? 'Start voice input';
-      case 'clear':      return 'Clear input';
-      case 'stop':       return 'Stop recording';
-      case 'processing': return 'Processing voice, tap to cancel';
+      case 'mic':        return micLabel ?? t('voice.start');
+      case 'clear':      return t('voice.clear');
+      case 'stop':       return t('voice.stop');
+      case 'processing': return t('voice.cancelProcessing');
     }
   })();
 
