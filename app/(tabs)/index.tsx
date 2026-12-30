@@ -38,7 +38,8 @@ import { formatHijri } from '@/lib/hijri';
 import { useHijriOffset } from '@/lib/hijriOffset';
 import { prayerNameKey } from '@/lib/prayerFormat';
 import { shouldAutoSubmitVoice, speechLangForLocale, VOICE_SUBMIT_DELAY_MS } from '@/lib/voiceSubmit';
-import { t, useLocale } from '@/lib/i18n';
+import { ltr, t, useLocale } from '@/lib/i18n';
+import { surahDisplayName } from '@/lib/surahNames';
 import { withAlpha } from '@/lib/color';
 import { BRAND, SHADOWS, RADIUS, SPACING, TYPOGRAPHY, MIN_TOUCH } from '@/constants/theme';
 import { useShare } from '@/contexts/ShareContext';
@@ -46,15 +47,17 @@ import { EmotionService } from '@/lib/emotionService';
 
 const { width } = Dimensions.get('window');
 const CARD_GAP = 12;
+/** Too narrow for icon and text side by side in the stats strip: stack them. */
+const NARROW = width < 360;
 const CTA_IDLE_DARK = ['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.06)'] as const;
 
 function getGreeting(): string {
   const h = new Date().getHours();
-  if (h < 5) return 'Assalamu Alaikum';
-  if (h < 12) return 'Good Morning';
-  if (h < 17) return 'Good Afternoon';
-  if (h < 21) return 'Good Evening';
-  return 'Assalamu Alaikum';
+  if (h < 5) return t('home.greeting.salam');
+  if (h < 12) return t('home.greeting.morning');
+  if (h < 17) return t('home.greeting.afternoon');
+  if (h < 21) return t('home.greeting.evening');
+  return t('home.greeting.salam');
 }
 
 /* ─── Staggered fade-in hook ─── */
@@ -124,6 +127,8 @@ export default function HomeScreen() {
   const { shareAyah } = useShare();
   const router = useRouter();
   const locale = useLocale();
+  const isUrdu = locale === 'ur';
+  const urduText = isUrdu ? styles.urduText : null;
   const hijriOffset = useHijriOffset();
 
   const heroFade = useRef(new Animated.Value(0)).current;
@@ -214,21 +219,22 @@ export default function HomeScreen() {
     }
   }, [isRecording, voiceStatus]);
 
+  // `name` is what the result screen looks guidance up by, so it stays English; `label` is shown.
   const quickEmotions = useMemo(() => [
-    { name: 'Peaceful', icon: 'leaf-outline' as const, color: theme.emotionPeaceful },
-    { name: 'Grateful', icon: 'heart-outline' as const, color: theme.emotionGrateful },
-    { name: 'Anxious', icon: 'thunderstorm-outline' as const, color: theme.emotionAnxious },
-    { name: 'Sad', icon: 'rainy-outline' as const, color: theme.emotionSad },
-    { name: 'Hopeful', icon: 'sunny-outline' as const, color: theme.emotionHopeful },
-    { name: 'Lost', icon: 'compass-outline' as const, color: theme.emotionLost },
-  ], [theme]);
+    { name: 'Peaceful', label: t('home.feeling.peaceful'), icon: 'leaf-outline' as const, color: theme.emotionPeaceful },
+    { name: 'Grateful', label: t('home.feeling.grateful'), icon: 'heart-outline' as const, color: theme.emotionGrateful },
+    { name: 'Anxious', label: t('home.feeling.anxious'), icon: 'thunderstorm-outline' as const, color: theme.emotionAnxious },
+    { name: 'Sad', label: t('home.feeling.sad'), icon: 'rainy-outline' as const, color: theme.emotionSad },
+    { name: 'Hopeful', label: t('home.feeling.hopeful'), icon: 'sunny-outline' as const, color: theme.emotionHopeful },
+    { name: 'Lost', label: t('home.feeling.lost'), icon: 'compass-outline' as const, color: theme.emotionLost },
+  ], [theme, locale]);
 
   const quickActions = useMemo(() => [
-    { label: 'Tasbeeh', icon: 'ellipse-outline' as const, family: 'ion' as const, route: '/tools/tasbeeh', gradient: theme.actionGradient1 },
-    { label: 'Qiblah', icon: 'kaaba' as const, family: 'fa6' as const, route: '/tools/qiblah', gradient: theme.actionGradient2 },
-    { label: 'Prayer', icon: 'mosque' as const, family: 'mci' as const, route: '/tools/prayer', gradient: theme.actionGradient3 },
+    { label: t('home.action.tasbeeh'), icon: 'ellipse-outline' as const, family: 'ion' as const, route: '/tools/tasbeeh', gradient: theme.actionGradient1 },
+    { label: t('home.action.qiblah'), icon: 'kaaba' as const, family: 'fa6' as const, route: '/tools/qiblah', gradient: theme.actionGradient2 },
+    { label: t('home.action.prayer'), icon: 'mosque' as const, family: 'mci' as const, route: '/tools/prayer', gradient: theme.actionGradient3 },
     { label: t('listen.title'), icon: 'headset-outline' as const, family: 'ion' as const, route: '/listen', gradient: theme.actionGradient4 },
-    { label: 'Insights', icon: 'bar-chart-outline' as const, family: 'ion' as const, route: '/insights', gradient: theme.actionGradient4 },
+    { label: t('home.action.insights'), icon: 'bar-chart-outline' as const, family: 'ion' as const, route: '/insights', gradient: theme.actionGradient4 },
   ], [theme, locale]);
 
   useEffect(() => {
@@ -331,6 +337,8 @@ export default function HomeScreen() {
     setTimeout(() => { isNavigatingRef.current = false; }, 1000);
   }, []);
 
+  const dailyAyahName = dailyAyah ? surahDisplayName(dailyAyah.surah, dailyAyah.surahName, locale) : '';
+
   const canAnalyze = emotionText.trim().length > 0 && !isRecording && !isSubmitting && !voiceDetecting;
   // The Find Guidance button: idle = a quiet ghost in dark (a dimmed green slab looked muddy), mint once there is text.
   const ctaActive = canAnalyze || isSubmitting || voiceDetecting;
@@ -386,6 +394,10 @@ export default function HomeScreen() {
 
   // Stable identity matters: QuranVoiceModal restarts its mic session whenever
   // this prop changes, and an inline arrow changes on every Home-screen render.
+  const handleVoiceModalOpen = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    setVoiceVisible(true);
+  }, []);
   const handleVoiceModalClose = useCallback(() => setVoiceVisible(false), []);
 
   const handleInputFocus = useCallback(() => {
@@ -409,19 +421,21 @@ export default function HomeScreen() {
             {/* Top bar */}
             <View style={styles.heroTopBar}>
               <View>
-                <Text style={[styles.heroDate, { color: theme.textOnDarkMuted }]}>
-                  {formatHijri(new Date(), 'en', hijriOffset)}
+                <Text style={[styles.heroDate, { color: theme.textOnDarkMuted }, urduText]}>
+                  {formatHijri(new Date(), locale, hijriOffset)}
                 </Text>
               </View>
               <View style={styles.heroTopRight}>
-                <HeroIconButton icon="notifications-outline" onPress={() => router.push('/notifications' as any)} />
+                {/* Quran voice assistant: in the header, where it covers nothing */}
+                <HeroIconButton icon="mic" label={t('voice.quranLabel')} onPress={handleVoiceModalOpen} />
+                <HeroIconButton icon="notifications-outline" label={t('home.a11y.notifications')} onPress={() => router.push('/notifications' as any)} />
               </View>
             </View>
 
             {/* Greeting */}
             <View style={styles.heroGreeting}>
-              <Text style={styles.heroGreetingText}>{getGreeting()}</Text>
-              <Text style={[styles.heroSubtitle, { color: theme.textOnDarkMuted }]}>Find peace through Quranic guidance</Text>
+              <Text style={[styles.heroGreetingText, urduText]}>{getGreeting()}</Text>
+              <Text style={[styles.heroSubtitle, { color: theme.textOnDarkMuted }, urduText]}>{t('home.subtitle')}</Text>
             </View>
 
             {/* ── Guidance Input ── */}
@@ -479,15 +493,15 @@ export default function HomeScreen() {
                         {interimText}
                       </Text>
                     ) : (
-                      <Text style={[styles.recordingText, { color: theme.accent }]}>
-                        {voiceStatus === 'processing' ? 'Processing...' : 'Listening...'}
+                      <Text style={[styles.recordingText, { color: theme.accent }, urduText]}>
+                        {voiceStatus === 'processing' ? t('home.input.processing') : t('home.input.listening')}
                       </Text>
                     )}
                   </View>
                 ) : (
                   <TextInput
-                    style={[styles.guidanceInput, { color: theme.text }]}
-                    placeholder="What's on your heart today?"
+                    style={[styles.guidanceInput, { color: theme.text }, urduText]}
+                    placeholder={t('home.input.placeholder')}
                     placeholderTextColor={theme.textTertiary}
                     value={emotionText}
                     onChangeText={handleTextChange}
@@ -536,8 +550,8 @@ export default function HomeScreen() {
                   ) : (
                     <Ionicons name="sparkles" size={16} color={ctaInk} />
                   )}
-                  <Text style={[styles.guidanceBtnText, { color: ctaInk }]}>
-                    {voiceDetecting ? t('voice.detecting') : isSubmitting ? 'Finding...' : 'Find Guidance'}
+                  <Text style={[styles.guidanceBtnText, { color: ctaInk }, urduText]}>
+                    {voiceDetecting ? t('voice.detecting') : isSubmitting ? t('home.cta.finding') : t('home.cta.find')}
                   </Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -551,7 +565,7 @@ export default function HomeScreen() {
           <Animated.View style={[styles.statsStrip, { backgroundColor: theme.surfaceElevated, shadowColor: theme.shadowColor }, isDark && { borderWidth: 1, borderColor: theme.border }, sectionAnims[0]]}>
             {/* Next Prayer — tap for the full schedule */}
             <TouchableOpacity
-              style={styles.statItem}
+              style={[styles.statItem, styles.statItemPrayer]}
               activeOpacity={0.7}
               onPress={() => router.push('/tools/prayer')}
               accessibilityRole="button"
@@ -565,15 +579,15 @@ export default function HomeScreen() {
                 <Ionicons name="moon-outline" size={16} color={theme.primary} />
               </View>
               <View style={styles.statTextWrap}>
-                <Text style={[styles.statLabel, { color: theme.textSecondary }]} numberOfLines={1}>
+                <Text style={[styles.statLabel, { color: theme.textSecondary }, urduText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
                   {nextPrayer ? t('prayer.nextPrayer').toUpperCase() : t('prayer.title')}
                 </Text>
-                <Text style={[styles.statValue, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                <Text style={[styles.statValue, { color: theme.text }, urduText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   {nextPrayer ? t(prayerNameKey(nextPrayer.key, nextPrayer.time)) : '—'}
                 </Text>
                 {nextPrayer && (
-                  <Text style={[styles.statSub, { color: theme.textSecondary }]} numberOfLines={1}>
-                    {PrayerTimesService.formatInstant(nextPrayer.time.getTime(), prayer.tz)}
+                  <Text style={[styles.statSub, { color: theme.textSecondary }, urduText]} numberOfLines={2}>
+                    {ltr(PrayerTimesService.formatInstant(nextPrayer.time.getTime(), prayer.tz))}
                     {nextPrayer.isTomorrow ? ` · ${t('prayer.tomorrow')}` : ''}
                   </Text>
                 )}
@@ -588,10 +602,9 @@ export default function HomeScreen() {
                 <Ionicons name="flame-outline" size={16} color={theme.accentWarm} />
               </View>
               <View style={styles.statTextWrap}>
-                <Text style={[styles.statLabel, { color: theme.textTertiary }]}>Streak</Text>
-                <Text style={[styles.statValue, { color: theme.text }]}>
-                  {streak} <Text style={[styles.statUnit, { color: theme.textTertiary }]}>days</Text>
-                </Text>
+                <Text style={[styles.statLabel, { color: theme.textTertiary }, urduText]}>{t('home.stats.streak')}</Text>
+                <Text style={[styles.statValue, { color: theme.text }, urduText]}>{streak}</Text>
+                <Text style={[styles.statSub, { color: theme.textTertiary }, urduText]}>{t('home.stats.days')}</Text>
               </View>
             </View>
 
@@ -607,9 +620,9 @@ export default function HomeScreen() {
                 <Ionicons name="book-outline" size={16} color={theme.emotionLost} />
               </View>
               <View style={styles.statTextWrap}>
-                <Text style={[styles.statLabel, { color: theme.textTertiary }]}>Quran</Text>
-                <Text style={[styles.statValue, { color: theme.text }]}>114</Text>
-                <Text style={[styles.statSub, { color: theme.textTertiary }]}>Surahs</Text>
+                <Text style={[styles.statLabel, { color: theme.textTertiary }, urduText]}>{t('home.stats.quran')}</Text>
+                <Text style={[styles.statValue, { color: theme.text }, urduText]}>114</Text>
+                <Text style={[styles.statSub, { color: theme.textTertiary }, urduText]}>{t('home.stats.surahs')}</Text>
               </View>
             </TouchableOpacity>
           </Animated.View>
@@ -627,8 +640,13 @@ export default function HomeScreen() {
                     <Ionicons name="bookmark" size={18} color={theme.primary} />
                   </View>
                   <View style={styles.resumeTextWrap}>
-                    <Text style={[styles.resumeTitle, { color: theme.text }]}>Continue Reading</Text>
-                    <Text style={[styles.resumeSub, { color: theme.textSecondary }]}>{lastSeen.surahName ? `${lastSeen.surahName}` : `Surah ${lastSeen.surah}`} · Ayah {lastSeen.ayah}</Text>
+                    <Text style={[styles.resumeTitle, { color: theme.text }]}>{t('home.resume.title')}</Text>
+                    <Text style={[styles.resumeSub, { color: theme.textSecondary }]}>
+                      {t('home.resume.position', {
+                        surah: surahDisplayName(lastSeen.surah, lastSeen.surahName, locale) || t('home.surahNumber', { number: lastSeen.surah }),
+                        ayah: lastSeen.ayah,
+                      })}
+                    </Text>
                   </View>
                 </View>
                 <DirChevron dir="forward" size={18} color={theme.textTertiary} />
@@ -639,8 +657,8 @@ export default function HomeScreen() {
           {/* ═══════════════ QUICK EMOTIONS ═══════════════ */}
           <Animated.View style={[styles.section, sectionAnims[2]]}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>How are you feeling?</Text>
-              <Text style={[styles.sectionSub, { color: theme.textSecondary }]}>Tap for Quranic guidance</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }, urduText]}>{t('home.feelings.title')}</Text>
+              <Text style={[styles.sectionSub, { color: theme.textSecondary }]}>{t('home.feelings.sub')}</Text>
             </View>
             <View style={styles.emotionsGrid}>
               {quickEmotions.map((em, i) => (
@@ -653,7 +671,7 @@ export default function HomeScreen() {
                   <View style={[styles.emotionIconWrap, { backgroundColor: em.color + wellAlpha('14', '26') }]}>
                     <Ionicons name={em.icon} size={22} color={em.color} />
                   </View>
-                  <Text style={[styles.emotionLabel, { color: theme.text }]}>{em.name}</Text>
+                  <Text style={[styles.emotionLabel, { color: theme.text }, urduText]}>{em.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -665,9 +683,9 @@ export default function HomeScreen() {
           {dailyAyah && (
             <Animated.View style={[styles.section, sectionAnims[3]]}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>Daily Ayah</Text>
+                <Text style={[styles.sectionTitle, { color: theme.text }, urduText]}>{t('home.dailyAyah')}</Text>
                 <Text style={[styles.sectionSub, { color: theme.textSecondary }]}>
-                  {dailyAyah.surahName} ({dailyAyah.surah}:{dailyAyah.ayah})
+                  {dailyAyahName} ({dailyAyah.surah}:{dailyAyah.ayah})
                 </Text>
               </View>
               <View style={[styles.ayahCard, isDark && { borderWidth: 1, borderColor: theme.border }]}>
@@ -682,17 +700,20 @@ export default function HomeScreen() {
                     <Ionicons name="sparkles" size={14} color={theme.onHeroWarm + '80'} />
                   </View>
 
-                  <Text style={[styles.ayahEnglish, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{dailyAyah.english}</Text>
+                  {/* An Urdu reader gets the Urdu translation alone, like the home-screen widget. */}
+                  {(!isUrdu || !dailyAyah.urdu) && (
+                    <Text style={[styles.ayahEnglish, { fontSize: sizes.english, lineHeight: sizes.englishLine }]}>{dailyAyah.english}</Text>
+                  )}
 
                   {dailyAyah.urdu && (
-                    <Text style={[styles.ayahUrdu, { fontSize: sizes.urdu, lineHeight: sizes.urduLine }]}>{dailyAyah.urdu}</Text>
+                    <Text style={[styles.ayahUrdu, isUrdu ? styles.ayahUrduOnly : styles.ayahUrduBesideEnglish, { fontSize: sizes.urdu, lineHeight: sizes.urduLine }]}>{dailyAyah.urdu}</Text>
                   )}
 
                   <View style={styles.ayahFooter}>
                     <View style={styles.ayahRefPill}>
                       <Ionicons name="book-outline" size={12} color={theme.onHeroWarm} />
                       <Text style={[styles.ayahRefText, { color: theme.onHeroWarm + 'D9' }]}>
-                        {dailyAyah.surahName} · {dailyAyah.surah}:{dailyAyah.ayah}
+                        {dailyAyahName} · {dailyAyah.surah}:{dailyAyah.ayah}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -724,7 +745,7 @@ export default function HomeScreen() {
           {/* ═══════════════ QUICK ACTIONS ═══════════════ */}
           <Animated.View style={[styles.section, sectionAnims[4]]}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>Quick Access</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }, urduText]}>{t('home.actions.title')}</Text>
             </View>
             <View style={styles.actionsRow}>
               {quickActions.map((action) => (
@@ -748,7 +769,7 @@ export default function HomeScreen() {
                       <Ionicons name={action.icon as any} size={20} color={theme.textOnDark} />
                     )}
                   </LinearGradient>
-                  <Text style={[styles.actionLabel, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{action.label}</Text>
+                  <Text style={[styles.actionLabel, { color: theme.text }, urduText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{action.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -763,12 +784,12 @@ export default function HomeScreen() {
                 <View style={[styles.tipsIconWrap, { backgroundColor: theme.accentWarm + wellAlpha('1F', '2E') }]}>
                   <Ionicons name="bulb-outline" size={18} color={theme.accentWarm} />
                 </View>
-                <Text style={[styles.tipsTitle, { color: theme.text }]}>Tips for Better Guidance</Text>
+                <Text style={[styles.tipsTitle, { color: theme.text }, urduText]}>{t('home.tips.title')}</Text>
               </View>
               {[
-                'Be specific about your emotions',
-                'Describe your current situation',
-                'Express what kind of guidance you seek',
+                t('home.tips.specific'),
+                t('home.tips.situation'),
+                t('home.tips.kind'),
               ].map((tip, i) => (
                 <View key={i} style={styles.tipRow}>
                   <View style={[styles.tipDot, { backgroundColor: theme.accentWarm }]} />
@@ -797,38 +818,13 @@ export default function HomeScreen() {
 
                 <View style={[styles.closingQuoteLine, { backgroundColor: theme.onHeroWarm + '59' }]} />
 
-                <Text style={styles.closingEnglish}>
-                  "Verily, in the remembrance of Allah{'\n'}do hearts find rest."
-                </Text>
-                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }]}>Surah Ar-Ra'd · 13:28</Text>
+                <Text style={isUrdu ? styles.closingUrdu : styles.closingEnglish}>{t('home.closing.verse')}</Text>
+                <Text style={[styles.closingRef, { color: theme.textOnDarkMuted }, urduText]}>{t('home.closing.ref')}</Text>
               </LinearGradient>
             </View>
           </Animated.View>
         </View>
       </ScrollView>
-
-      {/* ═══════════════ QURAN VOICE ASSISTANT (mic, above tab bar) ═══════════════ */}
-      <View style={[styles.voiceDock, { bottom: insets.bottom + 68 }]}>
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-            setVoiceVisible(true);
-          }}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={t('voice.quranLabel')}
-          style={styles.voiceDockBtn}
-        >
-          <LinearGradient
-            colors={theme.actionGradient1}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.voiceDockGradient}
-          >
-            <Ionicons name="mic" size={26} color="#fff" />
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
 
       <QuranVoiceModal visible={voiceVisible} onClose={handleVoiceModalClose} />
     </View>
@@ -839,6 +835,12 @@ export default function HomeScreen() {
    STYLES
    ═══════════════════════════════════════════════ */
 const styles = StyleSheet.create({
+  // Letter spacing pulls joined Urdu letters apart. The direction keeps numbers and times
+  // ("114", "4:15 PM") on the same side as the Urdu around them.
+  urduText: {
+    letterSpacing: 0,
+    writingDirection: 'rtl',
+  },
   container: {
     flex: 1,
   },
@@ -921,7 +923,7 @@ const styles = StyleSheet.create({
   },
   guidanceInput: {
     flex: 1,
-    marginLeft: 10,
+    marginHorizontal: 10,
     fontSize: 15,
     fontWeight: '400',
   },
@@ -970,7 +972,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 8,
+    marginStart: 8,
     minHeight: 20,
   },
   recordingText: {
@@ -1010,20 +1012,22 @@ const styles = StyleSheet.create({
   },
   statItem: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: NARROW ? 'column' : 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: NARROW ? 6 : 8,
+  },
+  // The longest label ("Next prayer") needs more than a third of the strip.
+  statItemPrayer: {
+    flex: NARROW ? 1.15 : 1.35,
   },
   statIconWrap: {
-    width: 36,
-    height: 36,
+    width: 32,
+    height: 32,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statTextWrap: {
-    flex: 1,
-  },
+  statTextWrap: NARROW ? { alignItems: 'center' } : { flex: 1 },
   statLabel: {
     fontSize: 9,
     fontWeight: '600',
@@ -1034,10 +1038,6 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 16,
     fontWeight: '700',
-  },
-  statUnit: {
-    fontSize: 12,
-    fontWeight: '500',
   },
   statSub: {
     fontSize: 11,
@@ -1062,6 +1062,7 @@ const styles = StyleSheet.create({
   resumeLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 14,
     flex: 1,
   },
   resumeIconWrap: {
@@ -1070,7 +1071,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
   },
   resumeTextWrap: {
     flex: 1,
@@ -1160,7 +1160,7 @@ const styles = StyleSheet.create({
   ayahCornerDecor: {
     position: 'absolute',
     top: 16,
-    right: 20,
+    end: 20,
     opacity: 0.7,
   },
   ayahArabic: {
@@ -1191,10 +1191,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 28,
     color: 'rgba(255,255,255,0.7)',
-    textAlign: 'right',
     writingDirection: 'rtl',
     fontFamily: 'JameelNooriNastaleeq',
     marginBottom: 16,
+  },
+  ayahUrduBesideEnglish: {
+    textAlign: 'right',
+  },
+  // No textAlign: Android swaps left and right in a right-to-left layout; the default follows the script.
+  ayahUrduOnly: {
+    color: 'rgba(255,255,255,0.92)',
   },
   ayahFooter: {
     flexDirection: 'row',
@@ -1342,36 +1348,18 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     marginBottom: 12,
   },
+  closingUrdu: {
+    fontSize: 18,
+    color: 'rgba(255,255,255,0.85)',
+    textAlign: 'center',
+    writingDirection: 'rtl',
+    fontFamily: 'JameelNooriNastaleeq',
+    lineHeight: 34,
+    marginBottom: 12,
+  },
   closingRef: {
     fontSize: 12,
     fontWeight: '500',
     letterSpacing: 0.5,
-  },
-
-  /* ─── Quran voice assistant mic dock (bottom-right) ─── */
-  voiceDock: {
-    position: 'absolute',
-    right: 18,
-    alignItems: 'center',
-  },
-  voiceDockBtn: {
-    borderRadius: 34,
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: BRAND.forest,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.45,
-        shadowRadius: 18,
-      },
-      android: { elevation: 10 },
-    }),
-  },
-  voiceDockGradient: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

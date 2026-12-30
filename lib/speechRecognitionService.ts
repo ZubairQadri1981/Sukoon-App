@@ -29,6 +29,7 @@
  */
 
 import { Platform } from 'react-native';
+import { t } from './i18n';
 
 // ══════════════════════════════════════════════
 // LAZY LOAD (absent in Expo Go — no native module)
@@ -112,32 +113,20 @@ const MAX_SESSION_MS = 30000;
 /** Android needs a beat between abort() and the next start(). */
 const RESTART_COOLDOWN_MS = 400;
 
-const ERROR_MESSAGES: Record<string, string> = {
-  'aborted': 'Voice input was cancelled.',
-  'audio-capture': 'Microphone unavailable. Close other apps using it and try again.',
-  'bad-grammar': 'Voice input failed. Please try again.',
-  'busy': 'Voice input is still starting up. Please try again in a moment.',
-  'client': 'Voice input failed to start. Please try again.',
-  'interrupted': 'Voice input was interrupted. Please try again.',
-  'language-not-supported': 'This language is not supported on your device.',
-  'network': 'Network error. Check your connection and try again.',
-  'no-match': "I couldn't make that out. Please try again.",
-  'no-speech': "I didn't hear anything. Tap the mic and speak clearly.",
-  'not-allowed': 'Microphone permission is required for voice input.',
-  'permission-blocked': 'Microphone access is blocked. Enable it in Settings to use voice input.',
-  'service-not-allowed': 'Speech recognition is unavailable on this device.',
-  'speech-timeout': "I didn't hear anything. Tap the mic and speak clearly.",
-  'start-failed': 'Voice input failed to start. Please try again.',
-  'timeout': 'Voice input timed out. Please try again.',
-  'unavailable': 'Voice input needs the installed app build (not Expo Go).',
-  'unknown': 'Voice input failed. Please try again.',
-};
+/** Codes with their own message, in `lib/locales` as `voice.error.<code>`. */
+export const VOICE_ERROR_CODES: ReadonlySet<string> = new Set([
+  'aborted', 'audio-capture', 'bad-grammar', 'busy',
+  'client', 'interrupted', 'language-not-supported', 'network',
+  'no-match', 'no-speech', 'not-allowed', 'permission-blocked',
+  'service-not-allowed', 'speech-timeout', 'start-failed', 'timeout',
+  'unavailable', 'unknown',
+]);
 
 /** Codes that mean "we heard nothing usable" rather than "something broke". */
 const SOFT_FAILURE_CODES = new Set(['no-speech', 'speech-timeout', 'no-match']);
 
 function messageFor(code: string): string {
-  return ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unknown;
+  return t(`voice.error.${VOICE_ERROR_CODES.has(code) ? code : 'unknown'}`);
 }
 
 function log(...args: unknown[]): void {
